@@ -1,0 +1,72 @@
+<section class="fcac-calc" data-fcac="calc" aria-labelledby="fcac-calc-title">
+  <h2 id="fcac-calc-title">How long will it take to pay off your credit card?</h2>
+  <p>Move the sliders or type your own numbers to see how long it will take and what it will really cost you.</p>
+  <div class="fcac-calc__tool hidden-print" data-fcac-enhance hidden>
+    <div class="fcac-calc__grid">
+      <div class="fcac-calc__inputs">
+        <div class="fcac-calc__field">
+          <label for="fcac-calc-balance">Balance owing <span class="wb-inv">(in dollars)</span></label>
+          <div class="fcac-calc__range">
+            <label for="fcac-calc-balance-s" class="wb-inv">Balance owing: slider</label>
+            <input type="range" id="fcac-calc-balance-s" min="500" max="20000" step="100" value="5000" data-fcac-slider="balance">
+            <div class="fcac-calc__amount"><span class="fcac-calc__unit fcac-calc__unit--pre" aria-hidden="true">$</span><input type="text" id="fcac-calc-balance" inputmode="decimal" autocomplete="off" data-min="500" data-max="20000" value="5000" data-fcac-in="balance"></div>
+            <div class="fcac-calc__scale" aria-hidden="true"><span>$500</span><span>$20,000</span></div>
+          </div>
+        </div>
+        <div class="fcac-calc__field">
+          <label for="fcac-calc-rate">Interest rate <span class="wb-inv">(percent)</span></label>
+          <div class="fcac-calc__range">
+            <label for="fcac-calc-rate-s" class="wb-inv">Interest rate: slider</label>
+            <input type="range" id="fcac-calc-rate-s" min="0" max="30" step="0.25" value="19.99" data-fcac-slider="rate">
+            <div class="fcac-calc__amount"><input type="text" id="fcac-calc-rate" inputmode="decimal" autocomplete="off" data-min="0" data-max="30" value="19.99" data-fcac-in="rate"><span class="fcac-calc__unit fcac-calc__unit--post" aria-hidden="true">%</span></div>
+            <div class="fcac-calc__scale" aria-hidden="true"><span>0%</span><span>30%</span></div>
+          </div>
+        </div>
+        <div class="fcac-calc__field">
+          <label for="fcac-calc-payment">Monthly payment <span class="wb-inv">(in dollars)</span></label>
+          <div class="fcac-calc__range">
+            <label for="fcac-calc-payment-s" class="wb-inv">Monthly payment: slider</label>
+            <input type="range" id="fcac-calc-payment-s" min="25" max="1000" step="5" value="250" data-fcac-slider="payment">
+            <div class="fcac-calc__amount"><span class="fcac-calc__unit fcac-calc__unit--pre" aria-hidden="true">$</span><input type="text" id="fcac-calc-payment" inputmode="decimal" autocomplete="off" data-min="25" data-max="1000" value="250" data-fcac-in="payment"></div>
+            <div class="fcac-calc__scale" aria-hidden="true"><span>$25</span><span>$1,000</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="fcac-calc__outputs">
+        <p class="fcac-calc__result"><span class="fcac-calc__rlabel">Time to pay it off</span> <span class="fcac-calc__rvalue" data-fcac-out="time">–</span></p>
+        <p class="fcac-calc__result"><span class="fcac-calc__rlabel">Interest you’d pay</span> <span class="fcac-calc__rvalue" data-fcac-out="interest">–</span></p>
+        <p class="fcac-calc__result fcac-calc__result--accent"><span class="fcac-calc__rlabel">Total you’d pay</span> <span class="fcac-calc__rvalue" data-fcac-out="total">–</span></p>
+        <div class="fcac-calc__bars">
+          <div class="fcac-calc__bar"><p class="fcac-calc__bar-label"><span>Your balance today</span> <strong data-fcac-out="balance-v">–</strong></p><div class="fcac-calc__track" aria-hidden="true"><div class="fcac-calc__fill" data-fcac-bar="balance"></div></div></div>
+          <div class="fcac-calc__bar"><p class="fcac-calc__bar-label"><span>Total you’d pay</span> <strong data-fcac-out="paid-v">–</strong></p><div class="fcac-calc__track" aria-hidden="true"><div class="fcac-calc__fill fcac-calc__fill--cost" data-fcac-bar="paid"></div></div></div>
+        </div>
+      </div>
+    </div>
+    <p class="fcac-calc__msg" data-fcac-out="msg">–</p>
+    <p class="fcac-calc__note">Estimate only. Assumes you make no new purchases, pay the same amount every month and the rate doesn’t change.</p>
+    <p class="wb-inv" aria-live="polite" data-fcac-live></p>
+  </div>
+  <details open data-fcac-textversion>
+    <summary>Examples: $5,000 balance at 19.99%</summary>
+    <table class="table table-striped table-condensed">
+      <caption>Time and interest to pay off a $5,000 balance at 19.99%, by monthly payment</caption>
+      <thead>
+        <tr><th scope="col">Monthly payment</th><th scope="col">Time to pay off</th><th scope="col">Total interest</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">$150</th><td>50 months</td><td>$2,357.06</td></tr>
+        <tr><th scope="row">$200</th><td>33 months</td><td>$1,521.02</td></tr>
+        <tr><th scope="row">$250</th><td>25 months</td><td>$1,132.29</td></tr>
+      </tbody>
+    </table>
+  </details>
+  <div class="fcac-calc__upgrade">
+    <span class="fcac-calc__upgrade-icon" aria-hidden="true"><span class="fas fa-calculator"></span></span>
+    <div class="fcac-calc__upgrade-txt">
+      <p class="fcac-calc__upgrade-eyebrow">Go further with our free calculator</p>
+      <p class="fcac-calc__upgrade-name">Credit Card Payment Calculator</p>
+      <p class="fcac-calc__upgrade-desc">Compare payment options and create a plan to pay down your balance.</p>
+    </div>
+    <p class="fcac-calc__upgrade-cta"><a class="fcac-calc__upgrade-go" href="https://itools-ioutils.fcac-acfc.gc.ca/CCPC-CPCC/CreditCardPaymentCalculator.aspx">Open the Credit Card Payment Calculator <span class="fas fa-arrow-right" aria-hidden="true"></span></a></p>
+  </div>
+</section>

@@ -1,0 +1,72 @@
+<section data-fcac="calc-basic" aria-labelledby="fcac-calc1-title">
+  <h2 id="fcac-calc1-title">How long will it take to pay off your credit card?</h2>
+  <p>Move the sliders or type your own numbers to see how long it will take and what it will really cost you.</p>
+  <div class="row hidden-print" data-fcac-enhance hidden>
+    <form class="col-md-6" novalidate>
+      <div class="form-group">
+        <label for="fcac-calc1-balance">Balance owing ($)</label>
+        <div class="row">
+          <div class="col-xs-7 col-sm-8">
+            <label for="fcac-calc1-balance-s" class="wb-inv">Balance owing: slider</label>
+            <input type="range" id="fcac-calc1-balance-s" class="mrgn-tp-md" min="500" max="20000" step="100" value="5000" data-fcac-slider="balance">
+          </div>
+          <div class="col-xs-5 col-sm-4">
+            <input class="form-control" type="text" id="fcac-calc1-balance" inputmode="decimal" autocomplete="off" data-min="500" data-max="20000" value="5000" data-fcac-in="balance">
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="fcac-calc1-rate">Interest rate (%)</label>
+        <div class="row">
+          <div class="col-xs-7 col-sm-8">
+            <label for="fcac-calc1-rate-s" class="wb-inv">Interest rate: slider</label>
+            <input type="range" id="fcac-calc1-rate-s" class="mrgn-tp-md" min="0" max="30" step="0.25" value="19.99" data-fcac-slider="rate">
+          </div>
+          <div class="col-xs-5 col-sm-4">
+            <input class="form-control" type="text" id="fcac-calc1-rate" inputmode="decimal" autocomplete="off" data-min="0" data-max="30" value="19.99" data-fcac-in="rate">
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="fcac-calc1-payment">Monthly payment ($)</label>
+        <div class="row">
+          <div class="col-xs-7 col-sm-8">
+            <label for="fcac-calc1-payment-s" class="wb-inv">Monthly payment: slider</label>
+            <input type="range" id="fcac-calc1-payment-s" class="mrgn-tp-md" min="25" max="1000" step="5" value="250" data-fcac-slider="payment">
+          </div>
+          <div class="col-xs-5 col-sm-4">
+            <input class="form-control" type="text" id="fcac-calc1-payment" inputmode="decimal" autocomplete="off" data-min="25" data-max="1000" value="250" data-fcac-in="payment">
+          </div>
+        </div>
+      </div>
+    </form>
+    <div class="col-md-6">
+      <section class="well">
+        <h3 class="h4 mrgn-tp-0">Your results</h3>
+        <dl class="dl-horizontal mrgn-bttm-md">
+          <dt>Time to pay it off</dt><dd data-fcac-out="time">–</dd>
+          <dt>Interest you’d pay</dt><dd data-fcac-out="interest">–</dd>
+          <dt>Total you’d pay</dt><dd><strong data-fcac-out="total">–</strong></dd>
+        </dl>
+        <p class="mrgn-bttm-0" data-fcac-out="msg">–</p>
+      </section>
+      <p class="small">Estimate only. Assumes you make no new purchases, pay the same amount every month and the rate doesn’t change.</p>
+    </div>
+    <p class="wb-inv" aria-live="polite" data-fcac-live></p>
+  </div>
+  <details open data-fcac-textversion>
+    <summary>Examples: $5,000 balance at 19.99%</summary>
+    <table class="table table-striped table-condensed">
+      <caption>Time and interest to pay off a $5,000 balance at 19.99%, by monthly payment</caption>
+      <thead>
+        <tr><th scope="col">Monthly payment</th><th scope="col">Time to pay off</th><th scope="col">Total interest</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">$150</th><td>50 months</td><td>$2,357.06</td></tr>
+        <tr><th scope="row">$200</th><td>33 months</td><td>$1,521.02</td></tr>
+        <tr><th scope="row">$250</th><td>25 months</td><td>$1,132.29</td></tr>
+      </tbody>
+    </table>
+  </details>
+  <p><span class="fas fa-calculator text-primary" aria-hidden="true"></span> <strong>Go further:</strong> <a href="https://itools-ioutils.fcac-acfc.gc.ca/CCPC-CPCC/CreditCardPaymentCalculator.aspx">Credit Card Payment Calculator</a>. Compare payment options and create a plan to pay down your balance.</p>
+</section>
