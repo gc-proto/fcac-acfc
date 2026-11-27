@@ -1,4 +1,4 @@
-# IRCC - Opimization prototyping space
+# FCAC - Opimization prototyping space
 
 This is a repository used by FCAC to prototype and test ideas.
 
@@ -46,7 +46,7 @@ Relative links in GitHub are odd.
 
 --------------------
 
-# IRCC - Espace de prototypage de l'équipe d'optimisation
+# ACFC - Espace de prototypage de l'équipe d'optimisation
 
 
 Ceci est un dépôt tilisé par l'ACFC pour réaliser des prototypes et tester des idées.
