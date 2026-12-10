@@ -2,6 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- ================== CONFIGURATION ==================
+     Paste your Apps Script Web app URL (it ends in /exec) between the quotes of content="".
+     Optional: an email shown to participants if sending their answers fails.
+     Change nothing else in this file: the security policy below only lets this exact code run. -->
+<meta name="ux-api-url" content="https://script.google.com/macros/s/AKfycbyUldewfOOc3q0MZD-Awp8fzrmIy29_SxQWRHq8ab3mY0I06n7flimk4eu5uNFub3AfHQ/exec">
+<meta name="ux-contact-email" content="">
+<!-- ==================================================== -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Gkaj61xvG7HjnfPWl0UhZbmptWT1vskpr5FDcvQFPXM='; style-src 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>UX Studio</title>
@@ -233,18 +242,14 @@ input[type=range]{accent-color:var(--accent);width:240px}
 <script>
 "use strict";
 /* =====================================================================
-   CONFIGURATION — paste your Apps Script Web app URL here (ends in /exec)
+   CONFIGURATION is read from the <meta name="ux-…"> tags at the top of the page.
    ===================================================================== */
-const CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbyUldewfOOc3q0MZD-Awp8fzrmIy29_SxQWRHq8ab3mY0I06n7flimk4eu5uNFub3AfHQ/exec',
-  // Shown to participants if submitting fails, so they can send you their file.
-  CONTACT_EMAIL: ''
-};
-/* ===================================================================== */
+const cfgMeta = n => { const m = document.querySelector(`meta[name="${n}"]`); return m ? (m.getAttribute('content') || '').trim() : ''; };
+const CONFIG = { API_URL: cfgMeta('ux-api-url'), CONTACT_EMAIL: cfgMeta('ux-contact-email') };
 
 const APP_NAME = 'UX Studio';   // shown in the admin header and the tab title
-const APP_VERSION = '2.0.0';
-const BACKEND_MIN = '2.1.0';    // Code.gs version this page needs
+const APP_VERSION = '2.3.0';
+const BACKEND_MIN = '2.3.0';    // Code.gs version this page needs
 const verLess = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
 
 /* ---------- tiny utilities ---------- */
@@ -256,7 +261,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const pct = (x, d = 0) => (x * 100).toFixed(d) + '%';
 const median = a => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const fmtDur = sec => { sec = Math.round(sec || 0); const m = Math.floor(sec / 60), s = sec % 60; return m ? `${m} min ${String(s).padStart(2, '0')} s` : `${s} s`; };
-const fmtDate = iso => { if (!iso) return ''; const d = new Date(iso); return isNaN(d) ? String(iso) : d.toLocaleString(typeof ALANG !== 'undefined' && ALANG === 'fr' && !P.study ? 'fr-CA' : undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+const fmtDate = iso => { if (!iso) return ''; const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString(typeof ALANG !== 'undefined' && ALANG === 'fr' && !P.study ? 'fr-CA' : undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); };
 const store = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
@@ -276,7 +281,8 @@ function download(name, content, type = 'text/plain') {
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 function csv(rows) {
-  const cell = v => { v = v == null ? '' : String(v); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  // A cell starting with = + - @ (or a tab/return) would run as a formula in Excel or Sheets: prefix it with ' unless it is just a number
+  const cell = v => { v = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(v) && !/^[+-]?\d+([.,]\d+)?$/.test(v)) v = "'" + v; return /[",\n\r;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
   return '﻿' + rows.map(r => r.map(cell).join(',')).join('\r\n');
 }
 function slug(s) { return String(s || 'study').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 40) || 'study'; }
@@ -360,8 +366,8 @@ async function api(action, data = {}, { admin = false, retries = 1 } = {}) {
       return j;
     } catch (e) {
       lastErr = e;
-      if (e.code) throw e;              // a real answer from the server: don't retry
-      if (i < retries) await new Promise(r => setTimeout(r, 800 * (i + 1)));
+      if (e.code && e.code !== 'busy') throw e;   // a real answer from the server: don't retry
+      if (i < retries) await new Promise(r => setTimeout(r, (e.code === 'busy' ? 20000 : 800) * (i + 1)));   // 'busy' = rate limit: wait it out
     }
   }
   if (lastErr && /Failed to fetch|NetworkError|Load failed/i.test(lastErr.message)) lastErr.message = 'Could not reach the server. Check your connection and the Web app URL.';
@@ -438,7 +444,7 @@ const T = {
    ===================================================================== */
 const P = { study: null, id: '', lang: 'en', t: T.en, preview: false, pid: '', s: null, stage: 'loading', history: [], cardsById: {}, catsById: {}, tool: null };
 const PTOOLS = {};                                       // participant side of each tool: cardsort, treetest, survey
-const WORK_STAGES = ['pre', 'sort', 'tree', 'survey', 'post'];
+const WORK_STAGES = ['pre', 'sort', 'tree', 'survey', 'post', 'fc', 'fsready', 'fsshow', 'pref'];
 
 function pKey() { return 'cs_prog_' + P.id + (P.preview ? '_preview' : ''); }
 function pSave() { store.set(pKey(), { s: P.s, stage: P.stage, lang: P.lang }); }
@@ -910,6 +916,9 @@ const ATOOLS = {};   // admin side of each tool (editor + analysis), registered 
 const TOOL_INFO = {
   cardsort: { name: 'Card sort', unit: n => `${n} card${n === 1 ? '' : 's'}`, blurb: 'Learn how people group and name your content. Open, closed or hybrid.', icon: '<rect x="3" y="7" width="11" height="8" rx="2"/><rect x="10" y="4" width="11" height="8" rx="2"/>' },
   treetest: { name: 'Tree test', unit: n => `${n} task${n === 1 ? '' : 's'}`, blurb: 'Check whether people can find things in a menu structure, before any design.', icon: '<path d="M12 3v6M12 9H6v5M12 9h6v5M6 14v3M18 14v3"/><circle cx="12" cy="3" r="1.5"/><circle cx="6" cy="19" r="1.5"/><circle cx="18" cy="19" r="1.5"/>' },
+  firstclick: { name: 'First-click test', unit: n => `${n} task${n === 1 ? '' : 's'}`, blurb: 'See where people click first on a screenshot or mockup to complete a task.', icon: '<path d="M5 3l14 7-6 2-2 6z"/><path d="M13 12l6 6"/>' },
+  fivesec: { name: 'Five-second test', unit: n => `${n} question${n === 1 ? '' : 's'}`, blurb: 'Show a page for a few seconds, then ask what people remember and understood.', icon: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>' },
+  preference: { name: 'Preference test', unit: n => `${n} design${n === 1 ? '' : 's'}`, blurb: 'Show two to four designs and ask which one people prefer, and why.', icon: '<rect x="2" y="5" width="9" height="14" rx="2"/><rect x="13" y="5" width="9" height="14" rx="2"/>' },
   survey: { name: 'Survey', unit: n => `${n} question${n === 1 ? '' : 's'}`, blurb: 'Questions, scales, SUS and NPS, with logic, coding of open answers and cross-tabs.', icon: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>' }
 };
 const toolOf = s => (s && s.tool) || 'cardsort';
@@ -1053,7 +1062,7 @@ async function importStudy(file) {
 function renderToolPicker() {
   $('#app').innerHTML = adminShell(`<h1>New study</h1><p class="muted">What do you want to learn?</p>
     <div class="toolpick">${Object.entries(TOOL_INFO).map(([k, t]) => `<a class="toolcard" href="#/new/${k}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${t.icon}</svg><b>${t.name}</b><span>${t.blurb}</span></a>`).join('')}</div>
-    <p class="small muted" style="margin-top:1.5rem">A typical information-architecture cycle: a <b>card sort</b> to discover how people group content, then a <b>tree test</b> to check the structure you built from it, and a <b>survey</b> whenever you need numbers or opinions.</p>`,
+    <p class="small muted" style="margin-top:1.5rem">A typical information-architecture cycle: a <b>card sort</b> to discover how people group content, then a <b>tree test</b> to check the structure you built from it, and a <b>first-click test</b> once there's a design. <b>Five-second</b> and <b>preference</b> tests check first impressions and design choices, and a <b>survey</b> covers numbers and opinions.</p>`,
     `<a href="#/">Studies</a> <span class="muted">/</span> <span class="muted">New</span>`);
 }
 
@@ -1261,6 +1270,7 @@ function initAdminEvents() {
       let v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Math.max(0, parseInt(el.value, 10) || 0) : el.value;
       if (el.type === 'radio' && !el.checked) return;
       setPath(A.study, el.dataset.path, v); markDirty();
+      if (el.dataset.imgprev) { const im = document.getElementById(el.dataset.imgprev); if (im) { im.hidden = !el.value.trim(); im.src = el.value.trim(); } }
       if (el.hasAttribute('data-rerender')) { if (el.dataset.path.endsWith('.type') && el.value === 'choice') { const q = getPath(A.study, el.dataset.path.replace(/\.type$/, '')); q.options = q.options || []; } renderEditor(A.study, A.responses); }
     } else if (el.dataset.qopts != null) {
       const q = A.study.questions[+el.dataset.qopts], langs = A.study.langs;
@@ -1345,7 +1355,7 @@ function analyze(study, results, segment) {
   const catMap = an.catMap || {}, excluded = new Set(an.excluded || []);
   const fixed = study.type === 'open' ? [] : (study.categories || []);
   const fixedById = Object.fromEntries(fixed.map(c => [c.id, c]));
-  const fixedByNorm = {}; fixed.forEach(c => Object.values(c.label || {}).forEach(v => { if (v) fixedByNorm[normName(v)] = c.id; }));
+  const fixedByNorm = Object.create(null); fixed.forEach(c => Object.values(c.label || {}).forEach(v => { if (v) fixedByNorm[normName(v)] = c.id; }));
   const cardLabel = i => L(cards[i].label, plang);
 
   const segOk = r => !segment || String((r.answers || {})[segment.qid] ?? '') === String(segment.value);
@@ -1353,16 +1363,16 @@ function analyze(study, results, segment) {
   const N = inc.length;
 
   // raw created-group names → standard names
-  const raw = {}; // norm → {norm, variants{}, uses}
+  const raw = Object.create(null); // norm → {norm, variants{}, uses}
   results.forEach(r => (r.groups || []).forEach(g => {
     if (g.catId && fixedById[g.catId]) return;
     const k = normName(g.name) || '(no name)';
-    const o = raw[k] || (raw[k] = { norm: k, variants: {}, uses: 0, inc: 0 });
+    const o = raw[k] || (raw[k] = { norm: k, variants: Object.create(null), uses: 0, inc: 0 });
     o.variants[g.name] = (o.variants[g.name] || 0) + 1; o.uses++;
   }));
   inc.forEach(r => (r.groups || []).forEach(g => { if (!(g.catId && fixedById[g.catId])) { const o = raw[normName(g.name) || '(no name)']; if (o) o.inc++; } }));
   const topVariant = o => { const v = Object.entries(o.variants).sort((a, b) => b[1] - a[1]); const cap = v.find(x => /^\p{Lu}/u.test(x[0])); return (v[0][0] === v[0][0].toLowerCase() && cap ? cap : v[0])[0]; };
-  const stdNameOf = norm => catMap[norm] || (raw[norm] ? topVariant(raw[norm]) : norm);
+  const stdNameOf = norm => (hasOwn(catMap, norm) && typeof catMap[norm] === 'string' ? catMap[norm] : '') || (raw[norm] ? topVariant(raw[norm]) : norm);
   function catKey(g) {
     if (g.catId && fixedById[g.catId]) return 'k:' + g.catId;
     const norm = normName(g.name) || '(no name)', std = stdNameOf(norm), sn = normName(std);
@@ -1489,7 +1499,7 @@ function cutTree(root, t) {
 let tipEl = null;
 function showTip(html, x, y) {
   if (!tipEl) { tipEl = document.createElement('div'); tipEl.className = 'tip'; tipEl.setAttribute('role', 'tooltip'); document.body.appendChild(tipEl); }
-  tipEl.innerHTML = html; tipEl.style.display = 'block';
+  tipEl.replaceChildren(safeTip(html)); tipEl.style.display = 'block';
   const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
   let left = x + 14, top = y + 14; if (left + w > innerWidth - 8) left = x - w - 14; if (top + h > innerHeight - 8) top = y - h - 14;
   tipEl.style.left = Math.max(4, left) + 'px'; tipEl.style.top = Math.max(4, top) + 'px';
@@ -1505,7 +1515,7 @@ async function renderResults(id, tab) {
     $('#app').innerHTML = adminShell('<p class="muted">Loading results…</p>');
     const [s, r] = await Promise.all([api('getStudy', { id }, { admin: true }), api('results', { id }, { admin: true })]);
     if (my !== A.nav) return;
-    A.study = s.study; A.results = r.results; A.resultsFor = id; A.segment = null; A.dirty = false;
+    A.study = s.study; A.results = normalizeResults(s.study, r.results); A.resultsFor = id; A.segment = null; A.dirty = false;
     A.study.analysis = Object.assign({ excluded: [] }, A.study.analysis || {});
     A.T = ATOOLS[toolOf(A.study)];
     A.T.reset && A.T.reset();
@@ -2890,7 +2900,7 @@ function svCoding() {
   const key = sources.find(x => x[0] === A.svCode) ? A.svCode : sources[0][0]; A.svCode = key;
   const codes = (s.analysis.codes = s.analysis.codes || {}); const qc = codes[key] = codes[key] || {};
   const list = an.incPeople.map((p, i) => ({ p, i: an.people.indexOf(p), v: key === '__comment' ? p.r.comment : (p.r.answers || {})[key] })).filter(x => x.v && String(x.v).trim());
-  const tagCount = {}; list.forEach(x => (qc[x.p.r.id] || []).forEach(t => { tagCount[t] = (tagCount[t] || 0) + 1; }));
+  const tagCount = Object.create(null); list.forEach(x => (qc[x.p.r.id] || []).forEach(t => { tagCount[t] = (tagCount[t] || 0) + 1; }));
   const tags = Object.entries(tagCount).sort((a, b) => b[1] - a[1]), filt = A.svTag && tagCount[A.svTag] ? A.svTag : null;
   const shown = filt ? list.filter(x => (qc[x.p.r.id] || []).includes(filt)) : list;
   const uncoded = list.filter(x => !(qc[x.p.r.id] || []).length).length;
@@ -2919,10 +2929,10 @@ function svAnswerText(it, a) {
   const an = A.an, pl = an.plang, v = a[it.id];
   if (isEmpty(v)) return '<span class="muted">–</span>';
   if (it.type === 'single') return esc(v === '__other' ? `Other: ${a[it.id + ':other'] || ''}` : an.optLabel(it, v));
-  if (it.type === 'multi') return esc(v.map(x => x === '__other' ? `Other: ${a[it.id + ':other'] || ''}` : an.optLabel(it, x)).join('; '));
-  if (it.type === 'likert') return v === 'na' ? esc(L(NA_LABEL, pl)) : `${v} – ${esc((svPointLabels(it, pl) || [])[v - 1] || '')}`;
-  if (it.type === 'matrix') { const labs = svPointLabels(it, pl); return (it.rows || []).map(r => { const x = v[r.id]; return `${esc(L(r.label, pl))}: <b>${x == null ? '–' : x === 'na' ? esc(L(NA_LABEL, pl)) : x}</b>${labs && x && x !== 'na' ? ` <span class="muted">${esc(labs[x - 1] || '')}</span>` : ''}`; }).join('<br>'); }
-  if (it.type === 'sus') { const sc = susScore(v); return `${v.map(x => x ?? '–').join(' ')}${sc != null ? ` → <b>${sc}</b>` : ''}`; }
+  if (it.type === 'multi') return esc((Array.isArray(v) ? v : []).map(x => x === '__other' ? `Other: ${a[it.id + ':other'] || ''}` : an.optLabel(it, x)).join('; '));
+  if (it.type === 'likert') return v === 'na' ? esc(L(NA_LABEL, pl)) : `${esc(v)} – ${esc((svPointLabels(it, pl) || [])[v - 1] || '')}`;
+  if (it.type === 'matrix') { const labs = svPointLabels(it, pl); return (it.rows || []).map(r => { const x = v[r.id]; return `${esc(L(r.label, pl))}: <b>${x == null ? '–' : x === 'na' ? esc(L(NA_LABEL, pl)) : esc(x)}</b>${labs && x && x !== 'na' ? ` <span class="muted">${esc(labs[x - 1] || '')}</span>` : ''}`; }).join('<br>'); }
+  if (it.type === 'sus') { if (!Array.isArray(v)) return '–'; const sc = susScore(v); return `${esc(v.map(x => x ?? '–').join(' '))}${sc != null ? ` → <b>${sc}</b>` : ''}`; }
   return esc(v);
 }
 function svViewResponse(i) {
@@ -2992,6 +3002,635 @@ document.addEventListener('keydown', e => {
   const y = scrollY, row = el.closest('tr'), idx = $$('[data-act="svaddtag"]').indexOf(el);
   drawResults(); scrollTo(0, y); const again = $$('[data-act="svaddtag"]')[idx]; if (again) again.focus();
 });
+/* =====================================================================
+   IMAGE TESTS — first-click, five-second, preference
+   Images are addresses (relative like images/home.png, or https://…),
+   one per language. New answers are stored inside `answers` under keys
+   starting with "__", which every backend version already accepts.
+   ===================================================================== */
+document.head.insertAdjacentHTML('beforeend', `<style>
+.imgfield{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media (max-width:700px){.imgfield{grid-template-columns:1fr}}
+.imgprev{display:block;max-width:100%;max-height:180px;margin-top:.5rem;border:1px solid var(--line);border-radius:6px;background:#fff}
+.fc-draw{position:relative;user-select:none;-webkit-user-select:none;touch-action:none;cursor:crosshair;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff;max-width:900px}
+.fc-draw img{display:block;width:100%;pointer-events:none}
+.fc-area{position:absolute;border:2px solid #127a3b;background:rgba(18,122,59,.14);border-radius:3px}
+.fc-area.tmp{border-style:dashed}
+.fc-area button{position:absolute;top:-10px;right:-10px;width:22px;height:22px;border-radius:50%;border:0;background:#127a3b;color:#fff;font-size:14px;line-height:1;cursor:pointer}
+.fc-stage{position:relative;max-width:1280px;margin:0 auto}
+.fc-stage img{display:block;width:100%;cursor:crosshair;border:1px solid var(--line);background:#fff}
+.fc-bar{position:sticky;top:0;z-index:25;background:var(--surface);border-bottom:1px solid var(--line);padding:.6rem 1rem;box-shadow:var(--shadow)}
+.fc-bar .wrap{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.fc-bar p{margin:0;font-weight:650;flex:1;min-width:220px}
+.clickmap{position:relative;max-width:1000px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+.clickmap img{display:block;width:100%}
+.clickmap .dot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;box-shadow:0 0 0 2px #fff;opacity:.9}
+.clickmap .zone{position:absolute;border:2px dashed #127a3b;background:rgba(18,122,59,.08);pointer-events:none}
+.fs-stage{position:fixed;inset:0;z-index:300;background:#fff;overflow:hidden}
+.fs-stage img{display:block;width:100%;max-width:1400px;margin:0 auto}
+.fs-timer{position:fixed;top:0;left:0;right:0;height:6px;background:#e7e4dc;z-index:301}
+.fs-timer i{display:block;height:100%;background:var(--accent);width:100%}
+.pref-grid{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:16px;margin:1.2rem 0}
+@media (max-width:760px){.pref-grid{grid-template-columns:1fr}}
+.pref-card{display:block;background:var(--surface);border:2px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer}
+.pref-card:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.pref-card .ph{display:flex;align-items:center;gap:.5rem;padding:.7rem .9rem;font-weight:700;border-bottom:1px solid var(--line-2)}
+.pref-card .ph input{width:20px;height:20px;accent-color:var(--accent)}
+.pref-card img{display:block;width:100%;background:#fff}
+.pref-card .zoom{margin:.5rem .9rem .8rem}
+.prefres{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.prefres .o{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.prefres .o img{display:block;width:100%;max-height:220px;object-fit:cover;object-position:top;border-bottom:1px solid var(--line-2)}
+.prefres .o .b{padding:.8rem}
+</style>`);
+
+/* ---------- participant strings ---------- */
+Object.assign(T.en, {
+  fcHow: ['You will get a few short tasks.', 'For each one, read the task, then show the page.', 'Click the spot where you would click first to complete the task. One click per task.'],
+  fcShow: 'Show the page', fcHint: 'Click where you would click first.', fcLoading: 'Loading the page…', fcImgErr: 'The image could not be loaded.',
+  fsHow: n => [`You will see a page for ${n} seconds.`, 'Look at it as you normally would. You can’t see it again afterwards.', 'Then answer a few questions about what you saw.'],
+  fsReady: n => `When you’re ready, the page will appear for ${n} seconds.`, fsAfter: 'The page is now hidden. Answer from memory: there are no right or wrong answers.', fsMeta: 'About 2 minutes',
+  prefMeta: n => `${n} designs · About 2 minutes`, prefOption: n => `Option ${n}`, prefWhy: 'Why did you choose this one?', prefWhyOpt: '(optional)', prefNeed: 'Please choose one option.', prefWhyNeed: 'Please tell us why.', prefZoom: 'View larger', closeBtn: 'Close'
+});
+Object.assign(T.fr, {
+  fcHow: ['Vous aurez quelques courtes tâches.', 'Pour chacune, lisez la tâche, puis affichez la page.', 'Cliquez à l’endroit où vous cliqueriez en premier pour accomplir la tâche. Un seul clic par tâche.'],
+  fcShow: 'Afficher la page', fcHint: 'Cliquez là où vous cliqueriez en premier.', fcLoading: 'Chargement de la page…', fcImgErr: 'L’image n’a pas pu être chargée.',
+  fsHow: n => [`Vous verrez une page pendant ${n} secondes.`, 'Regardez-la comme vous le feriez normalement. Vous ne pourrez pas la revoir ensuite.', 'Répondez ensuite à quelques questions sur ce que vous avez vu.'],
+  fsReady: n => `Quand vous serez prêt, la page s’affichera pendant ${n} secondes.`, fsAfter: 'La page est maintenant masquée. Répondez de mémoire : il n’y a pas de bonnes ou de mauvaises réponses.', fsMeta: 'Environ 2 minutes',
+  prefMeta: n => `${n} conceptions · Environ 2 minutes`, prefOption: n => `Option ${n}`, prefWhy: 'Pourquoi avez-vous choisi celle-ci?', prefWhyOpt: '(facultatif)', prefNeed: 'Veuillez choisir une option.', prefWhyNeed: 'Veuillez nous dire pourquoi.', prefZoom: 'Agrandir', closeBtn: 'Fermer'
+});
+
+/* ---------- shared helpers ---------- */
+const imgUrl = (img, lang) => (img && (img[lang] || img.en || img.fr)) || '';
+const imgLangOf = (img, lang) => img && img[lang] ? lang : img && img.en ? 'en' : 'fr';
+function areasFor(task, lang) { const l = imgLangOf(task.image, lang); let a = (task.areas || {})[l] || []; if (!a.length && l !== 'en') a = (task.areas || {}).en || []; return { l, areas: a }; }
+const inArea = (c, areas) => areas.some(a => c.x >= a.x && c.x <= a.x + a.w && c.y >= a.y && c.y <= a.y + a.h);
+const IMG_HINT = 'Put the image files in your GitHub repository (for example in an <code>images</code> folder next to index.html) and enter the path, like <code>images/home-en.png</code>. A full https:// address also works. Use PNG or JPG at the width people see the page (about 1280 px for desktop, 400 px for mobile).';
+function imgFieldHTML(s, path, label) {
+  const langs = s.langs || [];
+  return `<div class="imgfield">${langs.map(l => { const v = getPath(s, path + '.' + l) || '', pid = 'prev_' + path.replace(/\W/g, '_') + '_' + l;
+    return `<div><label class="f" for="${pid}i">${label}${langs.length > 1 ? ` <span class="hint">${LANG_NAMES[l]}</span>` : ''}</label>
+      <input type="text" id="${pid}i" data-path="${path}.${l}" data-imgprev="${pid}" value="${esc(v)}" placeholder="images/page-${l}.png" spellcheck="false">
+      <img id="${pid}" class="imgprev" src="${esc(v)}" alt="" ${v ? '' : 'hidden'}>
+      <p class="hint" style="color:var(--danger);margin:.3rem 0 0" hidden>Image not found at this address.</p></div>`; }).join('')}</div>`;
+}
+function waitForImage(img, ok, ko) { if (img.complete && img.naturalWidth) ok(); else { img.addEventListener('load', ok, { once: true }); img.addEventListener('error', ko, { once: true }); } }
+
+/* =====================================================================
+   FIRST-CLICK
+   ===================================================================== */
+PTOOLS.firstclick = {
+  defaults: { randomize: true, allowSkip: true, confidence: false, askComment: true, maxResponses: 0 },
+  init(st) { st.tasks = st.tasks || []; },
+  howto() { return P.t.fcHow.concat(P.study.settings.allowSkip ? [P.t.ttHowSkip] : []); },
+  introMeta() { const n = P.study.tasks.length; return `${P.t.ttTasks(n)} · ${P.t.minutes(Math.max(2, Math.ceil(n * 0.5)))}`; },
+  newState() { const ids = P.study.tasks.map(t => t.id); return { order: P.study.settings.randomize ? shuffle(ids) : ids, idx: 0, phase: 'read', done: {}, pending: null }; },
+  resume(s) { if (s.phase === 'click') s.phase = 'read'; },
+  main() { renderFC(); },
+  buildResult() { const s = P.s; s.answers.__fc = s.order.map(id => s.done[id]).filter(Boolean); return {}; }
+};
+function renderFC() {
+  const s = P.s, t = P.t, st = P.study, total = s.order.length;
+  if (s.idx >= total) return goPost();
+  P.stage = 'fc';
+  const task = st.tasks.find(x => x.id === s.order[s.idx]), txt = esc(L(task.text, P.lang));
+  const head = `${previewBar()}<header class="p-head"><div class="wrap"><div class="p-title">${esc(L(st.title, P.lang))}</div>
+    <div class="progress"><span class="bar" aria-hidden="true"><i style="width:${s.idx / total * 100}%"></i></span><span>${t.ttTaskOf(s.idx + 1, total)}</span></div>
+    <div class="right row"><button class="btn ghost sm" data-act="help">${icon('info')} ${t.instructions}</button></div></div></header>`;
+  const skip = st.settings.allowSkip ? `<button type="button" class="btn ghost" data-act="fcskip">${esc(t.ttSkip)}</button>` : '';
+  if (s.phase === 'click') {
+    const url = imgUrl(task.image, P.lang);
+    $('#app').innerHTML = `${previewBar()}<div class="fc-bar"><div class="wrap"><p id="tt-text" tabindex="-1"><span class="muted small">${t.ttTaskOf(s.idx + 1, total)} · </span>${txt}</p><span class="small muted">${esc(t.fcHint)}</span>${skip}</div></div>
+      <main class="fc-stage" id="main"><p class="muted" id="fcload" style="padding:1rem">${esc(t.fcLoading)}</p><img id="fcimg" src="${esc(url)}" alt="" hidden></main>`;
+    window.scrollTo(0, 0); $('#tt-text').focus({ preventScroll: true });
+    const img = $('#fcimg');
+    waitForImage(img, () => { $('#fcload').remove(); img.hidden = false; s.t0 = performance.now(); },
+      () => { $('#fcload').textContent = t.fcImgErr; });
+    return;
+  }
+  const body = s.phase === 'conf' ? `<div class="panel"><h2 id="conf-q">${esc(t.ttConfT)}</h2>
+      <div class="conf" role="group" aria-labelledby="conf-q">${[1, 2, 3, 4, 5, 6, 7].map(v => `<button type="button" data-act="fcconf" data-v="${v}" aria-label="${v}${v === 1 ? ' – ' + t.ttConfLo : v === 7 ? ' – ' + t.ttConfHi : ''}">${v}</button>`).join('')}</div>
+      <div class="row small muted" style="justify-content:space-between;max-width:390px"><span>1 · ${esc(t.ttConfLo)}</span><span>7 · ${esc(t.ttConfHi)}</span></div></div>`
+    : `<div class="row"><button type="button" class="btn primary lg" data-act="fcshow">${esc(t.fcShow)}</button>${skip}</div>`;
+  $('#app').innerHTML = `${head}<main class="tt-wrap" id="main"><section class="tt-task" aria-labelledby="tt-h"><div class="lbl" id="tt-h">${esc(t.ttTaskOf(s.idx + 1, total))}</div><p tabindex="-1" id="tt-text">${txt}</p></section>${body}</main>`;
+  window.scrollTo(0, 0);
+  if (s.phase === 'conf') { const b = $('.conf button'); b && b.focus({ preventScroll: true }); } else $('#tt-text').focus({ preventScroll: true });
+}
+function fcCommit(rec) {
+  const s = P.s; s.done[rec.t] = rec; s.idx++; s.phase = 'read'; s.pending = null; s.t0 = null; pSave();
+  if (s.idx < s.order.length) announce(P.t.ttDone(s.idx + 1, s.order.length));
+  renderFC();
+}
+document.addEventListener('click', e => {
+  if (P.stage !== 'fc') return;
+  const s = P.s, task = () => P.study.tasks.find(x => x.id === s.order[s.idx]);
+  const img = e.target.closest('#fcimg');
+  if (img && s.t0 != null) {
+    const r = img.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
+    const rec = { t: s.order[s.idx], x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, ms: Math.round(performance.now() - s.t0), l: imgLangOf(task().image, P.lang), skip: false, conf: null };
+    s.moves++;
+    if (P.study.settings.confidence) { s.pending = rec; s.phase = 'conf'; pSave(); renderFC(); } else fcCommit(rec);
+    return;
+  }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  if (a.dataset.act === 'fcshow') { s.phase = 'click'; pSave(); renderFC(); }
+  else if (a.dataset.act === 'fcskip') fcCommit({ t: s.order[s.idx], x: null, y: null, ms: 0, l: imgLangOf(task().image, P.lang), skip: true, conf: null });
+  else if (a.dataset.act === 'fcconf') { const rec = s.pending; rec.conf = +a.dataset.v; fcCommit(rec); }
+});
+
+/* editor */
+function fcTaskHTML(s, t, i) {
+  const langs = s.langs || [], el = A.fcLang && langs.includes(A.fcLang) ? A.fcLang : primaryLang(s);
+  const url = imgUrl(t.image, el), { l, areas } = areasFor(t, el), own = imgLangOf(t.image, el) === el;
+  return `<div class="panel" style="padding:1rem;margin-bottom:.9rem;background:var(--surface-2)">
+    <div class="row" style="margin-bottom:.6rem"><b>Task ${i + 1}</b><button class="btn sm ghost danger right" data-act="fcrm" data-i="${i}">${icon('trash')} Remove</button></div>
+    ${langInputs(s, `tasks.${i}.text`, 'What should participants do?', false, 'e.g. You want to report a scam. Where would you click first?')}
+    <div style="margin-top:.7rem">${imgFieldHTML(s, `tasks.${i}.image`, 'Screenshot')}</div>
+    <div style="margin-top:.9rem"><div class="row" style="margin-bottom:.4rem"><span class="f" style="margin:0">Correct areas${langs.length > 1 ? ` on the ${LANG_NAMES[l]} image` : ''}</span>
+      ${langs.length > 1 ? langs.map(x => `<button class="btn sm ${x === el ? 'primary' : ''}" data-act="fclang" data-l="${x}">${LANG_NAMES[x]}</button>`).join('') : ''}
+      ${el !== 'en' && own && (t.areas || {}).en && t.areas.en.length ? `<button class="btn sm ghost" data-act="fccopy" data-i="${i}" data-l="${el}">Copy the English areas</button>` : ''}</div>
+      ${url ? `<p class="hint" style="margin:0 0 .4rem">Drag on the image to draw a rectangle around each place where a first click counts as success. ${areas.length ? `${areas.length} area${areas.length === 1 ? '' : 's'}.` : ''}${!own ? ' (No French image: French participants see the English one and these areas.)' : ''}</p>
+        <div class="fc-draw" data-i="${i}" data-l="${l}"><img src="${esc(url)}" alt="" draggable="false">${areas.map((a, k) => `<div class="fc-area" style="left:${a.x}%;top:${a.y}%;width:${a.w}%;height:${a.h}%"><button type="button" data-act="fcrmarea" data-i="${i}" data-l="${l}" data-k="${k}" title="Remove this area" aria-label="Remove this area">×</button></div>`).join('')}</div>`
+      : '<p class="hint" style="margin:0">Add the screenshot address first, then draw the correct areas on it.</p>'}</div></div>`;
+}
+let fcDraw = null;
+document.addEventListener('pointerdown', e => {
+  const box = e.target.closest && e.target.closest('.fc-draw'); if (!box || e.target.closest('button') || !A.study) return;
+  e.preventDefault();
+  const r = box.getBoundingClientRect(), tmp = document.createElement('div'); tmp.className = 'fc-area tmp'; box.appendChild(tmp);
+  fcDraw = { box, r, tmp, x0: (e.clientX - r.left) / r.width * 100, y0: (e.clientY - r.top) / r.height * 100, i: +box.dataset.i, l: box.dataset.l };
+  box.setPointerCapture && box.setPointerCapture(e.pointerId);
+});
+document.addEventListener('pointermove', e => {
+  if (!fcDraw) return; const d = fcDraw, x = Math.max(0, Math.min(100, (e.clientX - d.r.left) / d.r.width * 100)), y = Math.max(0, Math.min(100, (e.clientY - d.r.top) / d.r.height * 100));
+  d.rect = { x: Math.min(d.x0, x), y: Math.min(d.y0, y), w: Math.abs(x - d.x0), h: Math.abs(y - d.y0) };
+  Object.assign(d.tmp.style, { left: d.rect.x + '%', top: d.rect.y + '%', width: d.rect.w + '%', height: d.rect.h + '%' });
+});
+document.addEventListener('pointerup', () => {
+  if (!fcDraw) return; const d = fcDraw; fcDraw = null;
+  if (!d.rect || d.rect.w < 1 || d.rect.h < 0.5) { d.tmp.remove(); return; }
+  const t = A.study.tasks[d.i]; t.areas = t.areas || {}; t.areas[d.l] = (t.areas[d.l] || []).concat({ x: +d.rect.x.toFixed(2), y: +d.rect.y.toFixed(2), w: +d.rect.w.toFixed(2), h: +d.rect.h.toFixed(2) });
+  markDirty(); renderEditor(A.study, A.responses);
+});
+ATOOLS.firstclick = {
+  blank: () => ({ tasks: [] }),
+  usesQuestions: true,
+  titleHint: 'e.g. Where would you click?',
+  introHint: 'Explain the purpose in a sentence or two. Instructions are added automatically.',
+  editWarning: 'Fixing typos is safe. Changing images or correct areas changes how existing responses are scored.',
+  prepare(s) { s.tasks = s.tasks || []; },
+  problems(s, p, w, langs) {
+    if (!s.tasks.length) p.push('Add at least one task.');
+    s.tasks.forEach((t, i) => {
+      langs.forEach(l => { if (!(t.text && (t.text[l] || '').trim())) p.push(`Task ${i + 1} is missing its ${LANG_NAMES[l]} text.`); });
+      if (!imgUrl(t.image, langs[0])) p.push(`Task ${i + 1} has no screenshot.`);
+      else langs.forEach(l => { if (!areasFor(t, l).areas.length) p.push(`Task ${i + 1}: draw at least one correct area on the ${LANG_NAMES[imgLangOf(t.image, l)]} screenshot.`); });
+    });
+    if (s.tasks.length > 10) w.push(`${s.tasks.length} tasks is a lot for a first-click test; 5 to 8 is typical.`);
+  },
+  sections(s) {
+    return `<section class="panel"><h2>Tasks <span class="badge">${s.tasks.length}</span></h2>
+      <p class="hint">${IMG_HINT}</p><p class="hint">Write each task as a goal (“You want to…”), not as a label to find. Participants read it first, then see the page and click once.</p>
+      ${s.tasks.map((t, i) => fcTaskHTML(s, t, i)).join('')}
+      <button class="btn" data-act="fcadd">${icon('plus')} Add a task</button></section>`;
+  },
+  options: s => [check('settings.randomize', s.settings.randomize, 'Shuffle task order for each participant', '(recommended)'),
+    check('settings.allowSkip', s.settings.allowSkip, 'Let participants skip a task'),
+    check('settings.confidence', s.settings.confidence, 'Ask how confident they are after each task', '(1–7; reveals “confidently wrong” clicks)')].join(''),
+  editorClick(e, a, act) {
+    const s = A.study;
+    if (act === 'fcadd') { s.tasks.push({ id: uid('t'), text: {}, image: {}, areas: {} }); markDirty(); renderEditor(s, A.responses); return true; }
+    if (act === 'fcrm') { s.tasks.splice(+a.dataset.i, 1); markDirty(); renderEditor(s, A.responses); return true; }
+    if (act === 'fclang') { A.fcLang = a.dataset.l; renderEditor(s, A.responses); return true; }
+    if (act === 'fcrmarea') { const t = s.tasks[+a.dataset.i]; t.areas[a.dataset.l].splice(+a.dataset.k, 1); markDirty(); renderEditor(s, A.responses); return true; }
+    if (act === 'fccopy') { const t = s.tasks[+a.dataset.i]; t.areas[a.dataset.l] = clone(t.areas.en || []); markDirty(); renderEditor(s, A.responses); return true; }
+    return false;
+  }
+};
+
+/* analysis */
+function analyzeFC(study, results, segment) {
+  const pl = primaryLang(study), tasks = study.tasks || [], excluded = new Set((study.analysis || {}).excluded || []);
+  const segOk = r => !segment || String((r.answers || {})[segment.qid] ?? '') === String(segment.value);
+  const X = tasks.map(t => ({ task: t, n: 0, ok: 0, miss: 0, skip: 0, times: [], clicks: [], conf: { ok: [], ko: [] }, sureWrong: 0, wrongRated: 0 }));
+  const by = Object.fromEntries(X.map(x => [x.task.id, x]));
+  const people = results.map((r, ri) => {
+    const list = ((r.answers || {}).__fc || []).filter(c => c && by[c.t]);
+    const outs = list.map(c => c.skip ? 'skip' : inArea(c, areasFor(by[c.t].task, c.l === 'fr' ? 'fr' : 'en').areas) ? 'ok' : 'miss');
+    const times = list.filter(c => !c.skip).map(c => c.ms / 1000);
+    const p = { r, included: !excluded.has(r.id), inSegment: segOk(r), list, outs, nDone: list.length, nOk: outs.filter(o => o === 'ok').length, nSkip: outs.filter(o => o === 'skip').length, medTime: median(times), flags: [] };
+    if (times.length && p.medTime < 1) p.flags.push('Very fast');
+    if (p.nDone && p.nSkip > p.nDone / 2) p.flags.push('Skipped most');
+    return p;
+  });
+  const inc = people.filter(p => p.included && p.inSegment);
+  inc.forEach(p => p.list.forEach((c, k) => {
+    const x = by[c.t], o = p.outs[k]; x.n++; x[o]++;
+    if (!c.skip) { x.times.push(c.ms / 1000); x.clicks.push({ x: c.x, y: c.y, ok: o === 'ok', l: c.l, ms: c.ms, who: people.indexOf(p) + 1 }); }
+    if (c.conf) { (o === 'ok' ? x.conf.ok : x.conf.ko).push(c.conf); if (o === 'miss') { x.wrongRated++; if (c.conf >= 5) x.sureWrong++; } }
+  }));
+  X.forEach(x => { x.success = x.n ? x.ok / x.n : 0; x.ci = waldCI(x.ok, x.n); x.medTime = median(x.times); });
+  return { study, plang: pl, tasks: X, people, incPeople: inc, N: inc.length, total: results.length };
+}
+const FC_OUT = [['ok', 'Clicked a correct area', '#127a3b'], ['miss', 'Clicked elsewhere', '#c2410c'], ['skip', 'Skipped', '#c9c6bd']];
+function fcBar(x) { return `<div class="obar" role="img" aria-label="${FC_OUT.map(([k, l]) => `${l} ${x.n ? Math.round(x[k] / x.n * 100) : 0}%`).join(', ')}">${FC_OUT.map(([k, l, c]) => x[k] ? `<i style="width:${x[k] / x.n * 100}%;background:${c}" data-tip="<b>${l}</b>: ${x[k]} of ${x.n} (${pct(x[k] / x.n)})"></i>` : '').join('')}</div>`; }
+const fcLegend = () => `<div class="olegend">${FC_OUT.map(([, l, c]) => `<span><i style="background:${c}"></i>${l}</span>`).join('')}</div>`;
+function fcOverview() {
+  const an = A.an; if (!an.total) return noResponsesHTML();
+  const avg = an.tasks.length ? an.tasks.reduce((a, x) => a + x.success, 0) / an.tasks.length : 0, anyConf = an.tasks.some(x => x.conf.ok.length + x.conf.ko.length);
+  const allT = [].concat(...an.tasks.map(x => x.times));
+  return `<div class="stack"><div class="kpi"><div class="k"><b>${an.N}</b><span>responses analysed${an.total !== an.N ? ` (of ${an.total})` : ''}</span></div>
+      <div class="k"><b>${pct(avg)}</b><span>average success across tasks</span></div><div class="k"><b>${allT.length ? median(allT).toFixed(1) + ' s' : '–'}</b><span>median time to first click</span></div></div>
+    <div class="panel"><div class="row" style="margin-bottom:.8rem"><h3 class="grow" style="margin:0">Results by task</h3>${fcLegend()}</div>
+    <div class="tablewrap" style="border:0"><table class="t"><thead><tr><th>Task</th><th style="min-width:200px">Outcomes</th><th class="num">Success</th><th style="min-width:130px">Range (95%)</th><th class="num">Median time</th>${anyConf ? '<th class="num" title="Wrong clicks made with confidence 5 or more out of 7">Sure but wrong</th>' : ''}</tr></thead><tbody>
+    ${an.tasks.map((x, i) => `<tr><td style="min-width:240px;max-width:360px"><a href="#" data-act="fctask" data-i="${i}">${i + 1}. ${esc(L(x.task.text, an.plang))}</a></td><td>${x.n ? fcBar(x) : '<span class="muted small">no data</span>'}</td>
+      <td class="num"><b>${x.n ? pct(x.success) : '–'}</b></td><td>${x.n ? ciHTML(x) + `<span class="tiny muted">${pct(x.ci[0])}–${pct(x.ci[1])}</span>` : ''}</td><td class="num">${x.times.length ? x.medTime.toFixed(1) + ' s' : '–'}</td>
+      ${anyConf ? `<td class="num">${x.wrongRated ? `${x.sureWrong} of ${x.wrongRated}` : '–'}</td>` : ''}</tr>`).join('')}</tbody></table></div>
+    <p class="tiny muted" style="margin:.6rem 0 0"><b>Success</b>: the first click landed in a correct area. People whose first click is right complete the task far more often, so a low score points to a label or layout problem. <b>Range</b>: where the true success rate likely lies (adjusted Wald, 95%).</p></div>${commentsHTML()}</div>`;
+}
+function fcTaskTab() {
+  const an = A.an; if (!an.total) return noResponsesHTML();
+  const i = Math.min(A.fcTask || 0, an.tasks.length - 1), x = an.tasks[i]; if (!x) return '<p class="muted">No tasks.</p>';
+  const langs = (an.study.langs || ['en']).filter(l => x.task.image && x.task.image[l]); const ml = langs.includes(A.fcMapLang) ? A.fcMapLang : langs[0] || 'en';
+  const { areas } = areasFor(x.task, ml), clicks = x.clicks.filter(c => (c.l || 'en') === ml || (langs.length < 2));
+  const showZones = A.fcZones !== false;
+  return `<div class="stack"><div class="row noprint"><label class="small row" style="gap:.4rem">Task <select data-act="fcselect" style="width:auto;max-width:600px">${an.tasks.map((t, k) => `<option value="${k}" ${k === i ? 'selected' : ''}>${k + 1}. ${esc(L(t.task.text, an.plang).slice(0, 90))}</option>`).join('')}</select></label>
+      ${langs.length > 1 ? langs.map(l => `<button class="btn sm ${l === ml ? 'primary' : ''}" data-act="fcmaplang" data-l="${l}">${LANG_NAMES[l]} (${x.clicks.filter(c => c.l === l).length})</button>`).join('') : ''}
+      <label class="check small"><input type="checkbox" data-act="fczones" ${showZones ? 'checked' : ''}> Show correct areas</label></div>
+    <div class="panel"><h2 style="margin-bottom:.3rem">${esc(L(x.task.text, an.plang))}</h2>
+      ${x.n ? `<div style="max-width:640px">${fcBar(x)}</div><div style="margin-top:.5rem">${fcLegend()}</div>
+      <p class="small" style="margin:.8rem 0 0">Success <b>${pct(x.success)}</b> (likely ${pct(x.ci[0])}–${pct(x.ci[1])}) · Median time ${x.medTime.toFixed(1)} s · ${x.n} participants${x.wrongRated ? ` · <b>${x.sureWrong} of ${x.wrongRated}</b> wrong clicks made with confidence 5+` : ''}</p>` : '<p class="muted">No responses for this task.</p>'}</div>
+    <div class="panel"><h3>Where people clicked first <span class="hint">${clicks.length} clicks${langs.length > 1 ? ` on the ${LANG_NAMES[ml]} image` : ''}</span></h3>
+      <div class="clickmap"><img src="${esc(imgUrl(x.task.image, ml))}" alt="Screenshot for this task">${showZones ? areas.map(a => `<div class="zone" style="left:${a.x}%;top:${a.y}%;width:${a.w}%;height:${a.h}%"></div>`).join('') : ''}
+        ${clicks.map(c => `<span class="dot" style="left:${+c.x || 0}%;top:${+c.y || 0}%;background:${c.ok ? '#127a3b' : '#c2410c'}" data-tip="Response ${c.who} · ${(c.ms / 1000).toFixed(1)} s · ${c.ok ? 'correct area' : 'elsewhere'}"></span>`).join('')}</div>
+      <p class="tiny muted" style="margin:.5rem 0 0">Green: inside a correct area. Orange: elsewhere. Clusters of orange dots show what people mistook for the right place.</p></div></div>`;
+}
+function fcParticipants() {
+  const an = A.an, s = A.study; if (!an.total) return '<p class="muted">No responses yet.</p>';
+  const qs = (s.questions || []).filter(q => q.type === 'choice'), flagged = an.people.filter(p => p.flags.length && p.included).length;
+  return `<div class="stack">${participantsIntro(flagged)}<div class="tablewrap"><table class="t"><thead><tr><th></th><th class="num">#</th><th>Submitted</th><th>Lang</th><th class="num">Time</th><th class="num">Success</th><th class="num">Skipped</th><th class="num">Median per task</th>${qs.map(q => `<th>${esc(L(q.label, an.plang))}</th>`).join('')}<th>Flags</th><th></th></tr></thead><tbody>
+    ${an.people.map((p, i) => `<tr style="${p.included ? '' : 'opacity:.5'}${p.inSegment ? '' : ';display:none'}"><td><input type="checkbox" data-act="include" data-id="${esc(p.r.id)}" ${p.included ? 'checked' : ''} aria-label="Include response ${i + 1}"></td>
+      <td class="num">${i + 1}</td><td class="small">${fmtDate(p.r.submitted)}</td><td>${esc((p.r.lang || '').toUpperCase())}${p.r.device === 'mobile' ? '<br><span class="tiny muted">mobile</span>' : ''}</td><td class="num">${fmtDur(p.r.durationSec)}</td>
+      <td class="num">${p.nOk}/${p.nDone}</td><td class="num">${p.nSkip}</td><td class="num">${p.medTime ? p.medTime.toFixed(1) + ' s' : '–'}</td>
+      ${qs.map(q => { const v = (p.r.answers || {})[q.id]; return `<td class="small">${v !== undefined && v !== '' ? esc(L((q.options || [])[+v], an.plang)) : '–'}</td>`; }).join('')}
+      <td>${p.flags.map(f => `<span class="flag">${esc(f)}</span>`).join('')}</td><td><button class="btn sm" data-act="viewresp" data-i="${i}">${icon('eye')} View</button></td></tr>`).join('')}</tbody></table></div>
+    <details><summary class="small" style="cursor:pointer">What the flags mean</summary><ul class="small muted"><li><b>Very fast</b>: median under 1 second per task.</li><li><b>Skipped most</b>: skipped more than half the tasks.</li></ul></details>${importRow()}</div>`;
+}
+function fcViewResponse(i) {
+  const an = A.an, p = an.people[i], r = p.r;
+  modal({ title: `Response ${i + 1}`, wide: true, body: `<p class="small muted">${fmtDate(r.submitted)} · ${esc((r.lang || '').toUpperCase())} · ${fmtDur(r.durationSec)}</p>${answersListHTML(r)}${r.comment ? `<div class="notice" style="margin-bottom:1rem"><b>Comment:</b> ${esc(r.comment)}</div>` : ''}
+    <table class="t"><tbody>${p.list.map((c, k) => { const t = an.tasks.find(x => x.task.id === c.t).task, o = FC_OUT.find(z => z[0] === p.outs[k]);
+      return `<tr><td class="small" style="width:55%">${esc(L(t.text, an.plang))}</td><td class="small"><span class="olegend"><span><i style="background:${o[2]}"></i>${o[1]}</span></span>${c.skip ? '' : `<span class="tiny muted"> · ${(c.ms / 1000).toFixed(1)} s${c.conf ? ` · confidence ${c.conf}/7` : ''}</span>`}</td></tr>`; }).join('')}</tbody></table>`, actions: responseActions(p) });
+}
+Object.assign(ATOOLS.firstclick, {
+  reset() { A.fcTask = 0; A.fcMapLang = null; A.fcZones = true; },
+  analyze: analyzeFC,
+  tabs: () => [['overview', 'Overview', fcOverview], ['task', 'Click maps', fcTaskTab], ['participants', 'Participants', fcParticipants], ['export', 'Export', () => `<div class="grid2"><div class="panel"><h3>Spreadsheets (CSV)</h3><p class="small muted">Uses the current filter and exclusions.</p><div class="stack"><button class="btn" data-act="exp" data-what="fc-raw">${icon('dl')} Raw data: one row per task per participant</button></div></div>${backupPanel()}</div>`]],
+  unitText: s => TOOL_INFO.firstclick.unit((s.tasks || []).length),
+  sampleNote: 'First-click results become dependable at around 20 to 30 participants; with fewer, read the success ranges.',
+  viewResponse: fcViewResponse,
+  exportCSV(what) {
+    if (what !== 'fc-raw') return null; const an = A.an;
+    const rows = [['response_id', 'participant_id', 'submitted', 'language', 'included', 'task_number', 'task', 'image_language', 'x_percent', 'y_percent', 'in_correct_area', 'skipped', 'time_sec', 'confidence']];
+    an.people.filter(p => p.inSegment).forEach(p => p.list.forEach((c, k) => { const ti = an.tasks.findIndex(x => x.task.id === c.t);
+      rows.push([p.r.id, p.r.pid, p.r.submitted, p.r.lang, p.included ? 'yes' : 'no', ti + 1, L(an.tasks[ti].task.text, an.plang), c.l, c.x ?? '', c.y ?? '', p.outs[k] === 'ok' ? 1 : 0, c.skip ? 1 : 0, (c.ms / 1000).toFixed(2), c.conf || '']); }));
+    return rows;
+  },
+  onClick(e, a, act) {
+    if (this.editorClick(e, a, act)) return true;
+    if (act === 'fctask') { e.preventDefault(); A.fcTask = +a.dataset.i; A.tab = 'task'; history.replaceState(null, '', `#/results/${A.study.id}/task`); drawResults(); return true; }
+    if (act === 'fcmaplang') { A.fcMapLang = a.dataset.l; drawResults(); return true; }
+    return false;
+  },
+  onResultsChange(el, act) { if (act === 'fcselect') { A.fcTask = +el.value; drawResults(); } else if (act === 'fczones') { A.fcZones = el.checked; drawResults(); } }
+});
+
+/* =====================================================================
+   FIVE-SECOND (an exposure, then survey questions)
+   ===================================================================== */
+PTOOLS.fivesec = {
+  defaults: { seconds: 5, allowBack: false, progress: true, askComment: false, maxResponses: 0 },
+  init(st) { st.image = st.image || {}; PTOOLS.survey.init(st); },
+  howto() { return P.t.fsHow(+P.study.settings.seconds || 5); },
+  introMeta() { return P.t.fsMeta; },
+  newState() { return Object.assign(PTOOLS.survey.newState(), { seen: false }); },
+  main() { if (P.s.seen) { renderSurveyPage(); fsNotice(); } else renderExposure(); },
+  buildResult() { PTOOLS.survey.buildResult(); P.s.answers.__viewMs = P.s.viewMs || 0; return {}; }
+};
+function fsNotice() { const f = $('#svform'); if (f && P.s.page === svVisiblePages()[0]) f.insertAdjacentHTML('afterbegin', `<div class="notice" style="margin-bottom:1rem">${esc(P.t.fsAfter)}</div>`); }
+function renderExposure() {
+  P.stage = 'fsready'; const t = P.t, st = P.study, n = +st.settings.seconds || 5;
+  $('#app').innerHTML = `${previewBar()}<header class="p-head"><div class="wrap"><div class="p-title">${esc(L(st.title, P.lang))}</div></div></header>
+    <main class="narrow intro" id="main"><h1 tabindex="-1">${esc(t.fsReady(n))}</h1>${stepsHTML(t.fsHow(n))}<button class="btn primary lg" data-act="fsshow">${esc(t.fcShow)}</button>
+    <img id="fspre" src="${esc(imgUrl(st.image, P.lang))}" alt="" hidden></main>`;
+  window.scrollTo(0, 0); $('h1').focus({ preventScroll: true });
+}
+function showExposure() {
+  const s = P.s, st = P.study, n = +st.settings.seconds || 5, t = P.t;
+  P.stage = 'fsshow';
+  const stage = document.createElement('div'); stage.className = 'fs-stage'; stage.setAttribute('role', 'dialog'); stage.setAttribute('aria-label', t.fcShow);
+  stage.innerHTML = `<div class="fs-timer" aria-hidden="true"><i></i></div><p class="muted" style="padding:1rem;text-align:center">${esc(t.fcLoading)}</p><img alt="" hidden>`;
+  document.body.appendChild(stage);
+  const img = $('img', stage); img.src = imgUrl(st.image, P.lang);
+  const done = ms => { stage.remove(); s.viewMs = ms; pSave(); P.tool.main(); };
+  waitForImage(img, () => {
+    $('p', stage).remove(); img.hidden = false; s.seen = true; pSave();          // counts as seen even if the page is reloaded
+    const bar = $('.fs-timer i', stage); bar.style.transition = `width ${n}s linear`; requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = '0%'; }));
+    setTimeout(() => done(n * 1000), n * 1000);
+  }, () => { $('p', stage).textContent = t.fcImgErr; s.seen = true; setTimeout(() => done(0), 2500); });
+}
+document.addEventListener('click', e => { if (P.stage === 'fsready' && e.target.closest('[data-act="fsshow"]')) showExposure(); });
+function fsDefaultItems() {
+  const q = (en, fr) => ({ id: uid('q'), type: 'text', label: { en, fr }, help: {}, required: true, multiline: true });
+  return [q('What do you remember about the page?', 'De quoi vous souvenez-vous sur cette page?'), q('What do you think this page is for?', 'À quoi sert cette page, selon vous?')];
+}
+ATOOLS.fivesec = {
+  blank: () => ({ image: {}, items: fsDefaultItems() }),
+  usesQuestions: false,
+  titleHint: 'e.g. First impressions of our home page',
+  introHint: 'Explain the purpose in a sentence or two. Instructions are added automatically.',
+  editWarning: 'Fixing typos is safe. Changing the image after responses arrive mixes results from two different pages.',
+  prepare(s) { s.image = s.image || {}; ATOOLS.survey.prepare(s); s.settings.seconds = +s.settings.seconds || 5; },
+  problems(s, p, w, langs) { if (!imgUrl(s.image, langs[0])) p.push('Add the image to show.'); ATOOLS.survey.problems(s, p, w, langs); },
+  sections(s) {
+    return `<section class="panel"><h2>Image</h2><p class="hint">${IMG_HINT}</p>${imgFieldHTML(s, 'image', 'Page to show')}
+      <div style="margin-top:.8rem"><label class="small row" style="gap:.4rem">Show it for <select data-path="settings.seconds" style="width:auto">${[3, 5, 7, 10].map(n => `<option ${+s.settings.seconds === n ? 'selected' : ''}>${n}</option>`).join('')}</select> seconds</label>
+      <p class="hint" style="margin:.3rem 0 0">5 seconds is the classic length: enough for a first impression, too short to read. The questions below are asked once the image is hidden.</p></div></section>` + ATOOLS.survey.sections(s);
+  },
+  options: s => ATOOLS.survey.options(s),
+  onInput: el => ATOOLS.survey.onInput(el),
+  editorClick: (e, a, act) => ATOOLS.survey.editorClick(e, a, act)
+};
+Object.assign(ATOOLS.fivesec, {
+  reset() { ATOOLS.survey.reset(); },
+  analyze: analyzeSurvey,
+  tabs: () => [['summary', 'Summary', () => `<div class="panel" style="margin-bottom:1rem"><div class="row" style="align-items:flex-start"><img src="${esc(imgUrl(A.study.image, primaryLang(A.study)))}" alt="" style="width:220px;max-height:160px;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:6px">
+      <div class="grow small"><b>Shown for ${+A.study.settings.seconds || 5} seconds</b><p class="muted" style="margin:.3rem 0 0">Read the open answers for what people noticed and understood. If many can't say what the page is for, its purpose isn't coming through at a glance. Use the Open answers tab to tag them with themes.</p></div></div></div>` + svSummary()],
+    ['coding', 'Open answers', svCoding], ['crosstab', 'Cross-tab', svCrossTab], ['participants', 'Responses', svResponses], ['export', 'Export', svExport]],
+  segments: svSegments,
+  unitText: s => TOOL_INFO.fivesec.unit((s.items || []).filter(svAnswerable).length),
+  sampleNote: 'Read open answers as themes, not percentages, until you have 20 or more responses.',
+  viewResponse: svViewResponse,
+  exportCSV: what => ATOOLS.survey.exportCSV(what),
+  onClick: (e, a, act) => ATOOLS.survey.onClick.call(ATOOLS.survey, e, a, act),
+  onResultsChange: (el, act) => ATOOLS.survey.onResultsChange(el, act)
+});
+
+/* =====================================================================
+   PREFERENCE
+   ===================================================================== */
+PTOOLS.preference = {
+  defaults: { randomize: true, askWhy: true, whyRequired: false, askComment: false, maxResponses: 0 },
+  init(st) { st.options = st.options || []; },
+  howto() { return []; },
+  introMeta() { return P.t.prefMeta(P.study.options.length); },
+  newState() { const ids = P.study.options.map(o => o.id); return { order: P.study.settings.randomize ? shuffle(ids) : ids, pick: null, why: '' }; },
+  main() { renderPref(); },
+  buildResult() { const s = P.s; Object.assign(s.answers, { __pick: s.pick, __why: s.why || '', __order: s.order }); return {}; }
+};
+function renderPref() {
+  P.stage = 'pref'; const s = P.s, t = P.t, st = P.study;
+  const opts = s.order.map(id => st.options.find(o => o.id === id)).filter(Boolean);
+  $('#app').innerHTML = `${previewBar()}<header class="p-head"><div class="wrap"><div class="p-title">${esc(L(st.title, P.lang))}</div></div></header>
+  <main class="wrap" id="main" style="padding-top:24px;padding-bottom:100px"><form id="prefform" novalidate>
+    <fieldset style="border:0;padding:0;margin:0"><legend><h1 style="margin:0 0 .3rem" tabindex="-1" id="prefq">${esc(L(st.question, P.lang))}</h1></legend>
+    <div class="pref-grid" style="--n:${opts.length}">${opts.map((o, k) => `<label class="pref-card"><span class="ph"><input type="radio" name="pref" value="${esc(o.id)}" ${s.pick === o.id ? 'checked' : ''}> ${esc(t.prefOption(k + 1))}${L(o.label, P.lang) ? ` <span class="muted" style="font-weight:500">· ${esc(L(o.label, P.lang))}</span>` : ''}</span>
+      <img src="${esc(imgUrl(o.image, P.lang))}" alt="${esc(t.prefOption(k + 1))}"><button type="button" class="btn sm zoom" data-act="prefzoom" data-id="${esc(o.id)}" data-n="${k + 1}">${icon('eye')} ${esc(t.prefZoom)}</button></label>`).join('')}</div></fieldset>
+    <p class="qerr small" id="prefErr" style="color:var(--danger)" hidden>${esc(t.prefNeed)}</p>
+    ${st.settings.askWhy ? `<div class="panel" style="max-width:720px"><label class="f" for="prefwhy">${esc(t.prefWhy)} ${st.settings.whyRequired ? '' : `<span class="hint">${esc(t.prefWhyOpt)}</span>`}</label><textarea id="prefwhy" rows="4" maxlength="3000">${esc(s.why || '')}</textarea>
+      <p class="qerr small" id="whyErr" style="color:var(--danger);margin:.4rem 0 0" hidden>${esc(t.prefWhyNeed)}</p></div>` : ''}
+    <div class="row" style="margin-top:1.5rem"><button type="submit" class="btn primary lg">${esc(t.continue)}</button></div></form><div id="sendstate" role="status"></div></main>`;
+  window.scrollTo(0, 0); $('#prefq').focus({ preventScroll: true });
+}
+document.addEventListener('change', e => { if (P.stage === 'pref' && e.target.name === 'pref') { P.s.pick = e.target.value; $('#prefErr').hidden = true; pSave(); } });
+document.addEventListener('input', e => { if (P.stage === 'pref' && e.target.id === 'prefwhy') { P.s.why = e.target.value; $('#whyErr') && ($('#whyErr').hidden = true); } });
+document.addEventListener('click', e => {
+  if (P.stage !== 'pref') return; const z = e.target.closest('[data-act="prefzoom"]'); if (!z) return; e.preventDefault();
+  const o = P.study.options.find(x => x.id === z.dataset.id);
+  modal({ title: P.t.prefOption(z.dataset.n), wide: true, body: `<img src="${esc(imgUrl(o.image, P.lang))}" alt="" style="width:100%;border:1px solid var(--line)">`, actions: [{ label: P.t.closeBtn, cls: 'primary' }] });
+});
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'prefform') return; e.preventDefault();
+  const s = P.s; if (!s.pick) { $('#prefErr').hidden = false; $('.pref-card input').focus(); announce(P.t.prefNeed); return; }
+  if (P.study.settings.askWhy && P.study.settings.whyRequired && !(s.why || '').trim()) { $('#whyErr').hidden = false; $('#prefwhy').focus(); announce(P.t.prefWhyNeed); return; }
+  pSave(); goPost();
+});
+
+/* editor */
+ATOOLS.preference = {
+  blank: () => ({ question: { en: 'Which design do you prefer?', fr: 'Quelle conception préférez-vous?' }, options: [{ id: uid('o'), label: {}, image: {} }, { id: uid('o'), label: {}, image: {} }] }),
+  usesQuestions: true,
+  titleHint: 'e.g. Choosing a new home page design',
+  introHint: 'Explain the purpose in a sentence or two. Don’t say which design is new or preferred by your team.',
+  editWarning: 'Fixing typos is safe. Changing an image after responses arrive mixes results from different designs.',
+  prepare(s) { s.options = s.options || []; s.question = s.question || {}; },
+  problems(s, p, w, langs) {
+    langs.forEach(l => { if (!(s.question[l] || '').trim()) p.push(`Add the question in ${LANG_NAMES[l]}.`); });
+    if (s.options.length < 2) p.push('Add at least 2 designs.');
+    s.options.forEach((o, i) => { if (!imgUrl(o.image, langs[0])) p.push(`Design ${i + 1} has no image.`); });
+  },
+  sections(s) {
+    return `<section class="panel"><h2>Question</h2>${langInputs(s, 'question', 'Question shown above the designs')}
+      <p class="hint" style="margin:.4rem 0 0">Neutral wording works best: “Which design do you prefer?” or “Which page makes it easier to find…?” Don’t hint at which one is new.</p></section>
+    <section class="panel"><h2>Designs <span class="badge">${s.options.length}</span></h2><p class="hint">${IMG_HINT} Participants see them side by side (stacked on phones) as Option 1, 2… in shuffled order.</p>
+      ${s.options.map((o, i) => `<div class="panel" style="padding:1rem;margin-bottom:.9rem;background:var(--surface-2)">
+        <div class="row" style="margin-bottom:.6rem"><b>Design ${i + 1}</b>${s.options.length > 2 ? `<button class="btn sm ghost danger right" data-act="prrm" data-i="${i}">${icon('trash')} Remove</button>` : ''}</div>
+        ${langInputs(s, `options.${i}.label`, 'Short label (optional, shown to participants)', false, 'e.g. Current page')}
+        <div style="margin-top:.7rem">${imgFieldHTML(s, `options.${i}.image`, 'Image')}</div></div>`).join('')}
+      ${s.options.length < 4 ? `<button class="btn" data-act="pradd">${icon('plus')} Add a design</button>` : '<p class="hint">Four designs at most: beyond that, comparisons get unreliable.</p>'}</section>`;
+  },
+  options: s => [check('settings.randomize', s.settings.randomize, 'Shuffle the order of the designs for each participant', '(recommended: people favour the first one)'),
+    check('settings.askWhy', s.settings.askWhy, 'Ask why they chose it'), check('settings.whyRequired', s.settings.whyRequired, 'Make the “why” answer required')].join(''),
+  editorClick(e, a, act) {
+    const s = A.study;
+    if (act === 'pradd') { s.options.push({ id: uid('o'), label: {}, image: {} }); markDirty(); renderEditor(s, A.responses); return true; }
+    if (act === 'prrm') { s.options.splice(+a.dataset.i, 1); markDirty(); renderEditor(s, A.responses); return true; }
+    return false;
+  }
+};
+/* analysis */
+function analyzePref(study, results, segment) {
+  const pl = primaryLang(study), opts = study.options || [], excluded = new Set((study.analysis || {}).excluded || []);
+  const segOk = r => !segment || String((r.answers || {})[segment.qid] ?? '') === String(segment.value);
+  const people = results.map(r => { const a = r.answers || {}; const p = { r, included: !excluded.has(r.id), inSegment: segOk(r), pick: a.__pick, why: (a.__why || '').trim(), order: a.__order || [], flags: [] };
+    if (r.durationSec && r.durationSec < 4) p.flags.push('Very fast'); return p; });
+  const inc = people.filter(p => p.included && p.inSegment && opts.some(o => o.id === p.pick));
+  const N = inc.length;
+  const O = opts.map((o, i) => { const ch = inc.filter(p => p.pick === o.id); return { o, i, n: ch.length, share: N ? ch.length / N : 0, ci: waldCI(ch.length, N), byLang: { en: ch.filter(p => p.r.lang === 'en').length, fr: ch.filter(p => p.r.lang === 'fr').length }, reasons: ch.filter(p => p.why) }; });
+  const firstShown = inc.filter(p => p.order.length), pickedFirst = firstShown.filter(p => p.order[0] === p.pick).length;
+  return { study, plang: pl, opts: O, people, incPeople: inc, N, total: results.length, firstShown: firstShown.length, pickedFirst, langN: { en: inc.filter(p => p.r.lang === 'en').length, fr: inc.filter(p => p.r.lang === 'fr').length } };
+}
+const optName = (o, pl) => L(o.label, pl) || `Design ${(A.study.options || []).indexOf(o) + 1}`;
+function prResults() {
+  const an = A.an; if (!an.total) return noResponsesHTML(); const pl = an.plang;
+  const top = an.opts.slice().sort((a, b) => b.n - a.n), lead = top[0], second = top[1];
+  const clear = lead && second && lead.ci[0] > second.ci[1];
+  const exp = an.firstShown ? an.firstShown / an.opts.length : 0;
+  return `<div class="stack"><div class="kpi"><div class="k"><b>${an.N}</b><span>choices analysed${an.total !== an.N ? ` (of ${an.total})` : ''}</span></div>
+      <div class="k"><b>${lead ? esc(optName(lead.o, pl)) : '–'}</b><span>most chosen${lead ? ` (${pct(lead.share)})` : ''}</span></div></div>
+    ${an.N ? `<div class="notice ${clear ? '' : 'warn'}">${clear ? `<b>${esc(optName(lead.o, pl))}</b> is preferred, and the difference is larger than chance would explain at this sample size.` : 'The likely ranges overlap: with this many responses, the difference could be chance. Collect more responses or read the reasons.'}</div>` : ''}
+    <div class="prefres">${an.opts.map(x => `<div class="o"><img src="${esc(imgUrl(x.o.image, pl))}" alt=""><div class="b"><b>${esc(optName(x.o, pl))}</b>
+      <div class="hbar" style="margin:.5rem 0 .2rem"><span class="trk"><i style="width:${x.share * 100}%"></i></span><span class="v"><b>${pct(x.share)}</b></span></div>
+      ${ciHTML({ ci: x.ci, success: x.share })}<p class="tiny muted" style="margin:.3rem 0 0">${x.n} of ${an.N} · likely ${pct(x.ci[0])}–${pct(x.ci[1])}${(an.study.langs || []).length > 1 ? ` · EN ${x.byLang.en} · FR ${x.byLang.fr}` : ''}</p></div></div>`).join('')}</div>
+    ${an.firstShown ? `<p class="small muted">Position check: ${pct(an.pickedFirst / an.firstShown)} chose the design shown first (about ${pct(1 / an.opts.length)} expected with no position effect). ${an.study.settings.randomize ? 'Order was shuffled, so position effects even out across participants.' : '<b>Order was not shuffled</b>, so a preference for the first position could favour one design.'}</p>` : ''}
+    ${an.incPeople.some(p => p.r.comment) ? commentsHTML() : ''}</div>`;
+}
+function prReasons() {
+  const an = A.an; if (!an.total) return noResponsesHTML(); const pl = an.plang;
+  const codes = (A.study.analysis.codes = A.study.analysis.codes || {}), qc = codes.__why = codes.__why || {};
+  if (!an.study.settings.askWhy && !an.opts.some(x => x.reasons.length)) return '<p class="muted">This study doesn’t ask why.</p>';
+  return `<div class="stack"><p class="small muted" style="margin:0">Tag reasons with themes (type, then Enter) to see what drives each choice. Tags are saved with the study.</p>
+    ${an.opts.map(x => { const tags = Object.create(null); x.reasons.forEach(p => (qc[p.r.id] || []).forEach(t => { tags[t] = (tags[t] || 0) + 1; }));
+      return `<div class="panel"><h3>${esc(optName(x.o, pl))} <span class="hint">${x.n} chose it · ${x.reasons.length} gave a reason</span></h3>
+      ${Object.keys(tags).length ? `<div class="chips" style="margin-bottom:.6rem">${Object.entries(tags).sort((a, b) => b[1] - a[1]).map(([t, c]) => `<span class="chip">${esc(t)} <b>${c}</b></span>`).join('')}</div>` : ''}
+      ${x.reasons.length ? `<table class="t"><tbody>${x.reasons.map(p => `<tr><td>${esc(p.why)} <span class="tiny muted">(${esc(p.r.lang)})</span></td><td style="width:34%">${(qc[p.r.id] || []).map(t => `<span class="tagchip">${esc(t)}<button data-act="svuntag" data-r="${esc(p.r.id)}" data-tag="${esc(t)}" aria-label="Remove ${esc(t)}">×</button></span>`).join('')}
+        <input type="text" class="codeinput" list="prtags" data-act="svaddtag" data-r="${esc(p.r.id)}" placeholder="Add theme…" aria-label="Add a theme"></td></tr>`).join('')}</tbody></table>` : '<p class="muted small">No reasons given.</p>'}</div>`; }).join('')}
+    <datalist id="prtags">${[...new Set([].concat(...Object.values(qc)))].map(t => `<option value="${esc(t)}">`).join('')}</datalist></div>`;
+}
+function prParticipants() {
+  const an = A.an, s = A.study, pl = an.plang; if (!an.total) return '<p class="muted">No responses yet.</p>';
+  const flagged = an.people.filter(p => p.flags.length && p.included).length;
+  return `<div class="stack">${participantsIntro(flagged)}<div class="tablewrap"><table class="t"><thead><tr><th></th><th class="num">#</th><th>Submitted</th><th>Lang</th><th class="num">Time</th><th>Chose</th><th>Why</th><th>Flags</th><th></th></tr></thead><tbody>
+    ${an.people.map((p, i) => { const o = s.options.find(x => x.id === p.pick); return `<tr style="${p.included ? '' : 'opacity:.5'}${p.inSegment ? '' : ';display:none'}"><td><input type="checkbox" data-act="include" data-id="${esc(p.r.id)}" ${p.included ? 'checked' : ''} aria-label="Include response ${i + 1}"></td>
+      <td class="num">${i + 1}</td><td class="small">${fmtDate(p.r.submitted)}</td><td>${esc((p.r.lang || '').toUpperCase())}</td><td class="num">${fmtDur(p.r.durationSec)}</td><td>${o ? esc(optName(o, pl)) : '–'}</td><td class="small">${esc(p.why) || '<span class="muted">–</span>'}</td>
+      <td>${p.flags.map(f => `<span class="flag">${esc(f)}</span>`).join('')}</td><td><button class="btn sm" data-act="viewresp" data-i="${i}">${icon('eye')} View</button></td></tr>`; }).join('')}</tbody></table></div>${importRow()}</div>`;
+}
+Object.assign(ATOOLS.preference, {
+  reset() { A.svCode = '__why'; A.study.analysis.codes = A.study.analysis.codes || {}; },
+  analyze: analyzePref,
+  tabs: () => [['results', 'Results', prResults], ['reasons', 'Reasons', prReasons], ['participants', 'Participants', prParticipants], ['export', 'Export', () => `<div class="grid2"><div class="panel"><h3>Spreadsheets (CSV)</h3><p class="small muted">Uses the current filter and exclusions.</p><div class="stack"><button class="btn" data-act="exp" data-what="pr-raw">${icon('dl')} One row per participant</button></div></div>${backupPanel()}</div>`]],
+  unitText: s => TOOL_INFO.preference.unit((s.options || []).length),
+  sampleNote: 'With fewer than about 20 responses, only large preferences are clear; read the reasons too.',
+  viewResponse(i) { const an = A.an, p = an.people[i], o = A.study.options.find(x => x.id === p.pick);
+    modal({ title: `Response ${i + 1}`, body: `<p class="small muted">${fmtDate(p.r.submitted)} · ${esc((p.r.lang || '').toUpperCase())} · ${fmtDur(p.r.durationSec)}</p><p><b>Chose:</b> ${o ? esc(optName(o, an.plang)) : '–'}</p>${p.why ? `<p><b>Why:</b> ${esc(p.why)}</p>` : ''}${answersListHTML(p.r)}${p.r.comment ? `<div class="notice"><b>Comment:</b> ${esc(p.r.comment)}</div>` : ''}`, actions: responseActions(p) }); },
+  exportCSV(what) {
+    if (what !== 'pr-raw') return null; const an = A.an, codes = (A.study.analysis.codes || {}).__why || {}, pl = an.plang;
+    return [['response_id', 'participant_id', 'submitted', 'language', 'included', 'chose', 'shown_first', 'why', 'themes', ...(A.study.questions || []).map(q => L(q.label, pl)), 'comment']]
+      .concat(an.people.filter(p => p.inSegment).map(p => { const o = A.study.options.find(x => x.id === p.pick), f = A.study.options.find(x => x.id === p.order[0]);
+        return [p.r.id, p.r.pid, p.r.submitted, p.r.lang, p.included ? 'yes' : 'no', o ? optName(o, pl) : '', f ? optName(f, pl) : '', p.why, (codes[p.r.id] || []).join('; '),
+          ...(A.study.questions || []).map(q => { const v = (p.r.answers || {})[q.id]; return v == null || v === '' ? '' : q.type === 'choice' ? L((q.options || [])[+v], pl) : v; }), p.r.comment]; }));
+  },
+  onClick(e, a, act) {
+    if (this.editorClick(e, a, act)) return true;
+    if (act === 'svuntag') { const qc = (A.study.analysis.codes.__why = A.study.analysis.codes.__why || {}); qc[a.dataset.r] = (qc[a.dataset.r] || []).filter(t => t !== a.dataset.tag); saveAnalysis(); const y = scrollY; drawResults(); scrollTo(0, y); return true; }
+    return false;
+  }
+});
+
+/* =====================================================================
+   SECURITY HARDENING
+   Everything a participant sends is untrusted. The server already filters
+   submissions, but the admin side never relies on that alone: every response
+   is re-typed here before any results screen, chart, tooltip or export uses it.
+   ===================================================================== */
+const hasOwn = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
+const BAD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const nStr = (v, n = 5000) => typeof v === 'string' ? v.slice(0, n) : (typeof v === 'number' && isFinite(v)) || typeof v === 'boolean' ? String(v) : '';
+function nNum(v, lo = -1e9, hi = 1e9) {
+  const x = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
+  return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : null;
+}
+const nDate = v => typeof v === 'string' && v.length <= 40 && !isNaN(Date.parse(v)) ? v : '';
+const nInt = (v, lo, hi) => { const x = nNum(v, lo, hi); return x == null ? null : Math.round(x); };
+function idSet(list) { const s = new Set(); (Array.isArray(list) ? list : []).forEach(x => { if (x && x.id != null) s.add(String(x.id)); }); return s; }
+const idList = (v, allowed, max = 500) => (Array.isArray(v) ? v : []).slice(0, max).filter(x => typeof x === 'string' && allowed.has(x));
+const isObj = v => v != null && typeof v === 'object' && !Array.isArray(v);
+
+function normalizeResults(study, list) {
+  return (Array.isArray(list) ? list : []).filter(isObj).map(r => { try { return normalizeResult(study, r); } catch (e) { return null; } }).filter(Boolean);
+}
+function normalizeResult(study, r) {
+  const tool = study.tool || 'cardsort';
+  const out = {
+    id: nStr(r.id, 40), clientId: nStr(r.clientId, 60), pid: nStr(r.pid, 120), lang: r.lang === 'fr' ? 'fr' : 'en',
+    submitted: nDate(r.submitted), startedAt: nDate(r.startedAt),
+    durationSec: nInt(r.durationSec, 0, 1e7) || 0, moves: nInt(r.moves, 0, 1e7) || 0,
+    device: r.device === 'mobile' ? 'mobile' : 'desktop', comment: nStr(r.comment), answers: {}
+  };
+  if (r.imported === true) out.imported = true;
+  const a = isObj(r.answers) ? r.answers : {}, o = out.answers;
+  // pre/post questions: a choice is an option index, anything else is text
+  (study.questions || []).forEach(q => {
+    if (!q || !hasOwn(a, q.id) || BAD_KEYS.has(q.id)) return;
+    const v = a[q.id];
+    if (q.type === 'choice') { const i = nInt(v, 0, 1e4); o[q.id] = i != null && i < (q.options || []).length ? String(i) : ''; }
+    else o[q.id] = nStr(v);
+  });
+  // survey items (survey and five-second tests)
+  (study.items || []).forEach(it => { if (it && !BAD_KEYS.has(it.id)) normAnswer(it, a, o); });
+  if (tool === 'cardsort') {
+    const cards = idSet(study.cards), cats = idSet(study.categories), seen = new Set();
+    const pick = v => idList(v, cards).filter(id => !seen.has(id) && seen.add(id));
+    out.groups = (Array.isArray(r.groups) ? r.groups : []).slice(0, 500).filter(isObj).map(g => ({
+      name: nStr(g.name, 200), catId: typeof g.catId === 'string' && cats.has(g.catId) ? g.catId : null, cards: pick(g.cards)
+    })).filter(g => g.cards.length);
+    out.notSure = pick(r.notSure); out.unsorted = pick(r.unsorted);
+  } else if (tool === 'treetest') {
+    const nodes = new Set(), tasks = idSet(study.tasks), done = new Set();
+    (function walk(l) { (Array.isArray(l) ? l : []).forEach(n => { if (n && n.id != null) { nodes.add(String(n.id)); walk(n.children); } }); })(study.tree);
+    out.tasks = (Array.isArray(r.tasks) ? r.tasks : []).filter(t => isObj(t) && typeof t.taskId === 'string' && tasks.has(t.taskId) && !done.has(t.taskId) && done.add(t.taskId)).map(t => {
+      const chosen = typeof t.chosen === 'string' && nodes.has(t.chosen) ? t.chosen : null;
+      return { taskId: t.taskId, path: idList(t.path, nodes, 300), chosen, skipped: t.skipped === true, none: t.none === true && !chosen,
+        suggestion: nStr(t.suggestion, 1000), timeMs: nInt(t.timeMs, 0, 1e9) || 0, confidence: nInt(t.confidence, 1, 7) };
+    });
+  } else if (tool === 'firstclick') {
+    const tasks = idSet(study.tasks), done = new Set();
+    o.__fc = (Array.isArray(a.__fc) ? a.__fc : []).filter(c => isObj(c) && typeof c.t === 'string' && tasks.has(c.t) && !done.has(c.t) && done.add(c.t)).map(c => {
+      const skip = c.skip === true, x = nNum(c.x, 0, 100), y = nNum(c.y, 0, 100);
+      if (!skip && (x == null || y == null)) return null;
+      return { t: c.t, x: skip ? null : x, y: skip ? null : y, ms: nInt(c.ms, 0, 1e9) || 0, l: c.l === 'fr' ? 'fr' : 'en', skip, conf: nInt(c.conf, 1, 7) };
+    }).filter(Boolean);
+  } else if (tool === 'fivesec') {
+    o.__viewMs = nInt(a.__viewMs, 0, 1e9) || 0;
+  } else if (tool === 'preference') {
+    const opts = idSet(study.options);
+    o.__pick = typeof a.__pick === 'string' && opts.has(a.__pick) ? a.__pick : null;
+    o.__why = nStr(a.__why);
+    o.__order = idList(a.__order, opts, 10);
+  }
+  return out;
+}
+function normAnswer(it, a, o) {
+  const id = it.id, v = a[id];
+  if (hasOwn(a, id + ':other')) o[id + ':other'] = nStr(a[id + ':other'], 1000);
+  if (!hasOwn(a, id) || v == null) return;
+  const opts = idSet(it.options); opts.add('__other');
+  switch (it.type) {
+    case 'single': if (typeof v === 'string' && opts.has(v)) o[id] = v; break;
+    case 'multi': o[id] = Array.from(new Set(idList(v, opts, 200))); break;
+    case 'likert': o[id] = v === 'na' ? 'na' : nInt(v, 1, 11); break;
+    case 'scale': o[id] = nInt(v, 0, 10); break;
+    case 'nps': o[id] = nInt(v, 0, 10); break;
+    case 'matrix': if (isObj(v)) { const m = {}; (it.rows || []).forEach(rw => { if (rw && hasOwn(v, rw.id) && !BAD_KEYS.has(rw.id)) m[rw.id] = v[rw.id] === 'na' ? 'na' : nInt(v[rw.id], 1, 11); }); o[id] = m; } break;
+    case 'sus': if (Array.isArray(v)) o[id] = Array.from({ length: 10 }, (_, i) => nInt(v[i], 1, 5)); break;
+    case 'number': o[id] = nNum(v); break;
+    case 'text': o[id] = nStr(v); break;
+  }
+}
+
+/* Tooltips accept a tiny, fixed set of formatting tags. Anything else, from
+   any source, is reduced to plain text: no attributes, no other elements. */
+function safeTip(html) {
+  const frag = document.createDocumentFragment(), stack = []; let cur = frag;
+  const dec = t => t.replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }[e]));
+  String(html == null ? '' : html).split(/(<\/?(?:b|i)>|<br\s*\/?>)/i).forEach(part => {
+    if (!part) return;
+    const m = /^<(\/?)(b|i|br)\s*\/?>$/i.exec(part);
+    if (!m) return cur.appendChild(document.createTextNode(dec(part)));   // never parsed as HTML
+    const tag = m[2].toLowerCase();
+    if (tag === 'br') cur.appendChild(document.createElement('br'));
+    else if (!m[1]) { const el = document.createElement(tag); cur.appendChild(el); stack.push(cur); cur = el; }
+    else if (stack.length) cur = stack.pop();
+  });
+  return frag;
+}
+
+/* The admin side must never run inside someone else's frame (clickjacking). */
+function framed() { try { return window.top !== window.self; } catch (e) { return true; } }
+
+/* Image previews in the editor: show "not found" without inline event handlers. */
+document.addEventListener('load', e => { const t = e.target; if (t && t.classList && t.classList.contains('imgprev') && t.nextElementSibling) t.nextElementSibling.hidden = true; }, true);
+document.addEventListener('error', e => { const t = e.target; if (t && t.classList && t.classList.contains('imgprev') && t.nextElementSibling) t.nextElementSibling.hidden = false; }, true);
 /* =====================================================================
    ADMIN LANGUAGE (EN / FR)
    The admin pages are written in English. In French mode, every text the
@@ -3342,6 +3981,70 @@ Object.assign(FR, {
   'Range': 'Intervalle', 'Not sure: {0}% ({1} of {2})': 'Je ne sais pas : {0} % ({1} sur {2})', 'Unsorted: {0}% ({1} of {2})': 'Non classées : {0} % ({1} sur {2})', 'Q{0}. {s} (“Other”)': 'Q{0}. {s} (« Autre »)',
   'Rating scale': 'Échelle d’évaluation', 'Likert scale': 'Échelle de Likert', 'Text block {0}': 'Bloc de texte {0}'
 });
+/* image tests */
+Object.assign(FR, {
+  'First-click test': 'Test du premier clic', 'Five-second test': 'Test de cinq secondes', 'Preference test': 'Test de préférence', 'first-click test': 'test du premier clic', 'Five-second': 'Cinq secondes', 'preference': 'préférence',
+  'See where people click first on a screenshot or mockup to complete a task.': 'Voyez où les gens cliquent en premier sur une capture d’écran ou une maquette pour accomplir une tâche.',
+  'Show a page for a few seconds, then ask what people remember and understood.': 'Montrez une page quelques secondes, puis demandez ce que les gens ont retenu et compris.',
+  'Show two to four designs and ask which one people prefer, and why.': 'Montrez de deux à quatre conceptions et demandez laquelle les gens préfèrent, et pourquoi.',
+  'once there\'s a design.': 'une fois la conception prête. Les tests de', 'and': 'et', 'tests check first impressions and design choices, and a': 'vérifient les premières impressions et les choix de conception, et un', 'covers numbers and opinions.': 'fournit chiffres et opinions.',
+  'New first-click test': 'Nouveau test du premier clic', 'New five-second test': 'Nouveau test de cinq secondes', 'New preference test': 'Nouveau test de préférence',
+  'Edit first-click test': 'Modifier le test du premier clic', 'Edit five-second test': 'Modifier le test de cinq secondes', 'Edit preference test': 'Modifier le test de préférence',
+  'Put the image files in your GitHub repository (for example in an': 'Placez les images dans votre dépôt GitHub (par exemple dans un dossier', 'folder next to index.html) and enter the path, like': 'à côté d’index.html) et entrez le chemin, comme',
+  '. A full https:// address also works. Use PNG or JPG at the width people see the page (about {0} px for desktop, {1} px for mobile).': '. Une adresse https:// complète fonctionne aussi. Utilisez du PNG ou du JPG à la largeur où les gens voient la page (environ {0} px pour un ordinateur, {1} px pour un mobile).',
+  '. A full https:// address also works. Use PNG or JPG at the width people see the page (about {0} px for desktop, {1} px for mobile). Participants see them side by side (stacked on phones) as Option {2}, {3}… in shuffled order.': '. Une adresse https:// complète fonctionne aussi. Utilisez du PNG ou du JPG à la largeur où les gens voient la page (environ {0} px pour un ordinateur, {1} px pour un mobile). Les participants les voient côte à côte (empilées sur un téléphone), sous les noms Option {2}, {3}… dans un ordre aléatoire.',
+  'Image not found at this address.': 'Aucune image à cette adresse.', 'Screenshot': 'Capture d’écran', 'Image': 'Image', 'Page to show': 'Page à montrer', 'images/page-en.png': 'images/page-en.png', 'images/page-fr.png': 'images/page-fr.png',
+  'Write each task as a goal (“You want to…”), not as a label to find. Participants read it first, then see the page and click once.': 'Formulez chaque tâche comme un objectif (« Vous voulez… »), pas comme un libellé à trouver. Les participants la lisent d’abord, puis voient la page et cliquent une fois.',
+  'What should participants do?': 'Que doivent faire les participants?', 'e.g. You want to report a scam. Where would you click first?': 'p. ex. Vous voulez signaler une fraude. Où cliqueriez-vous en premier?',
+  'Correct areas': 'Zones correctes', 'Correct areas on the English image': 'Zones correctes sur l’image anglaise', 'Correct areas on the Français image': 'Zones correctes sur l’image française', 'Copy the English areas': 'Copier les zones de l’image anglaise',
+  'Drag on the image to draw a rectangle around each place where a first click counts as success. {0} area.': 'Faites glisser sur l’image pour tracer un rectangle autour de chaque endroit où un premier clic compte comme une réussite. {0} zone.',
+  'Drag on the image to draw a rectangle around each place where a first click counts as success. {0} areas.': 'Faites glisser sur l’image pour tracer un rectangle autour de chaque endroit où un premier clic compte comme une réussite. {0} zones.',
+  'Drag on the image to draw a rectangle around each place where a first click counts as success.': 'Faites glisser sur l’image pour tracer un rectangle autour de chaque endroit où un premier clic compte comme une réussite.',
+  '(No French image: French participants see the English one and these areas.)': '(Pas d’image française : les participants francophones voient l’image anglaise et ces zones.)',
+  'Add the screenshot address first, then draw the correct areas on it.': 'Ajoutez d’abord l’adresse de la capture d’écran, puis tracez-y les zones correctes.', 'Remove this area': 'Retirer cette zone',
+  '(recommended)': '(recommandé)', '({0}–{1}; reveals “confidently wrong” clicks)': '({0} à {1}; révèle les clics erronés faits avec assurance)',
+  'Task {0} has no screenshot.': 'La tâche {0} n’a pas de capture d’écran.', 'Task {0}: draw at least one correct area on the English screenshot.': 'Tâche {0} : tracez au moins une zone correcte sur la capture d’écran anglaise.', 'Task {0}: draw at least one correct area on the Français screenshot.': 'Tâche {0} : tracez au moins une zone correcte sur la capture d’écran française.',
+  '{0} tasks is a lot for a first-click test; 5 to 8 is typical.': '{0} tâches, c’est beaucoup pour un test du premier clic; de 5 à 8 est habituel.',
+  'median time to first click': 'durée médiane avant le premier clic', 'Clicked a correct area': 'A cliqué dans une zone correcte', 'Clicked elsewhere': 'A cliqué ailleurs',
+  'Clicked a correct area {0}%, Clicked elsewhere {1}%, Skipped {2}%': 'A cliqué dans une zone correcte {0} %, a cliqué ailleurs {1} %, passée {2} %',
+  'Wrong clicks made with confidence {0} or more out of {1}': 'Clics erronés faits avec une certitude de {0} ou plus sur {1}', 'wrong clicks made with confidence {0}+': 'clics erronés faits avec une certitude de {0} ou plus',
+  ': the first click landed in a correct area. People whose first click is right complete the task far more often, so a low score points to a label or layout problem.': ' : le premier clic est tombé dans une zone correcte. Les gens dont le premier clic est juste réussissent la tâche beaucoup plus souvent : un faible résultat signale un problème de libellé ou de disposition.',
+  ': where the true success rate likely lies (adjusted Wald, {0}%).': ' : où se situe probablement le vrai taux de réussite (Wald ajusté, {0} %).',
+  '(likely {0}%–{1}%) · Median time {2} s · {3} participants': '(probablement {0} % à {1} %) · Durée médiane {2} s · {3} participants', '(likely {0}%–{1}%) · Median time {2} s · {3} participants ·': '(probablement {0} % à {1} %) · Durée médiane {2} s · {3} participants ·',
+  'Click maps': 'Cartes des clics', 'Show correct areas': 'Afficher les zones correctes', 'Where people clicked first': 'Où les gens ont cliqué en premier', '{0} clicks': '{0} clics',
+  '{0} clicks on the English image': '{0} clics sur l’image anglaise', '{0} clicks on the Français image': '{0} clics sur l’image française', 'English ({0})': 'Anglais ({0})', 'Français ({0})': 'Français ({0})',
+  'Green: inside a correct area. Orange: elsewhere. Clusters of orange dots show what people mistook for the right place.': 'Vert : dans une zone correcte. Orange : ailleurs. Les grappes de points orange montrent ce que les gens ont pris pour le bon endroit.',
+  'Response {0} · {1} s · correct area': 'Réponse {0} · {1} s · zone correcte', 'Response {0} · {1} s · elsewhere': 'Réponse {0} · {1} s · ailleurs', 'Screenshot for this task': 'Capture d’écran de cette tâche',
+  ': median under {0} second per task.': ' : médiane de moins de {0} seconde par tâche.', '· {0} s · confidence {1}/{2}': '· {0} s · certitude {1}/{2}',
+  'e.g. First impressions of our home page': 'p. ex. Premières impressions de notre page d’accueil', 'Show it for': 'L’afficher pendant', 'seconds': 'secondes',
+  '{0} seconds is the classic length: enough for a first impression, too short to read. The questions below are asked once the image is hidden.': '{0} secondes est la durée classique : assez pour une première impression, trop court pour lire. Les questions ci-dessous sont posées une fois l’image masquée.',
+  'Add the image to show.': 'Ajoutez l’image à montrer.', 'Shown for {0} seconds': 'Affichée pendant {0} secondes',
+  'Read the open answers for what people noticed and understood. If many can\'t say what the page is for, its purpose isn\'t coming through at a glance. Use the Open answers tab to tag them with themes.': 'Lisez les réponses ouvertes pour voir ce que les gens ont remarqué et compris. Si beaucoup ne peuvent pas dire à quoi sert la page, son objectif ne ressort pas au premier coup d’œil. Utilisez l’onglet Réponses ouvertes pour y associer des thèmes.',
+  'Read open answers as themes, not percentages, until you have 20 or more responses.': 'Lisez les réponses ouvertes comme des thèmes, pas des pourcentages, tant que vous n’avez pas au moins 20 réponses.',
+  'Fixing typos is safe. Changing images or correct areas changes how existing responses are scored.': 'Corriger des coquilles est sans risque. Modifier les images ou les zones correctes change la façon dont les réponses existantes sont évaluées.',
+  'Fixing typos is safe. Changing the image after responses arrive mixes results from two different pages.': 'Corriger des coquilles est sans risque. Changer l’image une fois les réponses arrivées mélange les résultats de deux pages différentes.',
+  'Fixing typos is safe. Changing an image after responses arrive mixes results from different designs.': 'Corriger des coquilles est sans risque. Changer une image une fois les réponses arrivées mélange les résultats de conceptions différentes.',
+  'Question shown above the designs': 'Question affichée au-dessus des conceptions', 'Neutral wording works best: “Which design do you prefer?” or “Which page makes it easier to find…?” Don’t hint at which one is new.': 'Une formulation neutre est préférable : « Quelle conception préférez-vous? » ou « Quelle page permet de trouver plus facilement…? » Ne laissez pas deviner laquelle est nouvelle.',
+  'Designs': 'Conceptions', 'Design {0}': 'Conception {0}', 'Short label (optional, shown to participants)': 'Libellé court (facultatif, montré aux participants)', 'e.g. Current page': 'p. ex. Page actuelle', 'e.g. Choosing a new home page design': 'p. ex. Choisir une nouvelle page d’accueil',
+  'Add a design': 'Ajouter une conception', 'Four designs at most: beyond that, comparisons get unreliable.': 'Quatre conceptions au plus : au-delà, les comparaisons deviennent peu fiables.',
+  'Shuffle the order of the designs for each participant': 'Mélanger l’ordre des conceptions pour chaque participant', '(recommended: people favour the first one)': '(recommandé : les gens favorisent la première)',
+  'Ask why they chose it': 'Demander pourquoi ils l’ont choisie', 'Make the “why” answer required': 'Rendre la réponse au « pourquoi » obligatoire',
+  'Add the question in English.': 'Ajoutez la question en anglais.', 'Add the question in Français.': 'Ajoutez la question en français.', 'Add at least 2 designs.': 'Ajoutez au moins 2 conceptions.', 'Design {0} has no image.': 'La conception {0} n’a pas d’image.',
+  'Explain the purpose in a sentence or two. Instructions are added automatically.': 'Expliquez l’objectif en une phrase ou deux. Les instructions sont ajoutées automatiquement.',
+  'Explain the purpose in a sentence or two. Don’t say which design is new or preferred by your team.': 'Expliquez l’objectif en une phrase ou deux. Ne dites pas quelle conception est nouvelle ou privilégiée par votre équipe.', 'e.g. Where would you click?': 'p. ex. Où cliqueriez-vous?',
+  'choices analysed': 'choix analysés', 'most chosen ({0}%)': 'la plus choisie ({0} %)', 'most chosen': 'la plus choisie', 'is preferred, and the difference is larger than chance would explain at this sample size.': 'est préférée, et l’écart est plus grand que ce que le hasard expliquerait avec cet échantillon.',
+  'The likely ranges overlap: with this many responses, the difference could be chance. Collect more responses or read the reasons.': 'Les intervalles probables se chevauchent : avec ce nombre de réponses, l’écart pourrait être dû au hasard. Recueillez plus de réponses ou lisez les raisons.',
+  '{0} of {1} · likely {2}%–{3}% · EN {4} · FR {5}': '{0} sur {1} · probablement {2} % à {3} % · EN {4} · FR {5}', '{0} of {1} · likely {2}%–{3}%': '{0} sur {1} · probablement {2} % à {3} %',
+  'Position check: {0}% chose the design shown first (about {1}% expected with no position effect). Order was shuffled, so position effects even out across participants.': 'Vérification de la position : {0} % ont choisi la conception montrée en premier (environ {1} % attendus sans effet de position). L’ordre était aléatoire : les effets de position s’équilibrent entre participants.',
+  'Position check: {0}% chose the design shown first (about {1}% expected with no position effect).': 'Vérification de la position : {0} % ont choisi la conception montrée en premier (environ {1} % attendus sans effet de position).',
+  'Order was not shuffled': 'L’ordre n’était pas aléatoire', ', so a preference for the first position could favour one design.': ' : une préférence pour la première position pourrait favoriser une conception.',
+  'Reasons': 'Raisons', 'Tag reasons with themes (type, then Enter) to see what drives each choice. Tags are saved with the study.': 'Associez des thèmes aux raisons (tapez, puis Entrée) pour voir ce qui motive chaque choix. Les thèmes sont enregistrés avec l’étude.',
+  '{0} chose it · {1} gave a reason': '{0} l’ont choisie · {1} ont donné une raison', 'No reasons given.': 'Aucune raison donnée.', 'This study doesn’t ask why.': 'Cette étude ne demande pas pourquoi.', 'Add a theme': 'Ajouter un thème',
+  'Chose': 'Choix', 'Chose:': 'Choix :', 'Why': 'Pourquoi', 'Why:': 'Pourquoi :', 'One row per participant': 'Une ligne par participant',
+  'With fewer than about 20 responses, only large preferences are clear; read the reasons too.': 'Avec moins d’une vingtaine de réponses, seules les préférences marquées sont claires; lisez aussi les raisons.',
+  'First-click results become dependable at around 20 to 30 participants; with fewer, read the success ranges.': 'Les résultats d’un test du premier clic deviennent fiables vers 20 à 30 participants; avec moins, lisez les intervalles de réussite.',
+  'this website': 'this website', 'this website / ce site Web': 'this website / ce site Web', '{0} designs': '{0} conceptions', '{0} design': '{0} conception'
+});
 
 /* =====================================================================
    BOOT
@@ -3349,6 +4052,7 @@ Object.assign(FR, {
 (function boot() {
   const params = new URLSearchParams(location.search);
   if (params.get('study')) { initParticipantEvents(); startParticipant(params); }
+  else if (framed()) { document.body.innerHTML = '<p style="padding:2rem">For your security, the admin page can’t be shown inside another page. <a href="' + esc(location.href) + '" target="_top">Open it directly</a>.</p>'; }
   else { document.body.classList.add('admin'); initAdminEvents(); initResultsEvents(); startAdminI18n(); route(); }
 })();
 </script>
