@@ -23,7 +23,7 @@
         // Add your JS between the slanted apostrophes (``)
         jsScript.innerHTML = `
 /*!
- * GCWeb form with sliders and live results (Micro-calculator) – Canada.ca AEM script (MASTER SOURCE)
+ * Calculator built from library patterns (Micro-calculator) – Canada.ca AEM script (MASTER SOURCE)
  * Edit this file, then regenerate inject-snippet.html. Do not edit the snippet by hand.
  * Adds one <style> (id-guarded), then enhances every matching block already in the page.
  * Language comes from the nearest [lang]; sizes are in em (Canada.ca body text = 20px).
@@ -40,7 +40,7 @@
     waitMs: 15000
   };
 
-  // No custom CSS: GCWeb form, grid, well and description list only. The script does the maths.
+  // No custom CSS: GCWeb form, grid, panel, table and well only (reuses the key number, tip and call-to-action patterns). The script does the maths.
   var CSS = '';
 
   // ---------- Shared calculator logic (same in options 1 and 2) ----------
@@ -179,14 +179,12 @@
     wire(el, lang, function (v, speak) {
       var r = compute(v, lang);
       out('time', r.time); out('interest', r.interest); out('total', r.total);
-      var msg = el.querySelector('[data-fcac-out="msg"]');
-      msg.innerHTML = '';
-      if (r.fact) { var f = document.createElement('strong'); f.textContent = r.fact + ' '; msg.appendChild(f); }
-      if (r.tip) {
-        msg.insertAdjacentHTML('beforeend', '<span class="fas fa-lightbulb text-primary" aria-hidden="true"></span> <strong></strong> <span></span>');
-        msg.querySelectorAll('strong')[r.fact ? 1 : 0].textContent = T[lang].tryThis;
-        msg.lastChild.textContent = r.tip;
-      }
+      // The fact (payment too low) shows above the costs; the tip box hides when there's nothing to suggest.
+      var fact = el.querySelector('[data-fcac-out="fact"]');
+      fact.textContent = r.fact; fact.hidden = !r.fact;
+      out('tip', r.tip);
+      var tb = el.querySelector('[data-fcac-tipbox]');
+      if (tb) tb.hidden = !r.tip;
       if (speak) say(r.live);
     });
     var det = el.querySelector('details[data-fcac-textversion]');

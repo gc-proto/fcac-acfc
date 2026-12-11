@@ -1,0 +1,56 @@
+<section class="fcac-q" data-fcac="questions" aria-labelledby="fcac-q3-title">
+  <h2 id="fcac-q3-title">Find where to start with your debt</h2>
+  <p>Answer 1 or 2 questions to go straight to the advice that fits your situation. Your answers aren't saved.</p>
+  <!-- Same nesting as GCWeb field flow: follow-up questions stay inside their answer's li;
+       a final answer names its result with data-fcac-result (the same selector as the field flow removeClass source) -->
+  <div class="fcac-q__flow" data-fcac-flow hidden>
+    <p>Can you make at least the minimum payment on all your debts each month?</p>
+    <ul>
+      <li data-fcac-icon="fa-thumbs-up">Yes, I can
+        <div data-fcac-sub>
+          <p>How many debts do you have (credit cards, loans, lines of credit)?</p>
+          <ul>
+            <li data-fcac-icon="fa-credit-card" data-fcac-result=".fcac-q3-r1">One</li>
+            <li data-fcac-icon="fa-layer-group" data-fcac-result=".fcac-q3-r2">More than one</li>
+          </ul>
+        </div>
+      </li>
+      <li data-fcac-icon="fa-life-ring" data-fcac-result=".fcac-q3-r3">No, I'm having trouble making payments</li>
+    </ul>
+  </div>
+  <!-- Results: normal page content, one div each with its own class; all visible without JavaScript -->
+  <div class="fcac-q__answers" data-fcac-answers>
+    <div class="fcac-q__answer fcac-q3-r1" data-fcac-icon="fa-credit-card">
+      <h3>If you have one debt: pay more than the minimum</h3>
+      <p>Even a small amount over the minimum payment shortens the time it takes to pay off your debt and cuts the interest you pay.</p>
+      <p><a href="#">Use the Credit Card Payment Calculator</a> to see the difference.</p>
+    </div>
+    <div class="fcac-q__answer fcac-q3-r2" data-fcac-icon="fa-layer-group">
+      <h3>If you have more than one debt: start with the highest interest rate</h3>
+      <p>Make the minimum payment on every debt. Then put any extra money on the debt with the highest interest rate. When it's paid off, move to the next one.</p>
+      <p><a href="#">Learn how to make a plan to pay off your debts</a></p>
+    </div>
+    <div class="fcac-q__answer fcac-q3-r3" data-fcac-icon="fa-life-ring">
+      <h3>If you're having trouble making payments: get help early</h3>
+      <p>Contact your lender before you miss a payment: it may offer options. You can also talk to a non-profit credit counsellor.</p>
+      <p><a href="#">Find out where to get help with debt</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="fcac-mf" data-fcac="mythfact" aria-labelledby="fcac-q4-title">
+  <h2 id="fcac-q4-title">Myth or fact?</h2>
+  <p>Test what you know about credit cards. Your answers aren't saved.</p>
+  <details data-fcac-answer="myth">
+    <summary>Paying the minimum each month keeps your credit card debt under control.</summary>
+    <p><strong data-fcac-verdict>Myth.</strong> The minimum payment mostly covers interest. On a $5,000 balance at 19.99%, paying the minimum can take decades and cost thousands of dollars in interest.</p>
+  </details>
+  <details data-fcac-answer="fact">
+    <summary>If you pay your full balance by the due date, you don't pay interest on new purchases.</summary>
+    <p><strong data-fcac-verdict>Fact.</strong> Credit cards in Canada have an interest-free grace period of at least 21 days on new purchases when you pay the full balance on time.</p>
+  </details>
+  <details data-fcac-answer="myth">
+    <summary>Cash advances have the same interest-free grace period as purchases.</summary>
+    <p><strong data-fcac-verdict>Myth.</strong> Interest on a cash advance usually starts the day you take the money, often at a higher rate, and fees may apply.</p>
+  </details>
+</section>

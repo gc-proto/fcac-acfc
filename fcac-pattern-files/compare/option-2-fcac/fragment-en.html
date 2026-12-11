@@ -1,51 +1,87 @@
 <div class="fcac-cmp" data-fcac="compare">
-  <div class="fcac-cmp__tools hidden-print" data-fcac-enhance hidden>
-    <p class="fcac-cmp__tools-label" id="fcac-cmp-tools">Choose the options to compare</p>
-    <div class="fcac-cmp__buttons" role="group" aria-labelledby="fcac-cmp-tools"></div>
-    <p class="wb-inv" aria-live="polite" data-fcac-live></p>
-  </div>
-  <div class="table-responsive fcac-cmp__scroll">
-    <table class="table table-bordered fcac-cmp__table">
-      <caption class="text-left">Comparing common ways to borrow money</caption>
+  <div class="fcac-cmp__frame">
+    <table class="table fcac-cmp__table">
+      <caption class="text-left">Common ways to borrow money, from lowest to highest interest cost</caption>
       <thead>
         <tr>
-          <th scope="col">Feature</th>
-          <th scope="col"><span class="fas fa-sync-alt" aria-hidden="true"></span> Line of credit</th>
-          <th scope="col"><span class="fas fa-credit-card" aria-hidden="true"></span> Credit card</th>
-          <th scope="col"><span class="fas fa-hand-holding-usd" aria-hidden="true"></span> Personal loan</th>
-          <th scope="col"><span class="fas fa-money-bill-wave" aria-hidden="true"></span> Payday loan</th>
+          <th scope="col">Option</th>
+          <th scope="col">Interest cost</th>
+          <th scope="col">Best for</th>
         </tr>
       </thead>
       <tbody>
-        <tr>
-          <th scope="row">How you get the money</th>
-          <td>You borrow what you need, when you need it, up to a limit</td>
-          <td>You make purchases up to a credit limit</td>
-          <td>You get a lump sum at the start</td>
-          <td>You get a small amount, usually until your next payday</td>
-        </tr>
-        <tr>
-          <th scope="row">Interest cost</th>
-          <td data-fcac-rating="1">Low</td>
-          <td data-fcac-rating="3">High</td>
-          <td data-fcac-rating="2">Medium</td>
-          <td data-fcac-rating="4">Very high</td>
-        </tr>
-        <tr>
-          <th scope="row">How you repay</th>
-          <td>Minimum monthly payment; you can repay any time</td>
-          <td>Minimum monthly payment; full balance by the due date avoids interest</td>
-          <td>Fixed payments over a set term</td>
-          <td>Full amount plus fees, often within 2 weeks</td>
-        </tr>
-        <tr>
-          <th scope="row">Good for</th>
-          <td>Ongoing or unexpected costs</td>
-          <td>Everyday purchases you can pay off each month</td>
-          <td>A large one-time purchase</td>
-          <td class="fcac-cmp__warn"><span class="fas fa-exclamation-triangle" aria-hidden="true"></span> <strong>Not recommended:</strong> look at other options first</td>
-        </tr>
+      <tr data-fcac-opt="loc">
+        <th scope="row"><span class="fcac-cmp__opt"><span class="fcac-cmp__ico" aria-hidden="true"><span class="fas fa-sync-alt mrgn-rght-sm"></span></span><span class="fcac-cmp__name">Line of credit</span></span></th>
+        <td data-fcac-rating="1">Low</td>
+        <td>Ongoing or unexpected costs</td>
+      </tr>
+      <tr data-fcac-opt="loan">
+        <th scope="row"><span class="fcac-cmp__opt"><span class="fcac-cmp__ico" aria-hidden="true"><span class="fas fa-hand-holding-usd mrgn-rght-sm"></span></span><span class="fcac-cmp__name">Personal loan</span></span></th>
+        <td data-fcac-rating="2">Medium</td>
+        <td>A large, one-time purchase</td>
+      </tr>
+      <tr data-fcac-opt="card">
+        <th scope="row"><span class="fcac-cmp__opt"><span class="fcac-cmp__ico" aria-hidden="true"><span class="fas fa-credit-card mrgn-rght-sm"></span></span><span class="fcac-cmp__name">Credit card</span></span></th>
+        <td data-fcac-rating="3">High</td>
+        <td>Everyday purchases you pay off each month</td>
+      </tr>
+      <tr data-fcac-opt="payday" class="fcac-cmp__risk">
+        <th scope="row"><span class="fcac-cmp__opt"><span class="fcac-cmp__ico" aria-hidden="true"><span class="fas fa-money-bill-wave mrgn-rght-sm"></span></span><span class="fcac-cmp__name">Payday loan</span></span></th>
+        <td data-fcac-rating="4"><strong>Very high</strong></td>
+        <td><span class="fas fa-exclamation-triangle fcac-cmp__warn-ico mrgn-rght-sm" aria-hidden="true"></span><strong>Not recommended:</strong> look at other options first</td>
+      </tr>
       </tbody>
     </table>
+  </div>
+  <h3 class="fcac-cmp__h">How each option works</h3>
+  <div class="fcac-cmp__list">
+    <details data-fcac-opt="loc">
+      <summary><span class="fcac-cmp__row"><span class="fcac-cmp__ico" aria-hidden="true"><span class="fas fa-sync-alt mrgn-rght-sm"></span></span><span class="fcac-cmp__name">Line of credit</span></span></summary>
+      <div class="fcac-cmp__body">
+        <dl class="fcac-cmp__dl">
+          <dt>How you get the money</dt>
+          <dd>You borrow what you need, when you need it, up to a set limit.</dd>
+          <dt>How you repay</dt>
+          <dd>You make at least a minimum payment each month. You can repay the full amount at any time.</dd>
+        </dl>
+        <p class="fcac-cmp__more"><a href="#">Learn more about lines of credit</a></p>
+      </div>
+    </details>
+    <details data-fcac-opt="loan">
+      <summary><span class="fcac-cmp__row"><span class="fcac-cmp__ico" aria-hidden="true"><span class="fas fa-hand-holding-usd mrgn-rght-sm"></span></span><span class="fcac-cmp__name">Personal loan</span></span></summary>
+      <div class="fcac-cmp__body">
+        <dl class="fcac-cmp__dl">
+          <dt>How you get the money</dt>
+          <dd>You get the full amount as a lump sum at the start.</dd>
+          <dt>How you repay</dt>
+          <dd>You make fixed payments over a set term, for example 3 years.</dd>
+        </dl>
+        <p class="fcac-cmp__more"><a href="#">Learn more about personal loans</a></p>
+      </div>
+    </details>
+    <details data-fcac-opt="card">
+      <summary><span class="fcac-cmp__row"><span class="fcac-cmp__ico" aria-hidden="true"><span class="fas fa-credit-card mrgn-rght-sm"></span></span><span class="fcac-cmp__name">Credit card</span></span></summary>
+      <div class="fcac-cmp__body">
+        <dl class="fcac-cmp__dl">
+          <dt>How you get the money</dt>
+          <dd>You make purchases up to your credit limit.</dd>
+          <dt>How you repay</dt>
+          <dd>You make at least a minimum payment each month. If you pay the full balance by the due date, you don't pay interest on new purchases.</dd>
+        </dl>
+        <p class="fcac-cmp__more"><a href="#">Learn more about credit cards</a></p>
+      </div>
+    </details>
+    <details data-fcac-opt="payday">
+      <summary><span class="fcac-cmp__row"><span class="fcac-cmp__ico" aria-hidden="true"><span class="fas fa-money-bill-wave mrgn-rght-sm"></span></span><span class="fcac-cmp__name">Payday loan</span></span></summary>
+      <div class="fcac-cmp__body">
+        <dl class="fcac-cmp__dl">
+          <dt>How you get the money</dt>
+          <dd>You get a small amount, usually until your next payday.</dd>
+          <dt>How you repay</dt>
+          <dd>You repay the full amount plus fees, often within 2 weeks. Payday loans are one of the most expensive ways to borrow money.</dd>
+        </dl>
+        <p class="fcac-cmp__more"><a href="#">Learn more about payday loans</a></p>
+      </div>
+    </details>
   </div>
 </div>

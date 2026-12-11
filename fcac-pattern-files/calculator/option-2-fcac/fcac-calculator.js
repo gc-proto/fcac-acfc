@@ -47,35 +47,49 @@
     '.fcac-calc__outputs { display: flex; flex-direction: column; gap: .3em; }',
     '.fcac-calc__result { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; margin: 0; padding: .5em 0; border-bottom: 1px solid #dce3ec; }',
     '.fcac-calc__rvalue { font-family: Lato, sans-serif; font-weight: 700; font-size: 1.25em; color: #1d4f8a; text-align: right; font-variant-numeric: tabular-nums; }',
-    '.fcac-calc__result--accent { border: 0; margin-top: .3em; padding: .65em 1em; background: #2464af; color: #fff; border-radius: .5em; }',
-    '.fcac-calc__result--accent .fcac-calc__rvalue { color: #fff; font-size: 1.6em; }',
+    '.fcac-calc__hero { margin: 0 0 .4em; padding: .9em 1.1em 1em; background: #2464af; color: #fff; border-radius: .6em; }',
+    '.fcac-calc__hero p { margin: 0; color: #fff; }',
+    '.fcac-calc__hero-label { font-size: .95em; }',
+    '.fcac-calc__hero-label .far { margin-right: .35em; }',
+    '.fcac-calc__hero-value { margin-top: .15em !important; font-family: Lato, sans-serif; font-weight: 700; font-size: 1.75em; line-height: 1.15; }',
+    '.fcac-calc__result:last-child { border-bottom: 0; }',
     '.fcac-calc__bars { margin-top: .7em; }',
     '.fcac-calc__bar { margin-bottom: .5em; }',
     '.fcac-calc__bar-label { display: flex; justify-content: space-between; margin: 0 0 .2em; font-size: .85em; }',
     '.fcac-calc__track { height: .75em; border-radius: 1em; background: #e3e9f1; overflow: hidden; }',
     '.fcac-calc__fill { height: 100%; width: 0; border-radius: 1em; background: #2464af; }',
     '.fcac-calc__fill--cost { background: #f37021; box-shadow: inset 0 0 0 1px #333; }',
-    '.fcac-calc__msg { display: flex; gap: .7em; align-items: flex-start; margin: 1.2em 0 0; padding: .85em 1em; background: #f0f7ec; border: 1px solid #a6d293; border-radius: .55em; }',
-    '.fcac-calc__msg-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.8em; height: 1.8em; border-radius: 50%; background: #63b247; color: #000; font-size: .9em; }',
+    '.fcac-calc__msg { display: flex; gap: .8em; align-items: flex-start; margin: 1.2em 0 0; padding: .9em 1.1em; background: #eef3f9; border: 1px solid #c3d5ea; border-radius: .6em; }',
+    '.fcac-calc__msg-icon { flex: none; display: grid; place-items: center; width: 2em; height: 2em; border-radius: 50%; background: #2464af; color: #fff; font-size: .9em; line-height: 1; }',
     '.fcac-calc__msg-fact { display: block; font-weight: 700; margin-bottom: .3em; }',
     '.fcac-calc__note { margin: .8em 0 0; font-size: .8em; color: #555; }',
-    /* Link out to the full calculator */
-    '.fcac-calc__upgrade { display: grid; grid-template-columns: auto 1fr; gap: .4em 1em; align-items: center; margin-top: 1em; padding: 1em 1.2em; background: #eef3f9; border: 1px solid #b9cde6; border-radius: .75em; }',
-    '@media (min-width: 992px) { .fcac-calc__upgrade { grid-template-columns: auto 1fr auto; } }',
-    '.fcac-calc__upgrade-icon { display: flex; align-items: center; justify-content: center; width: 2.4em; height: 2.4em; border-radius: .5em; background: #2464af; color: #fff; font-size: 1.2em; }',
-    '.fcac-calc__upgrade-txt p { margin: 0; }',
-    '.fcac-calc__upgrade-eyebrow { font-size: .8em; color: #555; }',
-    '.fcac-calc__upgrade-name { font-family: Lato, sans-serif; font-weight: 700; font-size: 1.15em; color: #1d4f8a; }',
-    '.fcac-calc__upgrade-desc { font-size: .9em; }',
-    '.fcac-calc__upgrade-cta { grid-column: 1 / -1; margin: .3em 0 0; }',
-    '@media (min-width: 992px) { .fcac-calc__upgrade-cta { grid-column: auto; margin: 0; } }',
-    '.fcac-calc a.fcac-calc__upgrade-go, .fcac-calc a.fcac-calc__upgrade-go:visited { display: inline-flex; align-items: center; gap: .5em; min-height: 2.3em; padding: .4em 1em; border-radius: .4em; background: #fff; border: 2px solid #2464af; color: #1d4f8a; font-weight: 700; text-decoration: none; }',
-    '.fcac-calc a.fcac-calc__upgrade-go:hover, .fcac-calc a.fcac-calc__upgrade-go:focus { background: #2464af; color: #fff; text-decoration: underline; }',
+    /* Link out to the full calculator: the same bold card as the call-to-action pattern */
+    '.fcac-calc__upgrade { position: relative; display: grid; grid-template-columns: auto 1fr; gap: .4em 1.1em; align-items: center; margin-top: 1.25em; padding: 1.1em 1.25em; background: #2464af; color: #fff; border-radius: .8em; box-shadow: 0 .4em 1.2em rgba(29,79,138,.22); }',
+    '@media (min-width: 768px) { .fcac-calc__upgrade { grid-template-columns: auto 1fr auto; } }',
+    '.fcac-calc__upgrade p { margin: 0; color: #fff; }',
+    '.fcac-calc__upgrade-icon { display: grid; place-items: center; width: 2.6em; height: 2.6em; border-radius: 50%; background: #fff; color: #2464af; font-size: 1.25em; line-height: 1; }',
+    '.fcac-calc__upgrade-eyebrow { font-size: .85em; }',
+    '.fcac-calc__upgrade-name { margin: .1em 0 .25em !important; font-family: Lato, sans-serif; font-weight: 700; font-size: 1.25em; line-height: 1.25; }',
+    '.fcac-calc a.fcac-calc__upgrade-link, .fcac-calc a.fcac-calc__upgrade-link:visited, .fcac-calc a.fcac-calc__upgrade-link:hover, .fcac-calc a.fcac-calc__upgrade-link:focus { color: #fff; text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .18em; }',
+    '.fcac-calc a.fcac-calc__upgrade-link::after { content: ""; position: absolute; inset: 0; border-radius: .8em; }',
+    '.fcac-calc a.fcac-calc__upgrade-link:focus { outline: none; }',
+    '.fcac-calc__upgrade:focus-within { outline: 3px solid #0535d2; outline-offset: 3px; }',
+    '.fcac-calc__upgrade:hover { background: #1d4f8a; }',
+    '.fcac-calc__upgrade:hover a.fcac-calc__upgrade-link { text-decoration-thickness: .12em; }',
+    '.fcac-calc__upgrade-go { display: none; }',
+    '@media (min-width: 768px) { .fcac-calc__upgrade-go { display: grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: 50%; background: #fff; color: #2464af; font-size: 1.1em; line-height: 1; } }',
+    '@media print { .fcac-calc__upgrade { background: #fff; color: #000; border: 2px solid #2464af; box-shadow: none; } .fcac-calc__upgrade p, .fcac-calc a.fcac-calc__upgrade-link { color: #000; } .fcac-calc__upgrade-go { display: none; } .fcac-calc__hero { border: 2px solid #2464af; } }',
     '@media (prefers-reduced-motion: no-preference) {',
     '  .fcac-calc__fill { transition: width .35s ease; }',
-    '  .fcac-calc a.fcac-calc__upgrade-go .fas { transition: transform .2s ease; }',
-    '  .fcac-calc a.fcac-calc__upgrade-go:hover .fas { transform: translateX(.25em); }',
-    '}'
+    '  .fcac-calc__upgrade { transition: background-color .2s ease, box-shadow .2s ease, transform .2s ease; }',
+    '  .fcac-calc__upgrade:hover { transform: translateY(-.12em); box-shadow: 0 .6em 1.5em rgba(29,79,138,.3); }',
+    '  .fcac-calc__upgrade-go, .fcac-calc__upgrade-icon { transition: transform .3s cubic-bezier(.3,1.6,.5,1); }',
+    '  .fcac-calc__upgrade:hover .fcac-calc__upgrade-go { transform: translateX(.3em); }',
+    '  .fcac-calc__upgrade:hover .fcac-calc__upgrade-icon { transform: rotate(-8deg) scale(1.06); }',
+    '  .fcac-calc__hero-value.fcac-bump { animation: fcac-calc-bump .35s ease; }',
+    '}',
+    '@keyframes fcac-calc-bump { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }',
+    '.fcac-calc__hero-value { transform-origin: left center; }'
   ].join('\n');
 
   // ---------- Shared calculator logic (same in options 1 and 2) ----------
@@ -215,7 +229,10 @@
     var msg = el.querySelector('[data-fcac-out="msg"]');
     wire(el, lang, function (v, speak) {
       var r = compute(v, lang);
+      var hv = el.querySelector('.fcac-calc__hero-value'), before = hv ? hv.textContent : '';
       out('time', r.time); out('interest', r.interest); out('total', r.total);
+      // A small bump when the time to pay it off changes (skipped if people prefer less motion: CSS only runs it then).
+      if (hv && before !== '–' && before !== r.time) { hv.classList.remove('fcac-bump'); void hv.offsetWidth; hv.classList.add('fcac-bump'); }
       out('balance-v', r.balance); out('paid-v', r.paid);
       bar('balance', r.never ? 1 : r.ratio); bar('paid', 1);
       msg.innerHTML = '<span class="fcac-calc__msg-icon" aria-hidden="true"><span class="fas fa-lightbulb"></span></span><span class="fcac-calc__msg-txt"></span>';

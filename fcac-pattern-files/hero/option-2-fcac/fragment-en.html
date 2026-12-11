@@ -1,6 +1,32 @@
-<div class="fcac-hero" data-fcac="hero">
-  <div class="fcac-hero__text">
-    <h1 property="name" id="wb-cont">Paying down credit card debt</h1>
-    <p class="lead">Find out how to make a plan, lower the interest you pay and get help if you're struggling to keep up with your payments.</p>
+<!-- Variant A: wide image with the title in a solid box. Same GCWeb markup as option 1, plus data-fcac. -->
+<!-- Decorative image in 4 sizes: upload the fcac-banner-abstract-*.jpg files to the AEM DAM. -->
+<div class="bg-cover fcac-hero fcac-hero--box" data-fcac="hero" data-bgimg-srcset="
+  /content/dam/fcac-acfc/images/fcac-banner-abstract-1920x315.jpg 1920w,
+  /content/dam/fcac-acfc/images/fcac-banner-abstract-1200x315.jpg 1200w,
+  /content/dam/fcac-acfc/images/fcac-banner-abstract-992x298.jpg 992w,
+  /content/dam/fcac-acfc/images/fcac-banner-abstract-768x268.jpg 768w,
+  https://wet-boew.github.io/vocab/wb/utilities#no-image 767w">
+  <div class="fcac-hero__in">
+    <div class="well header-rwd brdr-0 brdr-rds-0 text-white bg-gctheme opct-90 fcac-hero__text">
+      <h1 property="name" id="wb-cont">Paying down credit card debt</h1>
+      <p class="mrgn-tp-md mrgn-bttm-0">Find out how to make a plan, lower the interest you pay and get help if you're struggling to keep up with your payments.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Variant B: wider image with a fade. Any photo works: the script's CSS adds the fade. -->
+<!-- Decorative image in 4 sizes: upload the fcac-banner-lake-*.jpg files to the AEM DAM. -->
+<div class="bg-cover fcac-hero fcac-hero--fade" data-fcac="hero" data-bgimg-srcset="
+  /content/dam/fcac-acfc/images/fcac-banner-lake-1920x315.jpg 1920w,
+  /content/dam/fcac-acfc/images/fcac-banner-lake-1200x315.jpg 1200w,
+  /content/dam/fcac-acfc/images/fcac-banner-lake-992x298.jpg 992w,
+  /content/dam/fcac-acfc/images/fcac-banner-lake-768x268.jpg 768w,
+  https://wet-boew.github.io/vocab/wb/utilities#no-image 767w">
+  <div class="fcac-hero__in">
+    <div class="fcac-hero__text">
+      <!-- On a real page, this H1 also gets property="name" id="wb-cont" (only one H1 per page) -->
+      <h1>Your rights when you have a mortgage</h1>
+      <p class="lead">Learn what your lender must tell you before and during your mortgage, and what you're responsible for.</p>
+    </div>
   </div>
 </div>

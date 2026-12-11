@@ -23,7 +23,7 @@
         // Add your JS between the slanted apostrophes (``)
         jsScript.innerHTML = `
 /*!
- * Animated D3 chart with play and scoreboard (Interactive graph) – Canada.ca AEM script (MASTER SOURCE)
+ * Animated 3-step story chart (Interactive graph) – Canada.ca AEM script (MASTER SOURCE)
  * Edit this file, then regenerate inject-snippet.html. Do not edit the snippet by hand.
  * Adds one <style> (id-guarded), then enhances every matching block already in the page.
  * Language comes from the nearest [lang]; sizes are in em (Canada.ca body text = 20px).
@@ -33,7 +33,7 @@
   'use strict';
 
   var CONFIG = {
-    name: 'FCAC interactive line chart',
+    name: 'FCAC step-by-step chart',
     selector: '[data-fcac="chart"]',
     cssId: 'fcac-chart-css',
     // Pinned d3 version. Long term: host d3.min.js in the AEM DAM and point libSrc at it (CSP may block CDNs).
@@ -43,68 +43,50 @@
     waitMs: 15000
   };
 
-  // Lines: FCAC blue #2464af (solid) and FCAC orange darkened to #c2560f (dashed, 4.5:1), so colour is never the only cue.
-  // The gap between the lines is shaded pale orange: the extra balance you carry by paying less.
-  // Motion (draw-in, pop, axis rescale, play) is skipped for people who ask for reduced motion.
-  var STYLES = [
-    { color: '#c2560f', ink: '#a24508', dash: '10 6', tint: '#fef3ec', line: '#f5b48a' },
-    { color: '#2464af', ink: '#1d4f8a', dash: null, tint: '#eef3f9', line: '#b9cde6' }
-  ];
-
+  // A 3-step story: a numbered stepper, a note card that changes with each step, and a chart where
+  // lines draw themselves, markers pop in, the gap fills and a bracket grows; key numbers count up at step 3.
+  // FCAC blue #2464af (solid) and dark orange #c2560f (dashed, 4.5:1). All motion is off with reduced motion.
   var CSS = [
-    '.fcac-chart__title { margin-bottom: .2em; }',
-    '.fcac-chart__sub { margin: 0 0 .9em; color: #555; }',
-    '.fcac-chart__board { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); gap: .6em; margin-bottom: .9em; }',
-    '.fcac-chart__card { padding: .6em .9em .55em; border: 1px solid #cbd9ea; border-radius: .6em; background: #fff; }',
-    '.fcac-chart__card-k { display: flex; align-items: center; gap: .45em; margin: 0; font-size: .8em; color: #333; }',
-    '.fcac-chart__card-v { margin: .1em 0 0; font-family: Lato, sans-serif; font-weight: 700; font-size: 1.6em; line-height: 1.15; font-variant-numeric: tabular-nums; }',
-    '.fcac-chart__card--gap { background: #fef3ec; border-color: #f5b48a; }',
-    '.fcac-chart__card--gap .fcac-chart__card-v { color: #a24508; }',
-    '.fcac-chart__card--month { background: #2464af; border-color: #2464af; color: #fff; }',
-    '.fcac-chart__card--month .fcac-chart__card-k, .fcac-chart__card--month .fcac-chart__card-v { color: #fff; }',
-    '.fcac-chart__controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6em 1em; margin-bottom: .7em; }',
-    '.fcac-chart__toggles { display: flex; flex-wrap: wrap; gap: .5em; }',
-    '.fcac-chart__toggle { display: inline-flex; align-items: center; gap: .5em; min-height: 2.3em; padding: .3em .8em; font: inherit; font-size: .85em; color: #333; background: #fff; border: 2px solid #7d828b; border-radius: .45em; cursor: pointer; }',
-    '.fcac-chart__toggle svg { width: 2.2em; height: .9em; overflow: visible; }',
-    '.fcac-chart__toggle[aria-pressed="true"] { border-color: #2464af; background: #eef3f9; font-weight: 700; }',
-    '.fcac-chart__toggle[aria-pressed="false"] { color: #555; text-decoration: line-through; }',
-    '.fcac-chart__toggle[aria-pressed="false"] svg { opacity: .35; }',
-    '.fcac-chart__player { display: flex; align-items: center; gap: .8em; flex: 1 1 16em; max-width: 26em; }',
-    '.fcac-chart__play { flex: none; display: inline-flex; align-items: center; gap: .5em; min-height: 2.3em; padding: .3em 1em; font: inherit; font-size: .85em; font-weight: 700; color: #fff; background: #2464af; border: 2px solid #2464af; border-radius: .45em; cursor: pointer; }',
-    '.fcac-chart__play:hover { background: #1d4f8a; border-color: #1d4f8a; }',
-    '.fcac-chart__scrub { flex: 1; width: 100%; height: 2em; accent-color: #2464af; cursor: pointer; }',
-    '.fcac-chart__toggle:focus, .fcac-chart__play:focus, .fcac-chart__scrub:focus { outline: 3px solid #0535d2; outline-offset: 2px; }',
-    '.fcac-chart__plot { position: relative; padding: .6em .4em .2em; background: #fff; border: 1px solid #cbd9ea; border-radius: .75em; }',
-    '.fcac-chart__plot svg { display: block; width: 100%; height: auto; overflow: visible; font-size: .8em; }',
-    '.fcac-chart__plot svg:focus { outline: 3px solid #0535d2; outline-offset: 2px; }',
-    '.fcac-chart__tip { position: absolute; left: 0; top: 0; z-index: 5; min-width: 11em; padding: .5em .75em; background: #fff; border: 1px solid #333; border-radius: .4em; box-shadow: 0 .3em .9em rgba(0,0,0,.18); font-size: .8em; line-height: 1.45; pointer-events: none; }',
-    '.fcac-chart__tip p { margin: 0; }',
+    '.fcac-chart p { max-width: none; }',
+    '.fcac-chart__title { margin-bottom: .3em; font-size: 1.1em; }',
+    '.fcac-chart__sub { color: #555; margin-bottom: 1em; }',
+    /* Stepper */
+    '.fcac-chart__steps { display: grid; grid-template-columns: 1fr; gap: .5em; margin-bottom: .9em; counter-reset: none; }',
+    '@media (min-width: 600px) { .fcac-chart__steps { grid-template-columns: repeat(3, 1fr); } }',
+    '.fcac-chart__step { display: flex; align-items: center; gap: .65em; width: 100%; min-height: 3em; padding: .5em .85em; font: inherit; font-weight: 700; color: #284162; text-align: left; background: #fff; border: 2px solid #cbd9ea; border-radius: .7em; cursor: pointer; }',
+    '.fcac-chart__step:hover { border-color: #2464af; background: #f7f9fc; }',
+    '.fcac-chart__step:focus { outline: 3px solid #0535d2; outline-offset: 2px; }',
+    '.fcac-chart__num { flex: none; display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: #eef3f9; color: #1d4f8a; line-height: 1; }',
+    '.fcac-chart__step.is-done .fcac-chart__num { background: #dce7f4; }',
+    '.fcac-chart__step[aria-pressed="true"] { background: #2464af; border-color: #2464af; color: #fff; }',
+    '.fcac-chart__step[aria-pressed="true"] .fcac-chart__num { background: #fff; color: #2464af; }',
+    /* Card with the note and the chart */
+    '.fcac-chart__card { padding: 1.1em 1.1em .6em; background: #fff; border: 1px solid #cbd9ea; border-radius: .8em; box-shadow: 0 .3em 1em rgba(22,61,107,.07); }',
+    '@media (min-width: 768px) { .fcac-chart__card { padding: 1.4em 1.6em .8em; } }',
+    '.fcac-chart__note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6em 1.2em; min-height: 3.2em; margin-bottom: .8em; }',
+    '.fcac-chart__note > [data-fcac-note] { flex: 1 1 22em; }',
+    '.fcac-chart__say { margin: 0; font-size: 1.15em; line-height: 1.45; }',
+    '.fcac-chart__diff { display: flex; flex-wrap: wrap; align-items: center; gap: .6em 1.8em; }',
+    '.fcac-chart__diff .fcac-chart__say { flex: 1 0 100%; }',
+    '.fcac-chart__kf { display: flex; align-items: center; gap: .65em; margin: 0; }',
+    '.fcac-chart__kf-ico { flex: none; display: grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: 50%; background: #2464af; color: #fff; line-height: 1; }',
+    '.fcac-chart__kf-num { display: block; font-family: Lato, sans-serif; font-size: 1.9em; line-height: 1.1; color: #1d4f8a; font-variant-numeric: tabular-nums; }',
+    '.fcac-chart__kf-lbl { display: block; font-size: .95em; }',
+    '.fcac-chart__next { flex: none; display: inline-flex; align-items: center; gap: .5em; min-height: 2.4em; padding: .35em 1em; font: inherit; font-weight: 700; color: #1d4f8a; background: #eef3f9; border: 2px solid #2464af; border-radius: 2em; cursor: pointer; }',
+    '.fcac-chart__next:hover { background: #2464af; color: #fff; }',
+    '.fcac-chart__next:focus { outline: 3px solid #0535d2; outline-offset: 2px; }',
+    '.fcac-chart__plot svg { display: block; overflow: visible; }',
+    '.fcac-chart__plot svg:focus { outline: 3px solid #0535d2; outline-offset: 4px; border-radius: .3em; }',
     '.fcac-chart__help { margin: .5em 0 0; color: #555; }',
     '@media (prefers-reduced-motion: no-preference) {',
-    '  .fcac-chart__tip { transition: transform .12s ease-out; }',
-    '  .fcac-chart__card-v { transition: color .2s ease; }',
+    '  .fcac-chart__step, .fcac-chart__num, .fcac-chart__next { transition: background-color .2s ease, color .2s ease, border-color .2s ease; }',
+    '  .fcac-chart__next .fas { transition: transform .2s ease; } .fcac-chart__next:hover .fas { transform: translateX(.25em); }',
+    '  .fcac-chart__note > [data-fcac-note]:not([hidden]) { animation: fcac-chart-in .45s ease both; }',
+    '  .fcac-chart__diff .fcac-chart__kf { animation: fcac-chart-in .5s ease both; } .fcac-chart__diff .fcac-chart__kf + .fcac-chart__kf { animation-delay: .15s; }',
     '}',
-    '@media print { .fcac-chart__tip, .fcac-chart__help, .fcac-chart__controls { display: none !important; } }'
+    '@keyframes fcac-chart-in { from { opacity: 0; transform: translateY(.4em); } to { opacity: 1; transform: none; } }',
+    '@media print { .fcac-chart__card { box-shadow: none; } }'
   ].join('\\n');
-
-  var T = {
-    en: {
-      months: 'Months', month: 'Month', gap: 'Extra still owing', paid: 'Debt-free', paidAt: function (m) { return 'Debt-free: month ' + m; },
-      area: 'Extra balance from paying less',
-      play: 'Play the months', pause: 'Pause', again: 'Play again',
-      point: function (m, p) { return 'Month ' + m + ': ' + p.join('; ') + '.'; },
-      shown: function (n) { return n + ' shown.'; }, hidden: function (n) { return n + ' hidden.'; }, keep: 'At least one line must stay visible.',
-      label: 'Line chart of the remaining balance by month. Use the arrow keys to move month by month, Home and End to jump.'
-    },
-    fr: {
-      months: 'Mois', month: 'Mois', gap: 'Solde de plus', paid: 'Sans dette', paidAt: function (m) { return 'Sans dette : mois ' + m; },
-      area: 'Solde de plus en payant moins',
-      play: 'Faire défiler les mois', pause: 'Pause', again: 'Recommencer',
-      point: function (m, p) { return 'Mois ' + m + ' : ' + p.join(' ; ') + '.'; },
-      shown: function (n) { return n + ' : affiché.'; }, hidden: function (n) { return n + ' : masqué.'; }, keep: 'Au moins une ligne doit rester affichée.',
-      label: 'Graphique linéaire du solde restant par mois. Utilisez les flèches pour passer d\\'un mois à l\\'autre, Début et Fin pour aller aux extrémités.'
-    }
-  };
 
   // ---------- Shared chart helpers (options 1 and 2) ----------
   // Uses D3 for scales, line and area shapes, easing and interpolation; the DOM is built with plain SVG calls.
@@ -176,282 +158,232 @@
     lab.textContent = o.xTitle;
     return ax;
   }
+  // ---------- Shared 3-step story chart (options 1 and 2) ----------
+  // Step buttons reveal the lines one at a time, then the difference between them.
+  // People can also explore month by month (mouse, or arrow keys on the focused chart).
+  // O holds the look: colours, dashes, fills, and whether new elements animate.
+  var STORY_T = {
+    en: { months: 'Months', month: function (m) { return 'Month ' + m; },
+      paid: function (m) { return 'Debt-free: month ' + m; }, sooner: function (n) { return n + ' months sooner'; },
+      point: function (m, p) { return 'Month ' + m + ': ' + p.join('; ') + '.'; },
+      label: 'Line chart of the remaining balance by month. Use the left and right arrow keys to move month by month.' },
+    fr: { months: 'Mois', month: function (m) { return 'Mois ' + m; },
+      paid: function (m) { return 'Sans dette : mois ' + m; }, sooner: function (n) { return n + ' mois plus tôt'; },
+      point: function (m, p) { return 'Mois ' + m + ' : ' + p.join(' ; ') + '.'; },
+      label: 'Graphique linéaire du solde restant par mois. Utilisez les flèches gauche et droite pour passer d\\'un mois à l\\'autre.' }
+  };
+  var clipN = 0;
 
-  function reduced() { return !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
-
-  // Small tween helper on requestAnimationFrame with a D3 easing function.
-  function tween(d3, ms, step, done) {
-    if (reduced() || ms <= 0) { step(1); if (done) done(); return { stop: function () {} }; }
-    var t0 = null, raf = 0, stopped = false;
+  function tween(ms, fn, ease) {
+    var t0 = null;
     function f(ts) {
-      if (stopped) return;
       if (t0 === null) t0 = ts;
-      var p = Math.min(1, (ts - t0) / ms);
-      step(d3.easeCubicInOut(p));
-      if (p < 1) raf = requestAnimationFrame(f); else if (done) done();
+      var k = Math.min(1, (ts - t0) / ms);
+      fn(ease ? ease(k) : k);
+      if (k < 1) requestAnimationFrame(f);
     }
-    raf = requestAnimationFrame(f);
-    return { stop: function () { stopped = true; cancelAnimationFrame(raf); } };
+    requestAnimationFrame(f);
   }
 
-  function swatch(st, w, h) {
-    var s = S('svg', { viewBox: '0 0 44 18', 'aria-hidden': 'true', focusable: 'false', width: w || null, height: h || null });
-    S('line', { x1: 1, y1: 9, x2: 43, y2: 9, stroke: st.color, 'stroke-width': 3.5, 'stroke-dasharray': st.dash }, s);
-    S('circle', { cx: 22, cy: 9, r: 5, fill: '#fff', stroke: st.color, 'stroke-width': 3 }, s);
-    return s;
+  function story(el, d3, lang, O) {
+    var t = STORY_T[lang] || STORY_T.en, money = fmtMoney(lang);
+    var series = readData(el);                       // series[0]: smaller payment (longer), series[1]: larger payment
+    var plot = el.querySelector('[data-fcac-plot]');
+    var live = el.querySelector('[data-fcac-live]');
+    var btns = Array.prototype.slice.call(el.querySelectorAll('[data-fcac-step]'));
+    var notes = Array.prototype.slice.call(el.querySelectorAll('[data-fcac-note]'));
+    var next = el.querySelector('[data-fcac-next]');
+    var last = btns.length;                           // the last step shows the difference
+    var maxX = d3.max(series, function (s) { return s.payoff; });
+    var maxY = d3.max(series, function (s) { return s.values[0].y; });
+    var step = 0, prev = 0, cur = -1;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var anim = O.anim && !reduce;
+    var byPayoff = series.slice().sort(function (a, b) { return b.payoff - a.payoff; });
+
+    function visCount(s) { return Math.min(s, series.length); }
+
+    function setStep(n, opts) {
+      opts = opts || {};
+      prev = step; step = Math.max(1, Math.min(last, n));
+      btns.forEach(function (b, i) {
+        var on = i + 1 === step;
+        b.setAttribute('aria-pressed', String(on));
+        O.mark(b, on, i + 1 < step);
+      });
+      notes.forEach(function (p) { p.hidden = +p.getAttribute('data-fcac-note') !== step; });
+      // The GCWeb 'hidden' class too, because button styles can override the hidden attribute.
+      if (next) { next.hidden = step === last; next.classList.toggle('hidden', step === last); next.style.display = step === last ? 'none' : ''; }
+      draw(opts.instant ? false : anim);
+      if (O.onStep) O.onStep(el, step, last, opts.instant ? false : anim);
+      if (opts.speak) {
+        var note = el.querySelector('[data-fcac-note="' + step + '"]');
+        if (note && live) live.textContent = (note.innerText || note.textContent).replace(/\\s+/g, ' ').trim();
+      }
+    }
+
+    function draw(animate) {
+      plot.innerHTML = '';
+      var W = Math.max(260, plot.clientWidth), narrow = W < 560, tiny = W < 420;
+      var H = Math.round(Math.max(tiny ? 240 : 270, Math.min(420, W * 0.55)));
+      var m = { top: 18, right: narrow ? 16 : 28, bottom: 60, left: tiny ? 52 : (narrow ? 62 : 76) };
+      var iw = W - m.left - m.right, ih = H - m.top - m.bottom;
+      var x = d3.scaleLinear().domain([0, maxX]).range([0, iw]);
+      var y = d3.scaleLinear().domain([0, maxY]).nice().range([ih, 0]);
+      var svg = S('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'group', tabindex: 0, 'aria-label': t.label, 'font-size': tiny ? 11 : (narrow ? 12 : 14), focusable: 'true' }, plot);
+      var g = S('g', { transform: 'translate(' + m.left + ',' + m.top + ')' }, svg);
+      axes(g, x, y, iw, ih, money, narrow ? 12 : 6, { grid: O.grid, axis: O.axis, ink: O.ink, xTitle: t.months });
+      var nVis = visCount(step), nPrev = visCount(prev), diff = step === last && series.length > 1;
+      var line = d3.line().x(function (p) { return x(p.x); }).y(function (p) { return y(p.y); });
+
+      // 1. The gap between the two lines (last step).
+      if (diff) {
+        var a = byPayoff[0], b = byPayoff[1];
+        var pts = d3.range(0, a.payoff + 1).map(function (mo) { return { x: mo, hi: at(a, mo), lo: at(b, mo) }; });
+        var area = d3.area().x(function (p) { return x(p.x); }).y0(function (p) { return y(p.lo); }).y1(function (p) { return y(p.hi); });
+        var gap = S('path', { d: area(pts), fill: O.gap, 'fill-opacity': O.gapOpacity, stroke: 'none' }, g);
+        if (animate && prev !== last) { gap.setAttribute('fill-opacity', 0); tween(700, function (k) { gap.setAttribute('fill-opacity', O.gapOpacity * k); }); }
+      }
+
+      // 2. Lines, payoff markers and labels.
+      var lab = [];
+      for (var i = 0; i < nVis; i++) (function (s) {
+        var st = O.styles[s.i % O.styles.length];
+        var dim = step === 2 && last > 2 && s.i === 0 && nVis > 1;   // step 2: the first line steps back
+        var grp = S('g', { opacity: dim ? 0.35 : 1 }, g);
+        var path = S('path', { d: line(s.values), fill: 'none', stroke: st.color, 'stroke-width': st.width || 3, 'stroke-dasharray': st.dash, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, grp);
+        var isNew = s.i >= nPrev;
+        if (animate && isNew) {
+          var id = 'fcac-clip-' + (++clipN);
+          var cp = S('clipPath', { id: id }, S('defs', {}, svg));
+          var r = S('rect', { x: -10, y: -20, width: 0, height: ih + 40 }, cp);
+          path.setAttribute('clip-path', 'url(#' + id + ')');
+          tween(O.drawMs || 1100, function (k) { r.setAttribute('width', (x(s.payoff) + 20) * k); }, d3.easeCubicInOut);
+        }
+        // Marker, a dotted leader and a label beside it. The longest line's label sits high on the left;
+        // the others sit low on the right, so labels never cross a line.
+        var px = x(s.payoff), first = s === byPayoff[0];
+        var ly = first ? y(maxY * 0.5) : y(maxY * 0.2);
+        var mk = S('g', {}, grp);
+        S('line', { x1: px, x2: px, y1: ih, y2: ly - 4, stroke: st.color, 'stroke-width': 1.5, 'stroke-dasharray': '2 3' }, mk);
+        S('circle', { cx: px, cy: ih, r: 6, fill: O.markerFill || '#fff', stroke: st.color, 'stroke-width': 3 }, mk);
+        var tx = S('text', { x: first ? px - 8 : px + 8, y: ly, 'text-anchor': first ? 'end' : 'start', fill: st.ink || O.ink, 'font-weight': 700, stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }, mk);
+        tx.textContent = tiny ? t.month(s.payoff) : t.paid(s.payoff);
+        if (animate && isNew) {
+          mk.setAttribute('opacity', 0);
+          setTimeout(function () { tween(400, function (k) { mk.setAttribute('opacity', k); }); }, (O.drawMs || 1100) * 0.85);
+        }
+        lab.push(s);
+      })(series[i]);
+
+      // 3. A bracket along the axis: how much sooner (last step).
+      if (diff) {
+        var x1 = x(byPayoff[1].payoff) + 10, x2 = x(byPayoff[0].payoff) - 12, by = ih - 12;
+        var br = S('g', {}, g);
+        var bl = S('line', { x1: x1, x2: x2, y1: by, y2: by, stroke: O.bracket, 'stroke-width': 2 }, br);
+        S('path', { d: 'M' + x1 + ' ' + by + 'l7 -5v10z', fill: O.bracket }, br);
+        var head = S('path', { d: 'M' + x2 + ' ' + by + 'l-7 -5v10z', fill: O.bracket }, br);
+        var bt = S('text', { x: (x1 + x2) / 2, y: by - 9, 'text-anchor': 'middle', fill: O.bracket, 'font-weight': 700, stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }, br);
+        bt.textContent = t.sooner(byPayoff[0].payoff - byPayoff[1].payoff);
+        if (tiny) bt.setAttribute('visibility', 'hidden');   // too tight on small phones: the note above says it
+        if (animate && prev !== last) {
+          bt.setAttribute('opacity', 0); head.setAttribute('opacity', 0);
+          tween(800, function (k) {
+            var xx = x1 + (x2 - x1) * k;
+            bl.setAttribute('x2', xx);
+            head.setAttribute('transform', 'translate(' + (xx - x2) + ',0)');
+            head.setAttribute('opacity', k > 0.05 ? 1 : 0);
+            bt.setAttribute('opacity', Math.max(0, (k - 0.5) * 2));
+          }, d3.easeCubicOut);
+        }
+      }
+
+      // 4. Crosshair and a tooltip drawn in the SVG (no CSS needed).
+      var vis = series.slice(0, nVis);
+      var cross = S('g', { visibility: 'hidden', 'pointer-events': 'none' }, g);
+      var vline = S('line', { y1: 0, y2: ih, stroke: O.ink, 'stroke-width': 1 }, cross);
+      var dots = vis.map(function (s) { var st = O.styles[s.i % O.styles.length]; return S('circle', { r: 5, fill: '#fff', stroke: st.color, 'stroke-width': 3 }, cross); });
+      var tip = S('g', {}, cross);
+      var tw = tiny ? 140 : (narrow ? 155 : 175), th = 26 + vis.length * 20;
+      S('rect', { width: tw, height: th, rx: 6, fill: '#fff', stroke: O.tipStroke || '#333', 'stroke-width': 1 }, tip);
+      var tt = S('text', { x: 10, y: 19, fill: O.ink, 'font-weight': 700 }, tip);
+      var rows = vis.map(function (s, k) {
+        var st = O.styles[s.i % O.styles.length];
+        S('line', { x1: 10, x2: 28, y1: 37 + k * 20, y2: 37 + k * 20, stroke: st.color, 'stroke-width': 3, 'stroke-dasharray': st.dash ? '4 3' : null }, tip);
+        return S('text', { x: 34, y: 41 + k * 20, fill: O.ink }, tip);
+      });
+      function show(mo, speak) {
+        cur = Math.max(0, Math.min(maxX, Math.round(mo)));
+        cross.setAttribute('visibility', 'visible');
+        vline.setAttribute('x1', x(cur)); vline.setAttribute('x2', x(cur));
+        tt.textContent = t.month(cur);
+        var parts = vis.map(function (s, k) {
+          var v = at(s, cur);
+          dots[k].setAttribute('cx', x(cur)); dots[k].setAttribute('cy', y(v));
+          rows[k].textContent = s.short + ': ' + money.format(v);
+          return s.name + ', ' + money.format(v);
+        });
+        var tx0 = x(cur) + 12 + tw > iw ? x(cur) - 12 - tw : x(cur) + 12;
+        tip.setAttribute('transform', 'translate(' + tx0 + ',4)');
+        if (speak && live) live.textContent = t.point(cur, parts);
+      }
+      var hit = S('rect', { width: iw, height: ih, fill: 'transparent' }, g);
+      hit.addEventListener('pointermove', function (e) {
+        var rr = svg.getBoundingClientRect();
+        show(x.invert((e.clientX - rr.left) * (W / rr.width) - m.left), false);
+      });
+      hit.addEventListener('pointerleave', function () { if (document.activeElement !== svg) cross.setAttribute('visibility', 'hidden'); });
+      svg.addEventListener('keydown', function (e) {
+        var k = e.key, n = cur < 0 ? 0 : cur;
+        if (k === 'ArrowRight' || k === 'ArrowUp') n++; else if (k === 'ArrowLeft' || k === 'ArrowDown') n--;
+        else if (k === 'Home') n = 0; else if (k === 'End') n = maxX; else if (k === 'PageUp') n += 6; else if (k === 'PageDown') n -= 6;
+        else if (k === 'Escape') { cross.setAttribute('visibility', 'hidden'); return; } else return;
+        e.preventDefault(); show(n, true);
+      });
+      svg.addEventListener('focus', function () { show(cur < 0 ? 0 : cur, true); });
+      svg.addEventListener('blur', function () { cross.setAttribute('visibility', 'hidden'); });
+    }
+
+    btns.forEach(function (b, i) { b.addEventListener('click', function () { setStep(i + 1, { speak: true }); }); });
+    if (next) next.addEventListener('click', function () { setStep(step + 1, { speak: true }); });
+
+    // Start at step 1. With animation on, wait until the chart scrolls into view.
+    if (anim && 'IntersectionObserver' in window) {
+      setStep(1, { instant: true });
+      plot.querySelector('svg').setAttribute('opacity', 0);
+      var io = new IntersectionObserver(function (en) {
+        if (!en[0].isIntersecting) return;
+        io.disconnect(); step = 0; setStep(1);
+      }, { threshold: 0.3 });
+      io.observe(plot);
+    } else setStep(1, { instant: true });
+
+    var lastW = plot.clientWidth;
+    if ('ResizeObserver' in window) new ResizeObserver(function () { if (plot.clientWidth !== lastW) { lastW = plot.clientWidth; prev = step; draw(false); } }).observe(plot);
+    var det = el.querySelector('details[data-fcac-textversion]');
+    if (det) det.open = false;
+  }
+
+  // Key numbers count up when step 3 appears (the final text is already in the page).
+  function countUp(el, lang) {
+    var fmt = new Intl.NumberFormat(lang === 'fr' ? 'fr-CA' : 'en-CA');
+    el.querySelectorAll('[data-fcac-count]').forEach(function (n) {
+      var end = +n.getAttribute('data-fcac-count'), unit = n.getAttribute('data-fcac-unit') || '', final = n.textContent;
+      function txt(v) { var s = fmt.format(Math.round(v)); return unit === '$' ? (lang === 'fr' ? s + ' $' : '$' + s) : s + ' ' + unit; }
+      tween(900, function (k) { n.textContent = k >= 1 ? final : txt(end * k); }, function (k) { return 1 - Math.pow(1 - k, 3); });
+    });
   }
 
   function init(el, d3, lang) {
-    var t = T[lang], money = fmtMoney(lang);
-    var series = readData(el);
-    var maxX = d3.max(series, function (s) { return s.payoff; });
-    var app = el.querySelector('.fcac-chart__app');
-    var plot = el.querySelector('.fcac-chart__plot');
-    var board = el.querySelector('.fcac-chart__board');
-    var live = el.querySelector('[data-fcac-live]');
-    var playBtn = el.querySelector('.fcac-chart__play');
-    var scrub = el.querySelector('.fcac-chart__scrub');
-    app.hidden = false;
-    scrub.max = maxX;
-    scrub.setAttribute('aria-valuetext', t.month + ' 0');
-
-    // State drawn by render(): reveal (0..1), pop (0..1), y maximum, line opacity, cursor month.
-    var st = { reveal: 0, pop: 0, yMax: d3.max(series, function (s) { return s.values[0].y; }), cursor: 0, showCross: false };
-    series.forEach(function (s) { s.op = 1; });
-
-    // Scoreboard: month, one card per line, and the gap between the first two lines.
-    board.innerHTML = '';
-    function card(cls, key) {
-      var c = document.createElement('div');
-      c.className = 'fcac-chart__card ' + cls;
-      c.innerHTML = '<p class="fcac-chart__card-k"></p><p class="fcac-chart__card-v"></p>';
-      if (key instanceof Node) c.firstChild.appendChild(key);
-      board.appendChild(c);
-      return c;
-    }
-    var cMonth = card('fcac-chart__card--month');
-    cMonth.firstChild.textContent = t.month;
-    series.forEach(function (s) {
-      var sty = STYLES[s.i % STYLES.length];
-      s.card = card('', swatch(sty, 28, 12));
-      s.card.firstChild.appendChild(document.createTextNode(s.short));
-      s.card.lastChild.style.color = sty.ink;
+    el.querySelector('[data-fcac-enhance]').hidden = false;
+    story(el, d3, lang, {
+      anim: true, drawMs: 1100,
+      styles: [{ color: '#c2560f', dash: '8 5', ink: '#a24508' }, { color: '#2464af', dash: null, ink: '#1d4f8a', width: 3.5 }],
+      grid: '#e3e9f1', axis: '#7d828b', ink: '#333', tipStroke: '#cbd9ea',
+      gap: '#f37021', gapOpacity: 0.12, bracket: '#1d4f8a',
+      mark: function (b, on, done) { b.classList.toggle('is-done', !!done); },
+      onStep: function (root, n, last, animate) { if (n === last && animate) countUp(root, lang); }
     });
-    var cGap = series.length > 1 ? card('fcac-chart__card--gap') : null;
-    if (cGap) cGap.firstChild.textContent = t.gap;
-    function updateBoard() {
-      var m = st.cursor;
-      cMonth.lastChild.textContent = m;
-      series.forEach(function (s) {
-        var v = at(s, m);
-        s.card.lastChild.textContent = v <= 0 && m > 0 ? t.paid + ' ✓' : money.format(v);
-        s.card.style.opacity = s.on ? 1 : 0.45;
-      });
-      if (cGap) cGap.lastChild.textContent = money.format(Math.abs(at(series[0], m) - at(series[1], m)));
-    }
-
-    // Toggle buttons double as the legend.
-    var box = el.querySelector('.fcac-chart__toggles');
-    box.innerHTML = '';
-    series.forEach(function (s) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'fcac-chart__toggle';
-      b.setAttribute('aria-pressed', 'true');
-      b.appendChild(swatch(STYLES[s.i % STYLES.length]));
-      b.appendChild(document.createTextNode(s.name));
-      b.addEventListener('click', function () {
-        if (s.on && series.filter(function (o) { return o.on; }).length === 1) { live.textContent = t.keep; return; }
-        s.on = !s.on;
-        b.setAttribute('aria-pressed', String(s.on));
-        live.textContent = s.on ? t.shown(s.name) : t.hidden(s.name);
-        // Smoothly fade the line and rescale the y axis.
-        var from = st.yMax, to = d3.max(series.filter(function (o) { return o.on; }), function (o) { return o.values[0].y; });
-        var op0 = s.op, op1 = s.on ? 1 : 0, yi = d3.interpolate(from, to);
-        tween(d3, 650, function (p) { st.yMax = yi(p); s.op = op0 + (op1 - op0) * p; render(); }, function () { updateBoard(); });
-        updateBoard();
-      });
-      box.appendChild(b);
-    });
-
-    // Persistent SVG (keeps keyboard focus); its content is redrawn from the state.
-    var svg = S('svg', { role: 'group', tabindex: 0, 'aria-label': t.label }, null);
-    plot.insertBefore(svg, plot.firstChild);
-    var tip = document.createElement('div');
-    tip.className = 'fcac-chart__tip';
-    tip.hidden = true;
-    tip.setAttribute('aria-hidden', 'true');
-    plot.appendChild(tip);
-    var geo = null, cid = 'fcac-clip-' + Math.random().toString(36).slice(2, 8);
-
-    function render() {
-      var em = parseFloat(getComputedStyle(svg).fontSize) || 16;
-      var W = Math.max(300, plot.clientWidth - em), narrow = W < 560;
-      var H = Math.round(Math.max(16 * em, Math.min(26 * em, W * 0.52)));
-      var m = { top: em * 1.4, right: em * (narrow ? 1 : 1.6), bottom: em * 3.4, left: em * (narrow ? 4.4 : 5.2) };
-      var iw = W - m.left - m.right, ih = H - m.top - m.bottom;
-      var x = d3.scaleLinear().domain([0, maxX]).range([0, iw]);
-      var y = d3.scaleLinear().domain([0, st.yMax]).nice().range([ih, 0]);
-      geo = { W: W, m: m, x: x, y: y, iw: iw, ih: ih };
-      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-      while (svg.firstChild) svg.removeChild(svg.firstChild);
-      var defs = S('defs', {}, svg);
-      var cp = S('clipPath', { id: cid }, defs);
-      S('rect', { x: -10, y: -em * 2, width: iw * st.reveal + 10, height: ih + em * 2 + 4 }, cp);
-      var g = S('g', { transform: 'translate(' + m.left + ',' + m.top + ')' }, svg);
-      axes(g, x, y, iw, ih, money, narrow ? 12 : 6, { grid: '#e3e9f1', axis: '#757575', ink: '#333', xTitle: t.months });
-
-      var vis = series.filter(function (s) { return s.op > 0.01; });
-      var clipped = S('g', { 'clip-path': 'url(#' + cid + ')', 'aria-hidden': 'true' }, g);
-      // Shaded gap between the first two lines.
-      if (series.length > 1 && series[0].on && series[1].on) {
-        var months = d3.range(0, maxX + 1);
-        var area = d3.area().x(function (mm) { return x(mm); }).y0(function (mm) { return y(at(series[1], mm)); }).y1(function (mm) { return y(at(series[0], mm)); });
-        S('path', { d: area(months), fill: '#fde3d1', opacity: (0.9 * st.pop * Math.min(series[0].op, series[1].op)).toFixed(3) }, clipped);
-        if (st.pop > 0.5 && !narrow) {
-          var mx = Math.round(series[1].payoff + (maxX - series[1].payoff) * 0.35);
-          var lbl = S('text', { x: x(mx), y: y(at(series[0], mx)) + (ih - y(at(series[0], mx))) * 0.62, 'text-anchor': 'middle', fill: '#a24508', 'font-weight': 700, opacity: ((st.pop - 0.5) * 2).toFixed(2) }, clipped);
-          lbl.textContent = t.area;
-        }
-      }
-      var line = d3.line().x(function (p) { return x(p.x); }).y(function (p) { return y(p.y); }).curve(d3.curveMonotoneX);
-      vis.forEach(function (s) {
-        var sty = STYLES[s.i % STYLES.length];
-        S('path', { d: line(s.values), fill: 'none', stroke: sty.color, 'stroke-width': 3.5, 'stroke-dasharray': sty.dash, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', opacity: s.op.toFixed(3) }, clipped);
-      });
-      // Payoff badges pop in once the lines reach them.
-      vis.forEach(function (s, k) {
-        var sty = STYLES[s.i % STYLES.length];
-        var px = x(s.payoff);
-        if (iw * st.reveal < px - 2) return;
-        var sc = Math.min(1, st.pop * 1.15);
-        var bg = S('g', { transform: 'translate(' + px + ',' + ih + ') scale(' + sc.toFixed(3) + ')', opacity: s.op.toFixed(3), 'aria-hidden': 'true' }, g);
-        S('circle', { r: 7, fill: sty.color, stroke: '#fff', 'stroke-width': 2.5 }, bg);
-        var ly = -em * (2.2 + k * 2.1);
-        S('line', { x1: 0, x2: 0, y1: -8, y2: ly + em * 0.7, stroke: sty.color, 'stroke-width': 1.5, 'stroke-dasharray': '3 3' }, bg);
-        var txt = t.paidAt(s.payoff);
-        var tw = txt.length * em * 0.52 + em;
-        var anchorRight = px + tw / 2 > iw;
-        var rx = anchorRight ? -tw + em * 0.6 : -tw / 2;
-        S('rect', { x: rx, y: ly - em * 0.85, width: tw, height: em * 1.55, rx: 4, fill: '#fff', stroke: sty.color, 'stroke-width': 2 }, bg);
-        var tt = S('text', { x: rx + tw / 2, y: ly + em * 0.05, 'text-anchor': 'middle', fill: sty.ink, 'font-weight': 700 }, bg);
-        tt.textContent = txt;
-      });
-      // Crosshair.
-      if (st.showCross) {
-        var cx = x(st.cursor);
-        var cr = S('g', { 'aria-hidden': 'true' }, g);
-        S('line', { x1: cx, x2: cx, y1: 0, y2: ih, stroke: '#333', 'stroke-width': 1.2 }, cr);
-        series.filter(function (s) { return s.on; }).forEach(function (s) {
-          var sty = STYLES[s.i % STYLES.length];
-          S('circle', { cx: cx, cy: y(at(s, st.cursor)), r: 7, fill: '#fff', stroke: sty.color, 'stroke-width': 3.5 }, cr);
-        });
-        var ml = String(st.cursor), mw = ml.length * em * 0.62 + em * 0.9;
-        S('rect', { x: cx - mw / 2, y: ih + 4, width: mw, height: em * 1.45, rx: 3, fill: '#333' }, cr);
-        var mt = S('text', { x: cx, y: ih + 4 + em * 1.02, 'text-anchor': 'middle', fill: '#fff', 'font-weight': 700 }, cr);
-        mt.textContent = ml;
-      }
-      placeTip();
-    }
-
-    function placeTip() {
-      if (!st.showCross || !geo) { tip.hidden = true; return; }
-      var on = series.filter(function (s) { return s.on; });
-      tip.innerHTML = '<p><strong></strong></p>' + on.map(function () { return '<p><span></span> <strong></strong></p>'; }).join('');
-      tip.firstChild.firstChild.textContent = t.month + ' ' + st.cursor;
-      var ps = tip.querySelectorAll('p');
-      on.forEach(function (s, k) {
-        ps[k + 1].firstChild.textContent = s.short + ':';
-        ps[k + 1].lastChild.textContent = money.format(at(s, st.cursor));
-        ps[k + 1].lastChild.style.color = STYLES[s.i % STYLES.length].ink;
-      });
-      tip.hidden = false;
-      var scale = svg.getBoundingClientRect().width / geo.W;
-      var base = svg.offsetLeft + (geo.m.left + geo.x(st.cursor)) * scale;
-      var left = base + 14;
-      if (left + tip.offsetWidth > plot.clientWidth - 4) left = base - tip.offsetWidth - 14;
-      tip.style.transform = 'translate(' + Math.max(4, left) + 'px,' + (svg.offsetTop + geo.m.top * scale) + 'px)';
-    }
-
-    function setCursor(mo, speak) {
-      st.cursor = Math.max(0, Math.min(maxX, Math.round(mo)));
-      st.showCross = true;
-      scrub.value = st.cursor;
-      scrub.setAttribute('aria-valuetext', t.month + ' ' + st.cursor);
-      updateBoard();
-      render();
-      if (speak) live.textContent = t.point(st.cursor, series.filter(function (s) { return s.on; }).map(function (s) { return s.short + ', ' + money.format(at(s, st.cursor)); }));
-    }
-
-    svg.addEventListener('pointermove', function (e) {
-      if (!geo || playing) return;
-      var r = svg.getBoundingClientRect();
-      var px = (e.clientX - r.left) * (geo.W / r.width) - geo.m.left;
-      if (px < -10 || px > geo.iw + 10) return;
-      setCursor(geo.x.invert(px), false);
-    });
-    svg.addEventListener('pointerleave', function () { if (!playing && document.activeElement !== svg) { st.showCross = false; render(); } });
-    svg.addEventListener('keydown', function (e) {
-      var k = e.key, n = st.cursor;
-      if (k === 'ArrowRight' || k === 'ArrowUp') n++; else if (k === 'ArrowLeft' || k === 'ArrowDown') n--;
-      else if (k === 'PageUp') n += 6; else if (k === 'PageDown') n -= 6;
-      else if (k === 'Home') n = 0; else if (k === 'End') n = maxX;
-      else if (k === 'Escape') { st.showCross = false; render(); return; } else return;
-      e.preventDefault(); stopPlay(); setCursor(n, true);
-    });
-    svg.addEventListener('focus', function () { setCursor(st.cursor, true); });
-    svg.addEventListener('blur', function () { if (!playing) { st.showCross = false; render(); } });
-    scrub.addEventListener('input', function () { stopPlay(); setCursor(+scrub.value, false); });
-    scrub.addEventListener('change', function () { setCursor(+scrub.value, true); });
-
-    // Play: the cursor walks through the months; the scoreboard counts down with it.
-    var playing = null;
-    function label(icon, text) {
-      playBtn.querySelector('.fas').className = 'fas ' + icon;
-      playBtn.querySelector('.fcac-chart__play-txt').textContent = text;
-    }
-    function stopPlay(end) {
-      if (!playing) return;
-      playing.stop(); playing = null;
-      playBtn.setAttribute('aria-pressed', 'false');
-      label(end ? 'fa-redo' : 'fa-play', end ? t.again : t.play);
-    }
-    playBtn.addEventListener('click', function () {
-      if (playing) { stopPlay(); setCursor(st.cursor, true); return; }
-      var start = st.cursor >= maxX ? 0 : st.cursor;
-      playBtn.setAttribute('aria-pressed', 'true');
-      label('fa-pause', t.pause);
-      var ms = (maxX - start) * 110;
-      if (reduced()) { setCursor(maxX, true); playBtn.setAttribute('aria-pressed', 'false'); label('fa-redo', t.again); return; }
-      var t0 = null, raf = 0;
-      function f(ts) {
-        if (t0 === null) t0 = ts;
-        var p = Math.min(1, (ts - t0) / ms);
-        setCursor(start + (maxX - start) * p, false);
-        if (p < 1) raf = requestAnimationFrame(f);
-        else { playing = null; stopPlay(); playBtn.setAttribute('aria-pressed', 'false'); label('fa-redo', t.again); setCursor(maxX, true); }
-      }
-      playing = { stop: function () { cancelAnimationFrame(raf); } };
-      raf = requestAnimationFrame(f);
-    });
-
-    // First draw: lines draw in from left to right when the chart scrolls into view, then the gap and badges pop.
-    updateBoard();
-    render();
-    function intro() {
-      tween(d3, 1800, function (p) { st.reveal = p; render(); }, function () {
-        tween(d3, 600, function (p) { st.pop = p; render(); });
-      });
-    }
-    if ('IntersectionObserver' in window && !reduced()) {
-      var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); intro(); } }, { threshold: 0.3 });
-      io.observe(plot);
-    } else { st.reveal = 1; st.pop = 1; render(); }
-
-    var lastW = plot.clientWidth;
-    if ('ResizeObserver' in window) new ResizeObserver(function () { if (plot.clientWidth !== lastW) { lastW = plot.clientWidth; render(); } }).observe(plot);
-    var det = el.querySelector('details[data-fcac-textversion]');
-    if (det) det.open = false;
   }
 
   // ---------- Shared loader (same in every FCAC pattern script) ----------

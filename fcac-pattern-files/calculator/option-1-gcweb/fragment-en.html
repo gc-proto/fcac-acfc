@@ -41,16 +41,31 @@
       </div>
     </form>
     <div class="col-md-6">
-      <section class="well">
-        <h3 class="h4 mrgn-tp-0">Your results</h3>
-        <dl class="dl-horizontal mrgn-bttm-md">
-          <dt>Time to pay it off</dt><dd data-fcac-out="time">–</dd>
-          <dt>Interest you’d pay</dt><dd data-fcac-out="interest">–</dd>
-          <dt>Total you’d pay</dt><dd><strong data-fcac-out="total">–</strong></dd>
-        </dl>
-        <p class="mrgn-bttm-0" data-fcac-out="msg">–</p>
+      <section class="panel panel-primary mrgn-bttm-sm" aria-labelledby="fcac-calc1-res">
+        <div class="panel-heading">
+          <h3 class="panel-title" id="fcac-calc1-res">Time to pay it off</h3>
+          <p class="h2 mrgn-tp-sm mrgn-bttm-0"><strong data-fcac-out="time">–</strong></p>
+        </div>
+        <div class="panel-body">
+          <p class="mrgn-bttm-md" data-fcac-out="fact" hidden></p>
+          <table class="table table-condensed mrgn-bttm-0">
+            <caption class="wb-inv">Cost of paying it off</caption>
+            <tbody>
+              <tr><th scope="row">Interest you’d pay</th><td class="text-right" data-fcac-out="interest">–</td></tr>
+              <tr><th scope="row">Total you’d pay</th><td class="text-right"><strong data-fcac-out="total">–</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
       </section>
       <p class="small">Estimate only. Assumes you make no new purchases, pay the same amount every month and the rate doesn’t change.</p>
+    </div>
+    <div class="col-xs-12" data-fcac-tipbox>
+      <div class="panel panel-default">
+        <div class="panel-body bg-info clearfix">
+          <span class="fa-stack fa-lg pull-left mrgn-rght-md" aria-hidden="true"><span class="fas fa-circle fa-stack-2x text-primary"></span><span class="far fa-lightbulb fa-stack-1x fa-inverse"></span></span>
+          <p class="mrgn-bttm-0"><strong>Try this:</strong> <span data-fcac-out="tip">–</span></p>
+        </div>
+      </div>
     </div>
     <p class="wb-inv" aria-live="polite" data-fcac-live></p>
   </div>
@@ -68,5 +83,9 @@
       </tbody>
     </table>
   </details>
-  <p><span class="fas fa-calculator text-primary" aria-hidden="true"></span> <strong>Go further:</strong> <a href="https://itools-ioutils.fcac-acfc.gc.ca/CCPC-CPCC/CreditCardPaymentCalculator.aspx">Credit Card Payment Calculator</a>. Compare payment options and create a plan to pay down your balance.</p>
+  <div class="well clearfix">
+    <span class="fa-stack fa-2x pull-left mrgn-rght-md" aria-hidden="true"><span class="fas fa-circle fa-stack-2x text-primary"></span><span class="fas fa-calculator fa-stack-1x fa-inverse"></span></span>
+    <p class="h3 mrgn-tp-0 mrgn-bttm-sm"><a href="https://itools-ioutils.fcac-acfc.gc.ca/CCPC-CPCC/CreditCardPaymentCalculator.aspx">Credit Card Payment Calculator <span class="fas fa-arrow-right small" aria-hidden="true"></span></a></p>
+    <p class="mrgn-bttm-0">Go further: compare payment options and create a plan to pay down your balance.</p>
+  </div>
 </section>

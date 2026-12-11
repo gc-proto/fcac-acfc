@@ -1,5 +1,5 @@
 /*!
- * Comparison with option picker and cost meter (Comparison table) – Canada.ca AEM script (MASTER SOURCE)
+ * Short table with cost meter and linked option cards (Comparison table) – Canada.ca AEM script (MASTER SOURCE)
  * Edit this file, then regenerate inject-snippet.html. Do not edit the snippet by hand.
  * Adds one <style> (id-guarded), then enhances every matching block already in the page.
  * Language comes from the nearest [lang]; sizes are in em (Canada.ca body text = 20px).
@@ -16,114 +16,142 @@
     waitMs: 15000
   };
 
-  // Keeps the GCWeb bordered table and adds: option buttons to choose what to compare (at least 2 stay),
-  // icon headers, a 4-step cost meter, a column highlight that follows the mouse or keyboard focus,
-  // and a sticky first column on narrow screens. Icons: Font Awesome 5 (already on FCAC pages).
+  // A short table (option, interest cost, best for), sorted by cost, then one expandable card per option.
+  // Adds: icon circles, a 4-step cost meter that fills when the table scrolls into view,
+  // option names that open the matching card, and animated cards. Icons: Font Awesome 5 (already on FCAC pages).
   var CSS = [
     '.fcac-cmp { margin: 1.5em 0; }',
-    '.fcac-cmp__tools { margin-bottom: .9em; }',
-    '.fcac-cmp__tools-label { margin: 0 0 .45em; font-weight: 700; }',
-    '.fcac-cmp__buttons { display: flex; flex-wrap: wrap; gap: .5em; }',
-    '.fcac-cmp__opt { display: inline-flex; align-items: center; gap: .55em; min-height: 2.4em; padding: .35em .85em .35em .45em; font: inherit; font-size: .9em; color: #333; background: #fff; border: 2px solid #7d828b; border-radius: .45em; cursor: pointer; }',
-    '.fcac-cmp__opt:hover { border-color: #2464af; background: #f2f6fb; }',
-    '.fcac-cmp__opt .fcac-cmp__tick { display: inline-flex; align-items: center; justify-content: center; width: 1.35em; height: 1.35em; border-radius: .25em; border: 2px solid #7d828b; background: #fff; color: transparent; font-size: .8em; }',
-    '.fcac-cmp__opt[aria-pressed="true"] { border-color: #2464af; background: #eef3f9; color: #1d4f8a; font-weight: 700; }',
-    '.fcac-cmp__opt[aria-pressed="true"] .fcac-cmp__tick { background: #2464af; border-color: #2464af; color: #fff; }',
-    '.fcac-cmp__opt:focus { outline: 3px solid #0535d2; outline-offset: 2px; }',
-    '.fcac-cmp__table { margin-bottom: .5em; background: #fff; }',
-    '.fcac-cmp__table th, .fcac-cmp__table td { min-width: 9.5em; vertical-align: top; }',
-    '.fcac-cmp__table thead th { background: #eef3f9; color: #1d4f8a; vertical-align: bottom; }',
-    '.fcac-cmp__table thead th .fas { display: flex; align-items: center; justify-content: center; width: 2em; height: 2em; margin-bottom: .35em; border-radius: 50%; background: #2464af; color: #fff; font-size: .95em; }',
-    '.fcac-cmp__table tbody th { background: #f7f9fc; }',
-    '.fcac-cmp__table th:first-child { position: sticky; left: 0; z-index: 1; min-width: 7.5em; }',
-    '.fcac-cmp__table thead th:first-child { background: #eef3f9; }',
-    '.fcac-cmp__table .is-col { background: #f2f6fb; }',
-    '.fcac-cmp__table thead th.is-col { background: #dce7f4; }',
-    '.fcac-cmp__table .fcac-off { display: none; }',
-    '.fcac-cmp__meter { display: flex; gap: .2em; margin-top: .35em; }',
-    '.fcac-cmp__meter i { display: block; width: 1.4em; height: .55em; border-radius: .3em; background: #dce7f4; }',
+    '.fcac-cmp__frame { overflow-x: auto; background: #fff; border: 1px solid #cbd9ea; border-radius: .75em; }',
+    '.fcac-cmp__table { width: 100%; margin: 0 !important; border-collapse: collapse; background: #fff; }',
+    '.fcac-cmp__table caption { padding: .9em 1.1em .7em !important; color: #333; font-weight: 700; caption-side: top; }',
+    '.fcac-cmp__table > thead > tr > th { padding: .6em 1.1em !important; background: #eef3f9; color: #1d4f8a; font-size: .9em; border: 0 !important; border-top: 1px solid #cbd9ea !important; border-bottom: 1px solid #cbd9ea !important; }',
+    '.fcac-cmp__table > tbody > tr > th, .fcac-cmp__table > tbody > tr > td { padding: .85em 1.1em !important; vertical-align: middle !important; border: 0 !important; border-top: 1px solid #e3e9f1 !important; }',
+    '.fcac-cmp__table > tbody > tr:first-child > * { border-top: 0 !important; }',
+    '@media (min-width: 480px) { .fcac-cmp__table > tbody > tr > th { white-space: nowrap; } }',
+    '.fcac-cmp__table > tbody > tr { transition: background-color .2s ease; }',
+    '.fcac-cmp__table > tbody > tr:hover { background: #f7f9fc; }',
+    '.fcac-cmp__table > tbody > tr.fcac-cmp__risk { background: #fdf3ec; }',
+    '.fcac-cmp__opt, .fcac-cmp__row { display: flex; align-items: center; }',
+    '.fcac-cmp__ico { flex: none; display: grid !important; place-items: center; width: 2.1em; height: 2.1em; margin: 0 .75em 0 0 !important; border-radius: 50%; background: #2464af; color: #fff; font-size: .9em; }',
+    '.fcac-cmp__ico .fas { margin: 0 !important; }',
+    '.fcac-cmp__risk .fcac-cmp__ico, .fcac-cmp__list details.fcac-cmp__risk .fcac-cmp__ico { background: #a24508; }',
+    '.fcac-cmp__go { padding: 0; font: inherit; font-weight: 700; color: #284162; text-align: left; background: none; border: 0; text-decoration: underline; text-decoration-color: #9ab4d4; text-underline-offset: .2em; cursor: pointer; }',
+    '.fcac-cmp__go:hover { color: #0535d2; text-decoration-color: currentColor; }',
+    '.fcac-cmp__go:focus { outline: 3px solid #0535d2; outline-offset: 2px; }',
+    '.fcac-cmp__cost { display: flex; flex-wrap: wrap; align-items: center; gap: .3em .8em; }',
+    '.fcac-cmp__meter { display: inline-flex; gap: .2em; }',
+    '.fcac-cmp__meter i { display: block; width: 1.15em; height: .5em; border-radius: .25em; background: #e3e9f1; }',
     '.fcac-cmp__meter i.on { background: #2464af; }',
-    '.fcac-cmp__meter.lvl4 i.on { background: #f37021; box-shadow: 0 0 0 1px #333; }',
-    '.fcac-cmp__warn .fas { color: #a24508; margin-right: .2em; }',
+    '.fcac-cmp__risk .fcac-cmp__meter i.on { background: #a24508; }',
+    '.fcac-cmp__warn-ico { color: #a24508; }',
+    '.fcac-cmp__h { margin-top: 1.5em; }',
+    '.fcac-cmp__list { display: grid; gap: .6em; }',
+    '.fcac-cmp.fcac-js .fcac-cmp__list details { margin: 0 !important; padding: 0 !important; background: #fff; border: 1px solid #cbd9ea !important; border-radius: .75em; transition: border-color .2s ease, box-shadow .2s ease; }',
+    '.fcac-cmp.fcac-js .fcac-cmp__list details[open] { border-color: #2464af !important; box-shadow: 0 .2em .8em rgba(36,100,175,.12); }',
+    '.fcac-cmp.fcac-js .fcac-cmp__list details > summary { display: block !important; margin: 0 !important; padding: 0 !important; list-style: none; background: none !important; border: 0 !important; border-radius: .75em; color: #284162; font-weight: 700; text-decoration: none !important; cursor: pointer; }',
+    '.fcac-cmp.fcac-js .fcac-cmp__list details > summary::-webkit-details-marker { display: none; }',
+    '.fcac-cmp.fcac-js .fcac-cmp__list details > summary::marker { content: ""; }',
+    '.fcac-cmp.fcac-js .fcac-cmp__list details > summary::before, .fcac-cmp.fcac-js .fcac-cmp__list details > summary::after { display: none !important; content: none !important; }',
+    '.fcac-cmp.fcac-js .fcac-cmp__list details > summary:hover { background: #f7f9fc !important; }',
+    '.fcac-cmp.fcac-js .fcac-cmp__list details > summary:focus { outline: 3px solid #0535d2; outline-offset: 2px; }',
+    '.fcac-cmp.fcac-js .fcac-cmp__list summary .fcac-cmp__row { padding: .75em 1.1em !important; }',
+    '.fcac-cmp.fcac-js .fcac-cmp__list summary .fcac-cmp__name { flex: 1 1 auto; }',
+    '.fcac-cmp__tag { margin: 0 .9em 0 0; color: #555; font-size: .85em; font-weight: 400; }',
+    '.fcac-cmp__chev { flex: none; display: grid !important; place-items: center; width: 1.8em; height: 1.8em; border-radius: 50%; background: #eef3f9; color: #2464af; font-size: .85em; transition: transform .3s ease, background-color .2s ease, color .2s ease; }',
+    '.fcac-cmp.fcac-js details[open] > summary .fcac-cmp__chev { transform: rotate(180deg); background: #2464af; color: #fff; }',
+    '.fcac-cmp__body { padding: .1em 1.1em .4em 3.95em; }',
+    '.fcac-cmp__dl { display: grid; grid-template-columns: 1fr; gap: .2em 1.2em; margin: 0 0 .8em; }',
+    '@media (min-width: 768px) { .fcac-cmp__dl { grid-template-columns: 12em 1fr; gap: .7em 1.4em; } }',
+    '.fcac-cmp__dl dt { color: #1d4f8a; }',
+    '.fcac-cmp__dl dd { margin: 0 0 .5em; }',
+    '@media (min-width: 768px) { .fcac-cmp__dl dd { margin: 0; } }',
+    '.fcac-cmp__more { margin: 0 0 .6em; }',
+    '@media (max-width: 479px) { .fcac-cmp__body { padding-left: 1.1em; } .fcac-cmp__table > tbody > tr > th, .fcac-cmp__table > tbody > tr > td, .fcac-cmp__table > thead > tr > th { padding-left: .7em !important; padding-right: .7em !important; } .fcac-cmp__table .fcac-cmp__ico { display: none !important; } .fcac-cmp__tag { display: none; } .fcac-cmp__table { min-width: 22em; } }',
+    '@keyframes fcac-cmp-flash { 0% { box-shadow: 0 0 0 0 rgba(36,100,175,.45); } 100% { box-shadow: 0 0 0 .7em rgba(36,100,175,0); } }',
     '@media (prefers-reduced-motion: no-preference) {',
-    '  .fcac-cmp__table th, .fcac-cmp__table td { transition: background-color .15s ease; }',
-    '  .fcac-cmp__table .fcac-in { animation: fcac-cmp-in .35s ease both; }',
-    '  .fcac-cmp__meter i.on { animation: fcac-cmp-grow .4s cubic-bezier(.2,.8,.2,1) both; transform-origin: 0 50%; }',
+    '  .fcac-cmp__meter i { transition: background-color .35s ease; }',
+    '  .fcac-cmp__meter i:nth-child(2) { transition-delay: .1s; } .fcac-cmp__meter i:nth-child(3) { transition-delay: .2s; } .fcac-cmp__meter i:nth-child(4) { transition-delay: .3s; }',
+    '  .fcac-cmp.fcac-pre .fcac-cmp__meter i.on { background: #e3e9f1; }',
+    '  .fcac-cmp__body { animation: fcac-cmp-open .35s ease; }',
+    '  .fcac-cmp__list details.fcac-flash { animation: fcac-cmp-flash .9s ease-out 2; }',
     '}',
-    '@keyframes fcac-cmp-in { from { opacity: 0; } to { opacity: 1; } }',
-    '@keyframes fcac-cmp-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }',
-    '@media print { .fcac-cmp__table .fcac-off { display: table-cell !important; } }'
+    '@keyframes fcac-cmp-open { from { opacity: 0; transform: translateY(-.4em); } to { opacity: 1; transform: none; } }',
+    '@media print { .fcac-cmp__frame, .fcac-cmp__list details { break-inside: avoid; } .fcac-cmp__chev { display: none !important; } .fcac-cmp__go { text-decoration: none; } }'
   ].join('\n');
 
   var T = {
-    en: { showing: function (list) { return 'Comparing: ' + list.join(', ') + '.'; }, keep: 'Keep at least 2 options to compare.' },
-    fr: { showing: function (list) { return 'Comparaison : ' + list.join(', ') + '.'; }, keep: 'Gardez au moins 2 options à comparer.' }
+    en: { open: function (n) { return 'How a ' + n.toLowerCase() + ' works'; } },
+    fr: { open: function (n) { return 'Fonctionnement : ' + n; } }
   };
 
   function init(el, lib, lang) {
-    var t = T[lang];
-    var table = el.querySelector('table');
-    var live = el.querySelector('[data-fcac-live]');
-    var box = el.querySelector('.fcac-cmp__buttons');
-    var heads = Array.prototype.slice.call(table.querySelectorAll('thead th')).slice(1);
-    function cellsOf(col) {
-      var out = [];
-      Array.prototype.forEach.call(table.rows, function (r) { if (r.cells[col]) out.push(r.cells[col]); });
-      return out;
-    }
+    var t = T[lang] || T.en;
+    el.classList.add('fcac-js');
+    var cards = {};
+    el.querySelectorAll('.fcac-cmp__list details[data-fcac-opt]').forEach(function (d) {
+      var k = d.getAttribute('data-fcac-opt');
+      cards[k] = d;
+      var row = el.querySelector('tr[data-fcac-opt="' + k + '"]');
+      if (row && row.classList.contains('fcac-cmp__risk')) d.classList.add('fcac-cmp__risk');
+      var r = d.querySelector('.fcac-cmp__row');
+      // Repeat the cost word in the card (from the table), then add the chevron.
+      var cost = row && row.querySelector('[data-fcac-rating]');
+      if (cost && !r.querySelector('.fcac-cmp__tag')) {
+        var tag = document.createElement('span');
+        tag.className = 'fcac-cmp__tag';
+        tag.textContent = (lang === 'fr' ? 'Coût d’intérêt : ' : 'Interest cost: ') + cost.textContent.trim();
+        r.appendChild(tag);
+      }
+      if (!r.querySelector('.fcac-cmp__chev')) r.insertAdjacentHTML('beforeend', '<span class="fcac-cmp__chev" aria-hidden="true"><span class="fas fa-chevron-down"></span></span>');
+    });
 
-    // 1. Cost meters: 4 steps, the rating word stays as text.
-    table.querySelectorAll('[data-fcac-rating]').forEach(function (td) {
+    // 1. Cost meters: 4 steps; the rating word stays as text.
+    el.querySelectorAll('[data-fcac-rating]').forEach(function (td) {
       if (td.querySelector('.fcac-cmp__meter')) return;
       var n = Math.max(0, Math.min(4, +td.getAttribute('data-fcac-rating') || 0));
+      var wrap = document.createElement('span');
+      wrap.className = 'fcac-cmp__cost';
+      while (td.firstChild) wrap.appendChild(td.firstChild);
       var m = document.createElement('span');
-      m.className = 'fcac-cmp__meter lvl' + n;
+      m.className = 'fcac-cmp__meter';
       m.setAttribute('aria-hidden', 'true');
-      for (var i = 1; i <= 4; i++) m.insertAdjacentHTML('beforeend', '<i' + (i <= n ? ' class="on" style="animation-delay:' + (i * 0.08) + 's"' : '') + '></i>');
-      td.appendChild(m);
+      for (var i = 1; i <= 4; i++) m.insertAdjacentHTML('beforeend', '<i' + (i <= n ? ' class="on"' : '') + '></i>');
+      wrap.appendChild(m);
+      td.appendChild(wrap);
     });
 
-    // 2. Option buttons: choose which columns to compare.
-    var on = heads.map(function () { return true; });
-    heads.forEach(function (th, k) {
-      var name = th.textContent.trim();
+    // 2. Option names open the matching card below and move focus to it.
+    el.querySelectorAll('tr[data-fcac-opt]').forEach(function (row) {
+      var k = row.getAttribute('data-fcac-opt');
+      var d = cards[k];
+      var name = row.querySelector('.fcac-cmp__name');
+      if (!d || !name || name.querySelector('.fcac-cmp__go')) return;
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'fcac-cmp__opt';
-      b.setAttribute('aria-pressed', 'true');
-      b.innerHTML = '<span class="fcac-cmp__tick" aria-hidden="true"><span class="fas fa-check"></span></span><span></span>';
-      b.lastChild.textContent = name;
+      b.className = 'fcac-cmp__go';
+      b.textContent = name.textContent.trim();
+      b.setAttribute('aria-label', t.open(b.textContent));
+      name.textContent = '';
+      name.appendChild(b);
       b.addEventListener('click', function () {
-        var count = on.filter(Boolean).length;
-        if (on[k] && count <= 2) { live.textContent = t.keep; return; }
-        on[k] = !on[k];
-        b.setAttribute('aria-pressed', String(on[k]));
-        cellsOf(k + 1).forEach(function (c) {
-          c.classList.toggle('fcac-off', !on[k]);
-          c.classList.remove('fcac-in');
-          if (on[k]) { void c.offsetWidth; c.classList.add('fcac-in'); }
-        });
-        live.textContent = t.showing(heads.filter(function (h, i) { return on[i]; }).map(function (h) { return h.textContent.trim(); }));
+        d.open = true;
+        var s = d.querySelector('summary');
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        d.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+        if (s) s.focus({ preventScroll: true });
+        d.classList.remove('fcac-flash'); void d.offsetWidth; d.classList.add('fcac-flash');
       });
-      b.addEventListener('mouseenter', function () { mark(k + 1); });
-      b.addEventListener('mouseleave', function () { mark(-1); });
-      box.appendChild(b);
     });
 
-    // 3. Column highlight that follows the mouse (and keyboard focus inside the table).
-    var cur = -1;
-    function mark(col) {
-      if (col === cur) return;
-      if (cur > 0) cellsOf(cur).forEach(function (c) { c.classList.remove('is-col'); });
-      cur = col;
-      if (cur > 0) cellsOf(cur).forEach(function (c) { c.classList.add('is-col'); });
-    }
-    table.addEventListener('mouseover', function (e) {
-      var c = e.target.closest('td, th');
-      if (c && table.contains(c)) mark(c.cellIndex);
-    });
-    table.addEventListener('mouseleave', function () { mark(-1); });
-    table.addEventListener('focusin', function (e) { var c = e.target.closest('td, th'); if (c) mark(c.cellIndex); });
+    // 3. Meters fill when the table scrolls into view.
+    if (!window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+    el.classList.add('fcac-pre');
+    var io = new IntersectionObserver(function (en) {
+      if (!en[0].isIntersecting) return;
+      io.disconnect();
+      requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.remove('fcac-pre'); }); });
+    }, { threshold: 0.3 });
+    io.observe(el.querySelector('.fcac-cmp__frame') || el);
   }
 
   // ---------- Shared loader (same in every FCAC pattern script) ----------

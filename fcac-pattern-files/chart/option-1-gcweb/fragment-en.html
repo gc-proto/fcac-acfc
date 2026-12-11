@@ -2,9 +2,25 @@
   <figcaption><strong>Figure 1: Paying $100 more a month clears a $5,000 balance 25 months sooner</strong></figcaption>
   <p class="small">Remaining balance on a $5,000 credit card balance with a 19.99% interest rate, by monthly payment. Assumes no new purchases.</p>
   <div data-fcac-enhance hidden>
-    <div class="hidden-print mrgn-bttm-sm" role="group" aria-label="Lines shown in the chart" data-fcac-toggles></div>
+    <div class="hidden-print mrgn-bttm-sm" role="group" aria-label="Steps of the chart">
+      <button type="button" class="btn btn-default mrgn-rght-sm mrgn-bttm-sm" data-fcac-step="1">1. Paying $150 a month</button>
+      <button type="button" class="btn btn-default mrgn-rght-sm mrgn-bttm-sm" data-fcac-step="2">2. Paying $250 a month</button>
+      <button type="button" class="btn btn-default mrgn-bttm-sm" data-fcac-step="3">3. The difference</button>
+    </div>
+    <div class="mrgn-bttm-md">
+      <p class="lead mrgn-bttm-0" data-fcac-note="1">If you pay <strong>$150 a month</strong>, it takes <strong>50 months</strong>, more than 4 years, to pay off a $5,000 balance.</p>
+      <p class="lead mrgn-bttm-0" data-fcac-note="2" hidden>Pay <strong>$250 a month</strong> instead, and you’re debt-free in <strong>25 months</strong>.</p>
+      <div data-fcac-note="3" hidden>
+        <p class="lead mrgn-bttm-sm">Paying $100 more a month means:</p>
+        <div class="row">
+          <div class="col-xs-6"><p class="h2 text-primary mrgn-tp-0 mrgn-bttm-0"><strong>25 months</strong></p><p class="mrgn-bttm-0">sooner to be debt-free</p></div>
+          <div class="col-xs-6"><p class="h2 text-primary mrgn-tp-0 mrgn-bttm-0"><strong>$1,225</strong></p><p class="mrgn-bttm-0">less in interest</p></div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-link mrgn-tp-sm hidden-print" data-fcac-next>Next step <span class="fas fa-arrow-right" aria-hidden="true"></span></button>
+    </div>
     <div data-fcac-plot></div>
-    <p class="small mrgn-tp-sm" data-fcac-readout>Move over the chart, or select it and use the left and right arrow keys, to see the balance month by month.</p>
+    <p class="small mrgn-tp-sm">Move over the chart, or select it and use the left and right arrow keys, to see the balance month by month.</p>
     <p class="wb-inv" aria-live="polite" data-fcac-live></p>
   </div>
   <details open data-fcac-textversion>

@@ -56,7 +56,7 @@
     '.fcac-chk__ring .arc { stroke: #2464af; }',
     '.fcac-chk.is-complete .fcac-chk__ring .arc { stroke: #63b247; }',
     '.fcac-chk__count { margin: 0; font-size: .85em; font-weight: 700; color: #333; white-space: nowrap; }',
-    '.fcac-chk__legend { font-size: 1em; font-weight: 400; color: #555; border: 0; margin-bottom: .4em; }',
+    '.fcac-chk__hint { font-size: .9em; color: #555; margin: 0 0 .6em; max-width: none; }',
     '.fcac-chk .gc-chckbxrdio li.is-done label strong { color: #1d4f8a; }',
     '.fcac-chk__done { display: flex; align-items: center; gap: .7em; max-width: none; margin: .5em 0 1em; padding: .8em 1em; background: #f0f7ec; border: 1px solid #a6d293; border-radius: .55em; font-weight: 700; }',
     '.fcac-chk__done-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: #63b247; color: #000; }',
@@ -81,6 +81,8 @@
   }
 
   function init(el, lib, lang) {
+    // With the script, ticks are saved: hide the 'not saved' note.
+    el.querySelectorAll('[data-fcac-nojs]').forEach(function (n) { n.hidden = true; });
     var boxes = Array.prototype.slice.call(el.querySelectorAll('fieldset input[type="checkbox"]'));
     var count = el.querySelector('.fcac-chk__count');
     var ringBox = el.querySelector('.fcac-chk__ring');

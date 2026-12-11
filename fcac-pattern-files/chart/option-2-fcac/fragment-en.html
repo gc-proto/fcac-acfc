@@ -2,17 +2,25 @@
   <figcaption class="fcac-chart__title"><strong>Figure 1: Paying $100 more a month clears a $5,000 balance 25 months sooner</strong></figcaption>
   <p class="fcac-chart__sub small">Remaining balance on a $5,000 credit card balance with a 19.99% interest rate, by monthly payment. Assumes no new purchases.</p>
   <div class="fcac-chart__app" data-fcac-enhance hidden>
-    <div class="fcac-chart__board" aria-hidden="true"></div>
-    <div class="fcac-chart__controls hidden-print">
-      <div class="fcac-chart__toggles" role="group" aria-label="Lines shown in the chart"></div>
-      <div class="fcac-chart__player">
-        <button type="button" class="fcac-chart__play" aria-pressed="false"><span class="fas fa-play" aria-hidden="true"></span> <span class="fcac-chart__play-txt">Play the months</span></button>
-        <label class="wb-inv" for="fcac-chart-month">Month shown</label>
-        <input class="fcac-chart__scrub" type="range" id="fcac-chart-month" min="0" max="50" step="1" value="0">
-      </div>
+    <div class="fcac-chart__steps hidden-print" role="group" aria-label="Steps of the chart">
+      <button type="button" class="fcac-chart__step" data-fcac-step="1"><span class="fcac-chart__num" aria-hidden="true">1</span><span class="fcac-chart__step-txt">Paying $150 a month</span></button>
+      <button type="button" class="fcac-chart__step" data-fcac-step="2"><span class="fcac-chart__num" aria-hidden="true">2</span><span class="fcac-chart__step-txt">Paying $250 a month</span></button>
+      <button type="button" class="fcac-chart__step" data-fcac-step="3"><span class="fcac-chart__num" aria-hidden="true">3</span><span class="fcac-chart__step-txt">The difference</span></button>
     </div>
-    <div class="fcac-chart__plot"></div>
-    <p class="fcac-chart__help small">Move over the chart, drag the month slider or select the chart and use the arrow keys.</p>
+    <div class="fcac-chart__card">
+      <div class="fcac-chart__note">
+        <p class="fcac-chart__say" data-fcac-note="1">If you pay <strong>$150 a month</strong>, it takes <strong>50 months</strong>, more than 4 years, to pay off a $5,000 balance.</p>
+        <p class="fcac-chart__say" data-fcac-note="2" hidden>Pay <strong>$250 a month</strong> instead, and you’re debt-free in <strong>25 months</strong>.</p>
+        <div class="fcac-chart__diff" data-fcac-note="3" hidden>
+          <p class="fcac-chart__say">Paying $100 more a month means:</p>
+          <p class="fcac-chart__kf"><span class="fcac-chart__kf-ico" aria-hidden="true"><span class="far fa-calendar-check"></span></span><span><strong class="fcac-chart__kf-num" data-fcac-count="25" data-fcac-unit="months">25 months</strong> <span class="fcac-chart__kf-lbl">sooner to be debt-free</span></span></p>
+          <p class="fcac-chart__kf"><span class="fcac-chart__kf-ico" aria-hidden="true"><span class="fas fa-piggy-bank"></span></span><span><strong class="fcac-chart__kf-num" data-fcac-count="1225" data-fcac-unit="$">$1,225</strong> <span class="fcac-chart__kf-lbl">less in interest</span></span></p>
+        </div>
+        <button type="button" class="fcac-chart__next hidden-print" data-fcac-next>Next step <span class="fas fa-arrow-right" aria-hidden="true"></span></button>
+      </div>
+      <div class="fcac-chart__plot" data-fcac-plot></div>
+      <p class="fcac-chart__help small">Move over the chart, or select it and use the left and right arrow keys, to see the balance month by month.</p>
+    </div>
     <p class="wb-inv" aria-live="polite" data-fcac-live></p>
   </div>
   <details open data-fcac-textversion>

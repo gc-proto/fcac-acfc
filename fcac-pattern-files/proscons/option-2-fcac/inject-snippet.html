@@ -23,7 +23,7 @@
         // Add your JS between the slanted apostrophes (``)
         jsScript.innerHTML = `
 /*!
- * Tinted columns with icon lists (Pros and cons) – Canada.ca AEM script (MASTER SOURCE)
+ * Green and neutral columns, blue bottom-line card, two variants (Pros and cons) – Canada.ca AEM script (MASTER SOURCE)
  * Edit this file, then regenerate inject-snippet.html. Do not edit the snippet by hand.
  * Adds one <style> (id-guarded), then enhances every matching block already in the page.
  * Language comes from the nearest [lang]; sizes are in em (Canada.ca body text = 20px).
@@ -40,31 +40,33 @@
     waitMs: 15000
   };
 
-  // Two tinted columns with Font Awesome 5 icons (already on FCAC pages).
-  // Badges: black on FCAC green (8:1) and orange (7.2:1). List icons: #2f7a1f (4.9:1) and #a24508 (5.7:1) on their tints.
-  // Meaning never depends on colour: each column has its heading, and the icons differ (check / cross, thumbs up / down).
+  // Two columns with Font Awesome 5 icons (already on FCAC pages). Pros: pale green tint, black on FCAC green badge (8:1).
+  // Cons stay neutral (pale grey-blue, dark slate badge), because drawbacks aren't dangers: no red, no orange.
+  // The bottom line is a white card with a solid FCAC-blue header. Meaning never depends on colour.
   var CSS = [
     '.fcac-pc { margin: 1.5em 0; }',
     '.fcac-pc__cols { display: grid; grid-template-columns: 1fr; gap: 1em; }',
     '@media (min-width: 768px) { .fcac-pc__cols { grid-template-columns: 1fr 1fr; gap: 1.25em; } }',
     '.fcac-pc__col { padding: 1.1em 1.25em .5em; border-radius: .75em; border: 1px solid #a6d293; background: #f0f7ec; }',
-    '.fcac-pc__col--con { border-color: #f5b48a; background: #fef3ec; }',
+    '.fcac-pc__col--con { border-color: #cbd5e1; background: #f5f7fa; }',
     '.fcac-pc__title { display: flex; align-items: center; gap: .55em; margin: 0 0 .8em; font-size: 1.25em; }',
     '.fcac-pc__badge { display: inline-flex; align-items: center; justify-content: center; width: 2em; height: 2em; border-radius: 50%; background: #63b247; color: #000; font-size: .85em; }',
-    '.fcac-pc__col--con .fcac-pc__badge { background: #f37021; }',
+    '.fcac-pc__col--con .fcac-pc__badge { background: #3e4b5b; color: #fff; }',
     '.fcac-pc__list { margin-left: 1.9em; }',
     '.fcac-pc__list li { margin-bottom: .65em; }',
     '.fcac-pc__list .fa-li { color: #2f7a1f; }',
-    '.fcac-pc__col--con .fcac-pc__list .fa-li { color: #a24508; }',
-    '.fcac-pc__bottom { display: flex; align-items: flex-start; gap: .8em; max-width: none; margin: 1.1em 0 0; padding: 1em 1.2em; background: #eef3f9; border: 1px solid #b9cde6; border-radius: .75em; }',
-    '.fcac-pc__scale { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2em; height: 2em; border-radius: 50%; background: #2464af; color: #fff; font-size: .95em; }',
+    '.fcac-pc__col--con .fcac-pc__list .fa-li { color: #4a5868; }',
+    '.fcac-pc__bottom { margin: 1.1em 0 0; overflow: hidden; background: #fff; border: 2px solid #2464af; border-radius: .75em; }',
+    '.fcac-pc__bottom-head { display: flex; align-items: center; gap: .6em; max-width: none; margin: 0; padding: .55em 1.1em; background: #2464af; color: #fff; }',
+    '.fcac-pc__bottom-text { max-width: none; margin: 0; padding: .9em 1.2em 1em; font-size: 1.05em; }',
+    '.fcac-pc__scale { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: #fff; color: #2464af; font-size: .9em; }',
     '@media (prefers-reduced-motion: no-preference) {',
     '  .fcac-pc.fcac-pre .fcac-pc__list li { opacity: 0; transform: translateY(.6em); }',
     '  .fcac-pc__list li { transition: opacity .4s ease, transform .4s ease; }',
     '  .fcac-pc.fcac-pre .fcac-pc__scale .fas { transform: rotate(-14deg); }',
     '  .fcac-pc__scale .fas { transition: transform .6s cubic-bezier(.3,1.6,.5,1) .9s; }',
     '}',
-    '@media print { .fcac-pc__col, .fcac-pc__bottom { break-inside: avoid; } }'
+    '@media print { .fcac-pc__col, .fcac-pc__bottom { break-inside: avoid; } .fcac-pc__bottom-head { background: #fff; color: #000; border-bottom: 1px solid #2464af; } }'
   ].join('\\n');
 
   function init(el) {
