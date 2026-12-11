@@ -9,7 +9,7 @@
 <meta name="ux-api-url" content="https://script.google.com/macros/s/AKfycbyUldewfOOc3q0MZD-Awp8fzrmIy29_SxQWRHq8ab3mY0I06n7flimk4eu5uNFub3AfHQ/exec">
 <meta name="ux-contact-email" content="">
 <!-- ==================================================== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-e/6WvVMjWwzvdWgrePlJBQM7IbjCh2LFJeGWI6qiJT4='; style-src 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-E4fMxvoPTUFeQuiPgNIAxZkTOG1n/Gn+D/qGyrDWEfw='; style-src 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -3656,6 +3656,7 @@ Object.assign(T.en, {
   utTaskOf: (a, b) => `Task ${a} of ${b}`, utStart: 'Start the task', utStartHint: 'The website opens in a new tab. Come back to this tab when you’re done.',
   utWorking: 'When you’re done, come back here and tell us how it went.', utDone: 'I’ve done it', utGaveUp: 'I couldn’t do it', utReopen: 'Open the website again',
   utBegin: 'Start the task', utAnswer: 'Your answer',
+  utQLabel: 'Question to answer', utWorkingQ: 'When you’ve found it, come back here and answer the question.', utSubmitAns: 'Submit my answer', utCantFind: 'I couldn’t find it',
   seqT: 'Overall, how easy or difficult was this task?', seqLo: 'Very difficult', seqHi: 'Very easy',
   utCommentT: 'Anything you’d like to tell us about this task?', utOptional: '(optional)', utNext: 'Next',
   utSusT: 'About the website overall', utSusP: 'For each statement, choose how much you agree.', utAllRows: 'Please answer every statement.',
@@ -3670,6 +3671,7 @@ Object.assign(T.fr, {
   utTaskOf: (a, b) => `Tâche ${a} sur ${b}`, utStart: 'Commencer la tâche', utStartHint: 'Le site s’ouvre dans un nouvel onglet. Revenez à cet onglet quand vous avez terminé.',
   utWorking: 'Quand vous avez terminé, revenez ici pour nous dire comment ça s’est passé.', utDone: 'J’ai réussi', utGaveUp: 'Je n’ai pas réussi', utReopen: 'Ouvrir le site de nouveau',
   utBegin: 'Commencer la tâche', utAnswer: 'Votre réponse',
+  utQLabel: 'Question à laquelle répondre', utWorkingQ: 'Quand vous l’avez trouvé, revenez ici pour répondre à la question.', utSubmitAns: 'Envoyer ma réponse', utCantFind: 'Je ne l’ai pas trouvé',
   seqT: 'Dans l’ensemble, cette tâche était-elle facile ou difficile?', seqLo: 'Très difficile', seqHi: 'Très facile',
   utCommentT: 'Voulez-vous nous dire quelque chose sur cette tâche?', utOptional: '(facultatif)', utNext: 'Suivant',
   utSusT: 'Le site Web dans son ensemble', utSusP: 'Pour chaque énoncé, indiquez votre degré d’accord.', utAllRows: 'Veuillez répondre à chaque énoncé.',
@@ -3684,6 +3686,7 @@ const susItems = (st, lang) => SUS_ITEMS[lang].map(txt => txt.replace('{s}', L(s
 const normAns = v => String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9$%.,]+/g, ' ').replace(/(\d)[ ,](?=\d{3}\b)/g, '$1').trim();
 
 /* ---------- participant ---------- */
+const utHasQ = task => task.check === 'question' && !!L(task.question, P.lang);
 PTOOLS.usability = {
   defaults: { randomize: false, seq: true, sus: true, taskComment: false, askComment: true, maxResponses: 0 },
   init(st) { st.tasks = st.tasks || []; st.site = st.site || {}; },
@@ -3718,41 +3721,49 @@ function renderUtTask(focus = true) {
   const link = (cls, label) => url ? `<a class="btn ${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-act="utopen">${label}</a>` : `<button type="button" class="btn ${cls}" data-act="utopen">${label}</button>`;
   let body;
   if (ph === 'brief') body = `<div class="ut-go">${link('primary lg', `${icon('ext')} ${esc(t.utStart)}`)}</div><p class="hint" style="margin-top:.6rem">${esc(t.utStartHint)}</p>`;
+  else if (ph === 'working' && utHasQ(task)) body = `<form id="utansform" class="ut-wait" novalidate style="text-align:left"><p style="margin:0 0 1rem;font-weight:600">${esc(t.utWorkingQ)}</p>
+      ${utAnswerField(task)}
+      <div class="row" style="margin-top:1rem"><button type="submit" class="btn primary lg">${icon('check')} ${esc(t.utSubmitAns)}</button><button type="button" class="btn lg" data-act="utgaveup">${esc(t.utCantFind)}</button></div>
+      ${url ? `<p class="small" style="margin:1rem 0 0"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(t.utReopen)}</a></p>` : ''}</form>`;
   else if (ph === 'working') body = `<div class="ut-wait"><p style="margin:0 0 1rem;font-weight:600">${esc(t.utWorking)}</p>
       <div class="row" style="justify-content:center"><button type="button" class="btn primary lg" data-act="utdone">${icon('check')} ${esc(t.utDone)}</button><button type="button" class="btn lg" data-act="utgaveup">${esc(t.utGaveUp)}</button></div>
       ${url ? `<p class="small" style="margin:1rem 0 0"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(t.utReopen)}</a></p>` : ''}</div>`;
   else body = utCheckHTML(task);
   $('#app').innerHTML = `${utHead(`<div class="progress"><span class="bar" aria-hidden="true"><i style="width:${s.idx / total * 100}%"></i></span><span>${t.utTaskOf(s.idx + 1, total)}</span></div>`)}
   <main class="ut-wrap" id="main">
-    <section class="tt-task" aria-labelledby="ut-h"><div class="lbl" id="ut-h">${esc(t.utTaskOf(s.idx + 1, total))}</div><p tabindex="-1" id="ut-text" style="white-space:pre-wrap">${esc(L(task.text, P.lang))}</p></section>
+    <section class="tt-task" aria-labelledby="ut-h"><div class="lbl" id="ut-h">${esc(t.utTaskOf(s.idx + 1, total))}</div><p tabindex="-1" id="ut-text" style="white-space:pre-wrap">${esc(L(task.text, P.lang))}</p>
+      ${utHasQ(task) ? `<div style="margin-top:.8rem;padding-top:.7rem;border-top:1px solid var(--line-2)"><div class="lbl">${esc(t.utQLabel)}</div><p style="margin:.2rem 0 0">${esc(L(task.question, P.lang))}</p></div>` : ''}</section>
     ${body}</main>`;
   window.scrollTo(0, 0);
-  if (focus) { const h = ph === 'check' ? $('#utform input, #utform textarea') : ph === 'working' ? $('[data-act="utdone"]') : $('#ut-text'); h && h.focus({ preventScroll: true }); }
+  if (focus) { const h = ph === 'check' ? $('#utform input, #utform textarea') : ph === 'working' ? $('#utansform input, [data-act="utdone"]') : $('#ut-text'); h && h.focus({ preventScroll: true }); }
 }
-function utCheckHTML(task) {
-  const t = P.t, st = P.study, c = P.s.cur, asks = utAsks(task);
-  const q = asks.question ? (task.answerType !== 'text'
+function utAnswerField(task) {
+  const t = P.t, c = P.s.cur;
+  return task.answerType !== 'text'
     ? `<fieldset class="panel" data-q="ans" style="margin:0 0 1rem"><legend>${esc(L(task.question, P.lang))}</legend><div class="stack" style="margin-top:.4rem">
         ${(task.options || []).map(o => `<label class="check"><input type="radio" name="utans" value="${esc(o.id)}" ${c.answer === o.id ? 'checked' : ''}> <span>${esc(L(o.label, P.lang))}</span></label>`).join('')}</div>
         <p class="qerr small" style="color:var(--danger);margin:.5rem 0 0" hidden>${esc(t.pleaseAnswer)}</p></fieldset>`
     : `<div class="panel" data-q="ans" style="margin:0 0 1rem"><label class="f" for="utans">${esc(L(task.question, P.lang))}</label><input type="text" id="utans" maxlength="1000" value="${esc(c.answer || '')}" placeholder="${esc(t.utAnswer)}">
-        <p class="qerr small" style="color:var(--danger);margin:.5rem 0 0" hidden>${esc(t.pleaseAnswer)}</p></div>`) : '';
+        <p class="qerr small" style="color:var(--danger);margin:.5rem 0 0" hidden>${esc(t.pleaseAnswer)}</p></div>`;
+}
+function utCheckHTML(task) {
+  const t = P.t, c = P.s.cur, asks = utAsks(task);
   const seq = asks.seq ? `<fieldset class="panel" data-q="seq" style="margin:0 0 1rem"><legend>${esc(t.seqT)}</legend>
       <div class="seq">${[1, 2, 3, 4, 5, 6, 7].map(v => `<label><input type="radio" name="utseq" value="${v}" ${c.seq === v ? 'checked' : ''} aria-label="${v}${v === 1 ? ' – ' + t.seqLo : v === 7 ? ' – ' + t.seqHi : ''}"><span aria-hidden="true">${v}</span></label>`).join('')}</div>
       <div class="seq-ends" aria-hidden="true"><span>1 · ${esc(t.seqLo)}</span><span>7 · ${esc(t.seqHi)}</span></div>
       <p class="qerr small" style="color:var(--danger);margin:.5rem 0 0" hidden>${esc(t.pleaseAnswer)}</p></fieldset>` : '';
   const com = asks.comment ? `<div class="panel" style="margin:0 0 1rem"><label class="f" for="utcom">${esc(t.utCommentT)} <span class="hint">${esc(t.utOptional)}</span></label><textarea id="utcom" rows="3" maxlength="3000">${esc(c.comment || '')}</textarea></div>` : '';
-  return `<form id="utform" novalidate>${q}${seq}${com}<div class="row" style="margin-top:1rem"><button type="submit" class="btn primary lg">${esc(t.utNext)}</button></div></form>`;
+  return `<form id="utform" novalidate>${seq}${com}<div class="row" style="margin-top:1rem"><button type="submit" class="btn primary lg">${esc(t.utNext)}</button></div></form>`;
 }
 function utAsks(task) {
   const st = P.study, c = P.s.cur;
-  return { question: task.check === 'question' && c.done === 'done' && !!L(task.question, P.lang), seq: !!st.settings.seq, comment: !!st.settings.taskComment };
+  return { seq: !!st.settings.seq, comment: !!st.settings.taskComment };   // the check question is answered on return, before these
 }
 function utFinishTask(done) {
   const s = P.s, c = s.cur, task = P.study.tasks.find(x => x.id === s.utOrder[s.idx]);
   c.done = done; c.t1 = Date.now();
   const asks = utAsks(task);
-  if (!asks.question && !asks.seq && !asks.comment) return utCommit();
+  if (!asks.seq && !asks.comment) return utCommit();
   c.phase = 'check'; pSave(); renderUtTask();
 }
 function utCommit() {
@@ -3799,12 +3810,17 @@ document.addEventListener('submit', e => {
     e.preventDefault();
     const c = P.s.cur, task = P.study.tasks.find(x => x.id === P.s.utOrder[P.s.idx]), asks = utAsks(task); let bad = null;
     const need = (sel, ok) => { const box = $(sel); if (!box) return; $('.qerr', box).hidden = ok; if (!ok && !bad) bad = box; };
-    if (asks.question) { c.answer = task.answerType !== 'text' ? (($('input[name="utans"]:checked') || {}).value || '') : $('#utans').value.trim(); need('[data-q="ans"]', !!c.answer); }
     if (asks.seq) { const v = $('input[name="utseq"]:checked'); c.seq = v ? +v.value : null; need('[data-q="seq"]', !!c.seq); }
     if (asks.comment) c.comment = $('#utcom').value.trim();
     pSave();
     if (bad) { const f = $('input,textarea', bad); f && f.focus(); announce(P.t.pleaseAnswer); return; }
     utCommit();
+  } else if (e.target.id === 'utansform' && P.stage === 'ut') {
+    e.preventDefault();
+    const c = P.s.cur, task = P.study.tasks.find(x => x.id === P.s.utOrder[P.s.idx]);
+    c.answer = task.answerType !== 'text' ? (($('input[name="utans"]:checked') || {}).value || '') : $('#utans').value.trim();
+    if (!c.answer) { $('[data-q="ans"] .qerr').hidden = false; const f = $('#utansform input'); f && f.focus(); announce(P.t.pleaseAnswer); return; }
+    pSave(); utFinishTask('done');
   } else if (e.target.id === 'utsusform' && P.stage === 'utsus') {
     e.preventDefault();
     if (P.s.sus.filter(Boolean).length < 10) { $('[data-q="sus"] .qerr').hidden = false; const first = $$('[data-susrow]').find(x => !P.s.sus[+x.dataset.susrow]); first && first.focus(); announce(P.t.utAllRows); return; }
