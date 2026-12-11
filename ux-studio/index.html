@@ -9,7 +9,7 @@
 <meta name="ux-api-url" content="https://script.google.com/macros/s/AKfycbyUldewfOOc3q0MZD-Awp8fzrmIy29_SxQWRHq8ab3mY0I06n7flimk4eu5uNFub3AfHQ/exec">
 <meta name="ux-contact-email" content="">
 <!-- ==================================================== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Gkaj61xvG7HjnfPWl0UhZbmptWT1vskpr5FDcvQFPXM='; style-src 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-e/6WvVMjWwzvdWgrePlJBQM7IbjCh2LFJeGWI6qiJT4='; style-src 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -248,8 +248,8 @@ const cfgMeta = n => { const m = document.querySelector(`meta[name="${n}"]`); re
 const CONFIG = { API_URL: cfgMeta('ux-api-url'), CONTACT_EMAIL: cfgMeta('ux-contact-email') };
 
 const APP_NAME = 'UX Studio';   // shown in the admin header and the tab title
-const APP_VERSION = '2.3.0';
-const BACKEND_MIN = '2.3.0';    // Code.gs version this page needs
+const APP_VERSION = '2.4.0';
+const BACKEND_MIN = '2.4.0';    // Code.gs version this page needs
 const verLess = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
 
 /* ---------- tiny utilities ---------- */
@@ -444,9 +444,9 @@ const T = {
    ===================================================================== */
 const P = { study: null, id: '', lang: 'en', t: T.en, preview: false, pid: '', s: null, stage: 'loading', history: [], cardsById: {}, catsById: {}, tool: null };
 const PTOOLS = {};                                       // participant side of each tool: cardsort, treetest, survey
-const WORK_STAGES = ['pre', 'sort', 'tree', 'survey', 'post', 'fc', 'fsready', 'fsshow', 'pref'];
+const WORK_STAGES = ['pre', 'sort', 'tree', 'survey', 'post', 'fc', 'fsready', 'fsshow', 'pref', 'ut', 'utsus'];
 
-function pKey() { return 'cs_prog_' + P.id + (P.preview ? '_preview' : ''); }
+function pKey() { return 'cs_prog_' + P.id + (P.preview ? '_preview' : '') + (P.qLink ? '_q' : ''); }
 function pSave() { store.set(pKey(), { s: P.s, stage: P.stage, lang: P.lang }); }
 function primaryLang(study) {
   const langs = study.langs || ['en'];
@@ -458,12 +458,13 @@ async function startParticipant(params) {
   P.id = params.get('study');
   P.preview = params.get('preview') === '1';
   P.pid = (params.get('pid') || params.get('PROLIFIC_PID') || '').slice(0, 120);
+  P.qLink = (params.get('session') || '').slice(0, 40);   // usability: questionnaire link of a moderated session
   const want = params.get('lang') || ((navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en');
   setLang(want);
   $('#app').innerHTML = `<div class="narrow intro"><p class="muted">${P.t.loading}</p></div>`;
   try {
     const key = P.preview ? store.get('cs_key') : null; // only Preview may open a draft; a normal link behaves exactly as for a participant
-    const j = await api('study', key ? { id: P.id, key } : { id: P.id }, { retries: 2 });
+    const j = await api('study', Object.assign({ id: P.id }, key ? { key } : {}, P.qLink ? { session: P.qLink } : {}), { retries: 2 });
     P.study = j.study;
   } catch (e) {
     const c = e.code;
@@ -482,9 +483,10 @@ async function startParticipant(params) {
   st.settings = Object.assign({}, P.tool.defaults, st.settings || {});
   P.tool.init(st);
   document.title = L(st.title, P.lang) || 'Card sort';
+  if (P.tool.start && P.tool.start()) return;
   if (!P.preview && store.get('cs_done_' + P.id)) return renderMessage(() => [P.t.thanksT, P.t.doneAlready]);
   const saved = store.get(pKey());
-  if (saved && saved.s && saved.s.groups) { P.saved = saved; }
+  if (saved && saved.s && (saved.s.groups || saved.s.utOrder)) { P.saved = saved; }
   renderIntro();
   setInterval(() => { // active time, counted only while the page is visible and the person is working
     if (P.s && WORK_STAGES.includes(P.stage) && document.visibilityState === 'visible') { P.s.activeMs = (P.s.activeMs || 0) + 1000; if (P.s.activeMs % 10000 === 0) pSave(); }
@@ -919,6 +921,7 @@ const TOOL_INFO = {
   firstclick: { name: 'First-click test', unit: n => `${n} task${n === 1 ? '' : 's'}`, blurb: 'See where people click first on a screenshot or mockup to complete a task.', icon: '<path d="M5 3l14 7-6 2-2 6z"/><path d="M13 12l6 6"/>' },
   fivesec: { name: 'Five-second test', unit: n => `${n} question${n === 1 ? '' : 's'}`, blurb: 'Show a page for a few seconds, then ask what people remember and understood.', icon: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>' },
   preference: { name: 'Preference test', unit: n => `${n} design${n === 1 ? '' : 's'}`, blurb: 'Show two to four designs and ask which one people prefer, and why.', icon: '<rect x="2" y="5" width="9" height="14" rx="2"/><rect x="13" y="5" width="9" height="14" rx="2"/>' },
+  usability: { name: 'Usability test', unit: n => `${n} task${n === 1 ? '' : 's'}`, blurb: 'Watch people try real tasks on your site or prototype: moderated on Teams with note-taking, or on their own.', icon: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M9 10l2 2 4-4"/>' },
   survey: { name: 'Survey', unit: n => `${n} question${n === 1 ? '' : 's'}`, blurb: 'Questions, scales, SUS and NPS, with logic, coding of open answers and cross-tabs.', icon: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>' }
 };
 const toolOf = s => (s && s.tool) || 'cardsort';
@@ -949,14 +952,23 @@ async function route() {
   if (!apiConfigured()) return renderSetup();
   if (!store.get('cs_key')) return renderLogin();
   const h = location.hash.replace(/^#\/?/, '').split('/');
+  if (US && US.dirty && h[0] !== 'session') usSave();   // leaving a moderated session: save what's pending
   try {
     if (!h[0]) return await renderList();
     if (h[0] === 'new') return h[1] && TOOL_INFO[h[1]] ? renderEditor(newStudy(h[1]), 0) : renderToolPicker();
     if (h[0] === 'edit') {
       if (A.study && A.study.id === h[1] && A.dirty) return renderEditor(A.study, A.responses);
-      const my = A.nav, j = await api('getStudy', { id: h[1] }, { admin: true }); if (my !== A.nav) return; return renderEditor(j.study, j.responses);
+      const my = A.nav, c = CACHE.study[h[1]];
+      const fetch1 = api('getStudy', { id: h[1] }, { admin: true }).then(j => { CACHE.study[h[1]] = { study: clone(j.study), responses: j.responses }; return j; });
+      if (c) {   // open from memory at once; reload only if the study changed elsewhere and nothing is being edited
+        renderEditor(clone(c.study), c.responses);
+        fetch1.then(j => { if (my === A.nav && !A.dirty && (j.study.updated !== c.study.updated || j.responses !== c.responses)) renderEditor(j.study, j.responses); }).catch(() => { });
+        return;
+      }
+      const j = await fetch1; if (my !== A.nav) return; return renderEditor(j.study, j.responses);
     }
     if (h[0] === 'results') return await renderResults(h[1], h[2]);
+    if (h[0] === 'session') return await renderSession(h[1], h[2]);
     location.hash = '#/';
   } catch (e) {
     if (e.code === 'Unauthorized') { store.del('cs_key'); return renderLogin('Your key was not accepted. Sign in again.'); }
@@ -1002,19 +1014,40 @@ function renderLogin(msg) {
     e.preventDefault();
     const key = $('#key').value.trim();
     store.set('cs_key', key);
-    try { const j = await api('login', {}, { admin: true }); A.backend = j.version; route(); }
+    try {   // check the key and fetch the list at the same time
+      const [j, l] = await Promise.all([api('login', {}, { admin: true }), api('listStudies', {}, { admin: true }).catch(() => null)]);
+      A.backend = j.version; if (l) { CACHE.list = l.studies; CACHE.listFresh = true; } route(); }
     catch (err) { store.del('cs_key'); renderLogin(err.code === 'Unauthorized' ? 'That key was not accepted.' : err.message); }
   });
 }
 
+/* ---------- session cache ----------
+   Google Apps Script answers in 1–3 s. Screens already seen this session are shown
+   at once from memory, then refreshed quietly in the background. Nothing is stored on disk. */
+const CACHE = { list: null, listFresh: false, study: {}, res: {} };
+function cacheClear() { CACHE.list = null; CACHE.listFresh = false; CACHE.study = {}; CACHE.res = {}; }
+function cacheStudy(study, responses) { if (study && study.id) CACHE.study[study.id] = { study: clone(study), responses }; CACHE.list = null; }
+
 /* ---------- studies list ---------- */
 async function renderList() {
   const my = A.nav;
+  A.study = null; A.dirty = false;
+  if (CACHE.list) {   // show the list we already have, then check for changes
+    drawList(CACHE.list);
+    if (CACHE.listFresh) CACHE.listFresh = false;   // just fetched at sign-in
+    else api('listStudies', {}, { admin: true }).then(j => { const was = JSON.stringify(CACHE.list); CACHE.list = j.studies; if (my === A.nav && JSON.stringify(j.studies) !== was) drawList(j.studies); }).catch(() => { });
+    return;
+  }
   $('#app').innerHTML = adminShell('<p class="muted">Loading studies…</p>');
-  if (!A.backend) { try { A.backend = (await api('login', {}, { admin: true })).version; } catch (e) { if (e.code === 'Unauthorized') throw e; } }
-  const j = await api('listStudies', {}, { admin: true });
+  // version check and list in parallel: one wait instead of two
+  const [v, j] = await Promise.all([A.backend ? null : api('login', {}, { admin: true }).catch(e => { if (e.code === 'Unauthorized') throw e; return null; }), api('listStudies', {}, { admin: true })]);
+  if (v) A.backend = v.version;
+  CACHE.list = j.studies;
   if (my !== A.nav) return;
-  A.studies = j.studies; A.study = null; A.dirty = false;
+  drawList(j.studies);
+}
+function drawList(studies) {
+  A.studies = studies;
   const old = A.backend && verLess(A.backend, BACKEND_MIN);
   const rows = A.studies.map(s => `<div class="study-row">
       <div class="grow" style="min-width:220px"><h3 translate="no"><a href="#/results/${esc(s.id)}">${esc(stTitle(s))}</a></h3>
@@ -1023,6 +1056,7 @@ async function renderList() {
       <div class="row" style="gap:.35rem">
         <a class="btn sm primary" href="#/results/${esc(s.id)}">${icon('chart')} Results</a>
         <a class="btn sm" href="#/edit/${esc(s.id)}">${icon('edit')} Edit</a>
+        ${toolOf(s) === 'usability' ? `<a class="btn sm" href="#/session/${esc(s.id)}/new" title="Take notes during a moderated session">${icon('plus')} Session</a>` : ''}
         <button class="btn sm" data-act="copylink" data-id="${esc(s.id)}" title="Copy participant link">${icon('copy')} Link</button>
         <a class="btn sm ghost" href="${esc(studyLink(s.id))}&preview=1" target="_blank" rel="noopener" title="Preview">${icon('eye', 'Preview')}</a>
         <button class="btn sm ghost" data-act="dupstudy" data-id="${esc(s.id)}" title="Duplicate">${icon('dup', 'Duplicate')}</button>
@@ -1041,26 +1075,27 @@ async function duplicateStudy(id) {
   const j = await api('getStudy', { id }, { admin: true });
   const s = clone(j.study); delete s.id; delete s.created; s.status = 'draft'; s.analysis = { excluded: [] };
   for (const l of Object.keys(s.title || {})) if (s.title[l]) s.title[l] += l === 'fr' ? ' (copie)' : ' (copy)';
-  await api('saveStudy', { study: s }, { admin: true }); toast('Study duplicated'); renderList();
+  await api('saveStudy', { study: s }, { admin: true }); toast('Study duplicated'); cacheClear(); renderList();
 }
 async function deleteStudy(id) {
   const s = A.studies.find(x => x.id === id);
   const ok = await confirmBox('Delete study?', `This permanently deletes <b translate="no">${esc(stTitle(s))}</b> and its <b>${s.responses}</b> response${s.responses === 1 ? '' : 's'} from your Google Sheet. Export a backup first if you might need it.`, 'Delete permanently', true);
   if (!ok) return;
-  await api('deleteStudy', { id }, { admin: true }); toast('Study deleted'); renderList();
+  await api('deleteStudy', { id }, { admin: true }); toast('Study deleted'); cacheClear(); renderList();
 }
 async function importStudy(file) {
   try {
     const data = JSON.parse(await file.text());
     const s = data.study || data; if (!s.cards && !s.tasks && !s.items) throw new Error('This file does not contain a study.');
     delete s.id; delete s.created; s.status = 'draft';
-    await api('saveStudy', { study: s }, { admin: true }); toast('Study imported as a draft'); renderList();
+    await api('saveStudy', { study: s }, { admin: true }); toast('Study imported as a draft'); cacheClear(); renderList();
   } catch (e) { toast('Import failed: ' + e.message, 4000); }
 }
 
 /* ---------- new study: choose a tool ---------- */
 function renderToolPicker() {
   $('#app').innerHTML = adminShell(`<h1>New study</h1><p class="muted">What do you want to learn?</p>
+    ${A.backend && verLess(A.backend, '2.4.0') ? `<div class="notice warn" style="margin-bottom:1rem">Usability tests need the new <code>Code.gs</code> (version 2.4.0). Paste it in Apps Script and deploy a new version first.</div>` : ''}
     <div class="toolpick">${Object.entries(TOOL_INFO).map(([k, t]) => `<a class="toolcard" href="#/new/${k}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${t.icon}</svg><b>${t.name}</b><span>${t.blurb}</span></a>`).join('')}</div>
     <p class="small muted" style="margin-top:1.5rem">A typical information-architecture cycle: a <b>card sort</b> to discover how people group content, then a <b>tree test</b> to check the structure you built from it, and a <b>first-click test</b> once there's a design. <b>Five-second</b> and <b>preference</b> tests check first impressions and design choices, and a <b>survey</b> covers numbers and opinions.</p>`,
     `<a href="#/">Studies</a> <span class="muted">/</span> <span class="muted">New</span>`);
@@ -1255,7 +1290,7 @@ async function saveStudy() {
   try {
     const j = await api('saveStudy', { study: s }, { admin: true });
     const isNew = !s.id;
-    A.study = j.study; A.dirty = false; toast('Saved');
+    A.study = j.study; A.dirty = false; toast('Saved'); cacheStudy(j.study, A.responses); delete CACHE.res[j.study.id];
     if (isNew) { history.replaceState(null, '', '#/edit/' + j.study.id); }
     renderEditor(A.study, A.responses);
   } catch (e) { toast('Save failed: ' + e.message, 5000); if (btn) btn.disabled = false; }
@@ -1270,7 +1305,8 @@ function initAdminEvents() {
       let v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Math.max(0, parseInt(el.value, 10) || 0) : el.value;
       if (el.type === 'radio' && !el.checked) return;
       setPath(A.study, el.dataset.path, v); markDirty();
-      if (el.dataset.imgprev) { const im = document.getElementById(el.dataset.imgprev); if (im) { im.hidden = !el.value.trim(); im.src = el.value.trim(); } }
+      if (el.dataset.imgprev) { const im = document.getElementById(el.dataset.imgprev); if (im) { const v = el.value.trim(); im.hidden = !v; if (v) im.src = v; else { im.removeAttribute('src'); if (im.nextElementSibling) im.nextElementSibling.hidden = true; } }
+        const TT = ATOOLS[toolOf(A.study)]; if (TT.onImage) TT.onImage(el, im); }
       if (el.hasAttribute('data-rerender')) { if (el.dataset.path.endsWith('.type') && el.value === 'choice') { const q = getPath(A.study, el.dataset.path.replace(/\.type$/, '')); q.options = q.options || []; } renderEditor(A.study, A.responses); }
     } else if (el.dataset.qopts != null) {
       const q = A.study.questions[+el.dataset.qopts], langs = A.study.langs;
@@ -1296,7 +1332,7 @@ function initAdminEvents() {
     if (P.stage !== 'loading' && P.study) return; // participant mode
     const s = A.study;
     if (act === 'alang') { setAdminLang(ALANG === 'fr' ? 'en' : 'fr'); return; }
-    if (act === 'signout') { store.del('cs_key'); A.dirty = false; location.hash = '#/'; route(); }
+    if (act === 'signout') { store.del('cs_key'); cacheClear(); A.dirty = false; location.hash = '#/'; route(); }
     else if (act === 'testurl') testUrl();
     else if (act === 'copylink') copyText(studyLink(a.dataset.id));
     else if (act === 'copy') copyText(a.dataset.text);
@@ -1511,30 +1547,55 @@ document.addEventListener('mousemove', e => { const t = e.target.closest && e.ta
 async function renderResults(id, tab) {
   A.tab = tab || A.tab || 'overview';
   if (!A.study || A.study.id !== id || !A.results || A.resultsFor !== id) {
-    const my = A.nav;
-    $('#app').innerHTML = adminShell('<p class="muted">Loading results…</p>');
-    const [s, r] = await Promise.all([api('getStudy', { id }, { admin: true }), api('results', { id }, { admin: true })]);
-    if (my !== A.nav) return;
-    A.study = s.study; A.results = normalizeResults(s.study, r.results); A.resultsFor = id; A.segment = null; A.dirty = false;
-    A.study.analysis = Object.assign({ excluded: [] }, A.study.analysis || {});
-    A.T = ATOOLS[toolOf(A.study)];
-    A.T.reset && A.T.reset();
-    const tabs = A.T.tabs(A.study).map(t => t[0]); if (!tabs.includes(A.tab)) A.tab = tabs[0];
+    const my = A.nav, c = CACHE.res[id];
+    const load = Promise.all([api('getStudy', { id }, { admin: true }), api('results', { id }, { admin: true })]);
+    if (c) {   // seen earlier this session: show it now, then look for new responses
+      useResults(c.study, c.results, id);
+      load.then(([s, r]) => refreshResults(id, s, r)).catch(() => { });
+    } else {
+      $('#app').innerHTML = adminShell('<p class="muted">Loading results…</p>');
+      const [s, r] = await load;
+      if (my !== A.nav) return;
+      useResults(s.study, normalizeResults(s.study, r.results), id);
+    }
   }
   recompute(); drawResults();
+}
+function useResults(study, results, id) {
+  A.study = study; A.results = results; A.resultsFor = id; A.segment = null; A.dirty = false;
+  A.study.analysis = Object.assign({ excluded: [] }, A.study.analysis || {});
+  A.T = ATOOLS[toolOf(A.study)];
+  A.T.reset && A.T.reset();
+  const tabs = A.T.tabs(A.study).map(t => t[0]); if (!tabs.includes(A.tab)) A.tab = tabs[0];
+  CACHE.res[id] = { study: A.study, results: A.results };
+}
+/** Background check after showing cached results: apply new responses or a study changed elsewhere. */
+function refreshResults(id, s, r) {
+  const c = CACHE.res[id]; if (!c) return;
+  const ids = list => list.map(x => x.id).join(',');
+  const newRes = ids(r.results || []) !== ids(c.results), newStudy = s.study.updated !== c.study.updated && !anPending;
+  if (!newRes && !newStudy) return;
+  if (newStudy) { s.study.analysis = Object.assign({ excluded: [] }, s.study.analysis || {}); c.study = s.study; }
+  c.results = normalizeResults(c.study, r.results);
+  if (A.resultsFor !== id || !A.study || A.study.id !== id || !/^#\/results\//.test(location.hash) || location.hash.split('/')[2] !== id) return;   // not on screen: the cache now holds the fresh data
+  const n = c.results.length - A.results.length;
+  A.study = c.study; A.results = c.results;
+  recompute(); drawResults();
+  if (n > 0) toast(n === 1 ? '1 new response' : `${n} new responses`);
 }
 function recompute() { A.an = A.T.analyze(A.study, A.results, A.segment); }
 /** Choice questions asked before/after the activity, usable as filters. */
 function preQuestionSegments(s) {
   return (s.questions || []).filter(q => q.type === 'choice').map(q => ({ id: q.id, label: q.label, options: (q.options || []).map((o, i) => ({ value: String(i), label: o })) }));
 }
-let saveAnTimer;
+let saveAnTimer, anPending = false;
 function saveAnalysis() {
   const st = $('#ansave'); if (st) st.textContent = 'Saving…';
-  clearTimeout(saveAnTimer);
+  clearTimeout(saveAnTimer); anPending = true;
   saveAnTimer = setTimeout(async () => {
-    try { const j = await api('saveStudy', { study: A.study }, { admin: true }); A.study.updated = j.study.updated; const s2 = $('#ansave'); if (s2) s2.textContent = 'Saved'; }
+    try { const j = await api('saveStudy', { study: A.study }, { admin: true }); A.study.updated = j.study.updated; delete CACHE.study[A.study.id]; const s2 = $('#ansave'); if (s2) s2.textContent = 'Saved'; }
     catch (e) { toast('Could not save: ' + e.message, 5000); const s2 = $('#ansave'); if (s2) s2.textContent = 'Not saved'; }
+    finally { anPending = false; }
   }, 700);
 }
 
@@ -1552,7 +1613,7 @@ function drawResults() {
         <div class="row small muted" style="gap:.5rem"><span class="badge ${esc(s.status)}">${esc(s.status)}</span>${toolBadges(s)}
         <span>${T_.unitText(s, an)}</span>·<span><b style="color:var(--ink)">${an.N}</b> response${an.N === 1 ? '' : 's'} analysed${excl ? ` (${excl} excluded)` : ''}${A.segment ? ' in this group' : ''} of ${an.total}</span>
         <span id="ansave" class="tiny"></span></div></div>
-      <div class="row noprint" style="gap:.4rem"><button class="btn sm" data-act="refresh">${icon('refresh')} Refresh</button>
+      <div class="row noprint" style="gap:.4rem">${T_.headerActions ? T_.headerActions(s) : ''}<button class="btn sm" data-act="refresh">${icon('refresh')} Refresh</button>
         <button class="btn sm" data-act="copylink" data-id="${esc(s.id)}">${icon('copy')} Participant link</button><a class="btn sm" href="#/edit/${esc(s.id)}">${icon('edit')} Edit study</a></div></div>
     <div class="tabs noprint" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" data-act="tab" data-tab="${k}">${l}</button>`).join('')}
 </div>${segSel ? `<div class="row noprint" style="justify-content:flex-end;margin:-.6rem 0 1rem">${segSel}</div>` : ''}
@@ -1667,7 +1728,7 @@ async function deleteResponse(id) {
   const ok = await confirmBox('Delete this response?', 'It is removed from your Google Sheet permanently. Excluding it keeps it, just outside the analysis.', 'Delete permanently', true);
   if (!ok) return;
   await api('deleteResult', { id }, { admin: true });
-  A.results = A.results.filter(r => r.id !== id); recompute(); drawResults(); toast('Response deleted');
+  A.results = A.results.filter(r => r.id !== id); if (CACHE.res[A.study.id]) CACHE.res[A.study.id].results = A.results; CACHE.list = null; recompute(); drawResults(); toast('Response deleted');
 }
 async function importResultsFile(files) {
   try {
@@ -1681,7 +1742,7 @@ async function importResultsFile(files) {
     const fresh = list.filter(r => !r.clientId || !known.has(r.clientId));
     if (!fresh.length) return toast('These responses are already in the study.');
     const j = await api('importResults', { studyId: A.study.id, results: fresh }, { admin: true });
-    toast(`Imported ${j.added} response${j.added === 1 ? '' : 's'}`); A.results = null; renderResults(A.study.id, A.tab);
+    toast(`Imported ${j.added} response${j.added === 1 ? '' : 's'}`); delete CACHE.res[A.study.id]; CACHE.list = null; A.results = null; renderResults(A.study.id, A.tab);
   } catch (e) { toast('Import failed: ' + e.message, 5000); }
 }
 
@@ -1926,7 +1987,7 @@ function doExport(what) {
 /* ---------- results events ---------- */
 function resultsClick(e, a, act) {
   if (act === 'tab') { A.tab = a.dataset.tab; history.replaceState(null, '', `#/results/${A.study.id}/${A.tab}`); drawResults(); }
-  else if (act === 'refresh') { A.results = null; renderResults(A.study.id, A.tab).then(() => toast('Updated')); }
+  else if (act === 'refresh') { delete CACHE.res[A.study.id]; A.results = null; renderResults(A.study.id, A.tab).then(() => toast('Updated')); }
   else if (act === 'viewsort') viewSort(+a.dataset.i);
   else if (act === 'exclflagged') { const ex = new Set(A.study.analysis.excluded); A.an.people.forEach(p => { if (p.flags.length) ex.add(p.r.id); }); A.study.analysis.excluded = [...ex]; saveAnalysis(); recompute(); drawResults(); }
   else if (act === 'inclall') { A.study.analysis.excluded = []; saveAnalysis(); recompute(); drawResults(); }
@@ -3062,7 +3123,7 @@ Object.assign(T.fr, {
 
 /* ---------- shared helpers ---------- */
 const imgUrl = (img, lang) => (img && (img[lang] || img.en || img.fr)) || '';
-const imgLangOf = (img, lang) => img && img[lang] ? lang : img && img.en ? 'en' : 'fr';
+const imgLangOf = (img, lang) => img && img[lang] ? lang : img && img.en ? 'en' : img && img.fr ? 'fr' : lang;
 function areasFor(task, lang) { const l = imgLangOf(task.image, lang); let a = (task.areas || {})[l] || []; if (!a.length && l !== 'en') a = (task.areas || {}).en || []; return { l, areas: a }; }
 const inArea = (c, areas) => areas.some(a => c.x >= a.x && c.x <= a.x + a.w && c.y >= a.y && c.y <= a.y + a.h);
 const IMG_HINT = 'Put the image files in your GitHub repository (for example in an <code>images</code> folder next to index.html) and enter the path, like <code>images/home-en.png</code>. A full https:// address also works. Use PNG or JPG at the width people see the page (about 1280 px for desktop, 400 px for mobile).';
@@ -3071,7 +3132,7 @@ function imgFieldHTML(s, path, label) {
   return `<div class="imgfield">${langs.map(l => { const v = getPath(s, path + '.' + l) || '', pid = 'prev_' + path.replace(/\W/g, '_') + '_' + l;
     return `<div><label class="f" for="${pid}i">${label}${langs.length > 1 ? ` <span class="hint">${LANG_NAMES[l]}</span>` : ''}</label>
       <input type="text" id="${pid}i" data-path="${path}.${l}" data-imgprev="${pid}" value="${esc(v)}" placeholder="images/page-${l}.png" spellcheck="false">
-      <img id="${pid}" class="imgprev" src="${esc(v)}" alt="" ${v ? '' : 'hidden'}>
+      <img id="${pid}" class="imgprev" ${v ? `src="${esc(v)}"` : 'hidden'} alt="">
       <p class="hint" style="color:var(--danger);margin:.3rem 0 0" hidden>Image not found at this address.</p></div>`; }).join('')}</div>`;
 }
 function waitForImage(img, ok, ko) { if (img.complete && img.naturalWidth) ok(); else { img.addEventListener('load', ok, { once: true }); img.addEventListener('error', ko, { once: true }); } }
@@ -3140,18 +3201,22 @@ document.addEventListener('click', e => {
 
 /* editor */
 function fcTaskHTML(s, t, i) {
-  const langs = s.langs || [], el = A.fcLang && langs.includes(A.fcLang) ? A.fcLang : primaryLang(s);
-  const url = imgUrl(t.image, el), { l, areas } = areasFor(t, el), own = imgLangOf(t.image, el) === el;
   return `<div class="panel" style="padding:1rem;margin-bottom:.9rem;background:var(--surface-2)">
     <div class="row" style="margin-bottom:.6rem"><b>Task ${i + 1}</b><button class="btn sm ghost danger right" data-act="fcrm" data-i="${i}">${icon('trash')} Remove</button></div>
     ${langInputs(s, `tasks.${i}.text`, 'What should participants do?', false, 'e.g. You want to report a scam. Where would you click first?')}
     <div style="margin-top:.7rem">${imgFieldHTML(s, `tasks.${i}.image`, 'Screenshot')}</div>
-    <div style="margin-top:.9rem"><div class="row" style="margin-bottom:.4rem"><span class="f" style="margin:0">Correct areas${langs.length > 1 ? ` on the ${LANG_NAMES[l]} image` : ''}</span>
+    <div style="margin-top:.9rem" id="fcareas${i}">${fcAreasHTML(s, t, i)}</div></div>`;
+}
+/* The drawing canvas: rebuilt on its own as soon as a new screenshot address loads, so areas can be drawn right away. */
+function fcAreasHTML(s, t, i) {
+  const langs = s.langs || [], el = A.fcLang && langs.includes(A.fcLang) ? A.fcLang : primaryLang(s);
+  const url = imgUrl(t.image, el), { l, areas } = areasFor(t, el), own = imgLangOf(t.image, el) === el;
+  return `<div class="row" style="margin-bottom:.4rem"><span class="f" style="margin:0">Correct areas${langs.length > 1 ? ` on the ${LANG_NAMES[l]} image` : ''}</span>
       ${langs.length > 1 ? langs.map(x => `<button class="btn sm ${x === el ? 'primary' : ''}" data-act="fclang" data-l="${x}">${LANG_NAMES[x]}</button>`).join('') : ''}
       ${el !== 'en' && own && (t.areas || {}).en && t.areas.en.length ? `<button class="btn sm ghost" data-act="fccopy" data-i="${i}" data-l="${el}">Copy the English areas</button>` : ''}</div>
       ${url ? `<p class="hint" style="margin:0 0 .4rem">Drag on the image to draw a rectangle around each place where a first click counts as success. ${areas.length ? `${areas.length} area${areas.length === 1 ? '' : 's'}.` : ''}${!own ? ' (No French image: French participants see the English one and these areas.)' : ''}</p>
         <div class="fc-draw" data-i="${i}" data-l="${l}"><img src="${esc(url)}" alt="" draggable="false">${areas.map((a, k) => `<div class="fc-area" style="left:${a.x}%;top:${a.y}%;width:${a.w}%;height:${a.h}%"><button type="button" data-act="fcrmarea" data-i="${i}" data-l="${l}" data-k="${k}" title="Remove this area" aria-label="Remove this area">×</button></div>`).join('')}</div>`
-      : '<p class="hint" style="margin:0">Add the screenshot address first, then draw the correct areas on it.</p>'}</div></div>`;
+      : '<p class="hint" style="margin:0">Add the screenshot address first, then draw the correct areas on it.</p>'}`;
 }
 let fcDraw = null;
 document.addEventListener('pointerdown', e => {
@@ -3197,6 +3262,15 @@ ATOOLS.firstclick = {
   options: s => [check('settings.randomize', s.settings.randomize, 'Shuffle task order for each participant', '(recommended)'),
     check('settings.allowSkip', s.settings.allowSkip, 'Let participants skip a task'),
     check('settings.confidence', s.settings.confidence, 'Ask how confident they are after each task', '(1–7; reveals “confidently wrong” clicks)')].join(''),
+  onImage(input, im) {   // a screenshot address was typed: show the drawing canvas as soon as that image loads
+    const m = /^tasks\.(\d+)\.image\./.exec(input.dataset.path || ''); if (!m) return;
+    const i = +m[1], box = document.getElementById('fcareas' + i), t = A.study.tasks[i]; if (!box || !t) return;
+    const refresh = () => { if (A.study.tasks[i] === t) box.innerHTML = fcAreasHTML(A.study, t, i); };
+    if (!input.value.trim() || !im) return refresh();
+    const want = input.value.trim();
+    waitForImage(im, () => { if (input.value.trim() === want) refresh(); },
+      () => { if (input.value.trim() === want) box.innerHTML = '<p class="hint" style="margin:0">You can draw the correct areas once the screenshot loads. Check the address above.</p>'; });
+  },
   editorClick(e, a, act) {
     const s = A.study;
     if (act === 'fcadd') { s.tasks.push({ id: uid('t'), text: {}, image: {}, areas: {} }); markDirty(); renderEditor(s, A.responses); return true; }
@@ -3516,6 +3590,858 @@ Object.assign(ATOOLS.preference, {
     return false;
   }
 });
+/* =====================================================================
+   USABILITY TEST — one study, two ways to run it
+   - Unmoderated: participants open the site in a new tab for each task,
+     then report how it went (and answer a check question if you set one).
+   - Moderated: you run the session on Teams and take notes here
+     (outcomes, timings, ease ratings, timestamped observations).
+   Both feed the same analysis. Moderated participants can also fill in
+   the closing questionnaire (SUS + your questions) through a link.
+   ===================================================================== */
+document.head.insertAdjacentHTML('beforeend', `<style>
+.ut-wrap{max-width:760px;margin:0 auto;padding:24px 20px 120px}
+.ut-go{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:1.2rem}
+.ut-wait{border:2px dashed var(--line);border-radius:var(--radius);padding:1.2rem;background:var(--surface-2);text-align:center}
+.seq{display:flex;gap:6px;flex-wrap:wrap;margin:.6rem 0 .3rem}
+.seq label{position:relative}
+.seq input{position:absolute;opacity:0;width:1px;height:1px}
+.seq span{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border:1.5px solid var(--line);background:#fff;border-radius:10px;font-weight:700;font-size:1.05rem;cursor:pointer}
+.seq input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
+.seq input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.seq span:hover{border-color:var(--accent)}
+.seq-ends{display:flex;justify-content:space-between;max-width:390px;font-size:.82rem;color:var(--ink-2)}
+@media (max-width:480px){.seq{gap:5px}.seq span{width:38px;height:44px}}
+/* session screen */
+.us-bar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding:.6rem 0;margin:-1rem 0 1rem}
+.us-clock{font:700 1.5rem/1 var(--mono);font-variant-numeric:tabular-nums;min-width:5.2ch} .btn.us-clock{font:700 1.45rem/1 var(--mono);padding:.25rem .5rem}
+.us-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1rem;align-items:start}
+@media (max-width:900px){.us-grid{grid-template-columns:1fr}}
+.us-tasks{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.8rem}
+.us-tasks button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:.35rem .6rem;font-weight:650;cursor:pointer;display:inline-flex;gap:.3rem;align-items:center}
+.us-tasks button[aria-current=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.us-tasks i{width:10px;height:10px;border-radius:50%;display:inline-block;background:#dedbd2}
+.us-scn{font-size:1.15rem;font-weight:600;margin:.2rem 0 .6rem;white-space:pre-wrap}
+.us-fac{background:#fff9e8;border:1px solid #f0d29a;border-radius:8px;padding:.6rem .8rem;font-size:.9rem;white-space:pre-wrap}
+.seg{display:flex;flex-wrap:wrap;gap:.35rem}
+.seg button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:.45rem .7rem;font-weight:650;cursor:pointer}
+.seg button[aria-pressed=true]{color:#fff}
+.seg.seq7 button{width:42px;padding:.45rem 0}
+.seg.seq7 button[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
+.us-notes{max-height:62vh;overflow:auto;display:flex;flex-direction:column;gap:.35rem}
+.us-note{display:grid;grid-template-columns:auto 1fr auto;gap:.5rem;align-items:start;padding:.45rem .55rem;border-radius:8px;border:1px solid var(--line-2);background:var(--surface-2);font-size:.92rem}
+.us-note.cur{background:#fff;border-color:var(--line)}
+.us-note time{font:600 .8rem var(--mono);color:var(--ink-2);padding-top:.15rem}
+.us-note .tx{white-space:pre-wrap;word-break:break-word}
+.us-note .acts{display:flex;gap:.2rem;opacity:.55} .us-note:hover .acts,.us-note:focus-within .acts{opacity:1}
+.kb{display:inline-block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:.1em .45em;border-radius:4px;margin-right:.3rem;vertical-align:1px}
+.kb.obs{background:#eceae3;color:#4a5060} .kb.issue{background:#fde3d6;color:#9a3412} .kb.quote{background:#e9e3fa;color:#5b3fa8} .kb.pos{background:var(--ok-soft);color:var(--ok)}
+.kinds{display:flex;gap:.3rem;flex-wrap:wrap}
+.kinds button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:.25rem .65rem;font-size:.85rem;font-weight:650;cursor:pointer}
+.kinds button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.rainbow{display:flex;gap:3px;flex-wrap:wrap}
+.rainbow i{width:14px;height:14px;border-radius:3px;background:#efede7;display:inline-block}
+.rainbow i.on{background:#c2410c}
+.sev{font-size:.72rem;font-weight:700;text-transform:uppercase;padding:.15em .5em;border-radius:4px;white-space:nowrap}
+.sev1{background:#eceae3;color:#4a5060} .sev2{background:#fdf1dc;color:#9a5b00} .sev3{background:#fde3d6;color:#9a3412} .sev4{background:#b42318;color:#fff}
+.fnd td{vertical-align:middle}
+</style>`);
+
+/* ---------- participant strings ---------- */
+Object.assign(T.en, {
+  utTasks: n => `${n} task${n === 1 ? '' : 's'}`,
+  utHow: ['You’ll try a few tasks on a website. We’re testing the website, not you: if something is hard, that’s exactly what we need to know.',
+    'For each task, select “Start the task”. The website opens in a new tab.',
+    'Do the task there as you normally would. Then come back to this tab and tell us how it went.'],
+  utTaskOf: (a, b) => `Task ${a} of ${b}`, utStart: 'Start the task', utStartHint: 'The website opens in a new tab. Come back to this tab when you’re done.',
+  utWorking: 'When you’re done, come back here and tell us how it went.', utDone: 'I’ve done it', utGaveUp: 'I couldn’t do it', utReopen: 'Open the website again',
+  utBegin: 'Start the task', utAnswer: 'Your answer',
+  seqT: 'Overall, how easy or difficult was this task?', seqLo: 'Very difficult', seqHi: 'Very easy',
+  utCommentT: 'Anything you’d like to tell us about this task?', utOptional: '(optional)', utNext: 'Next',
+  utSusT: 'About the website overall', utSusP: 'For each statement, choose how much you agree.', utAllRows: 'Please answer every statement.',
+  utQT: 'A few last questions', utQP: 'Thank you for taking part. Please answer these questions about the website you just used. It takes about two minutes.',
+  utDoneTask: (a, b) => `Task ${a} of ${b}.`
+});
+Object.assign(T.fr, {
+  utTasks: n => `${n} tâche${n === 1 ? '' : 's'}`,
+  utHow: ['Vous allez essayer quelques tâches sur un site Web. C’est le site que nous évaluons, pas vous : si quelque chose est difficile, c’est justement ce que nous voulons savoir.',
+    'Pour chaque tâche, sélectionnez « Commencer la tâche ». Le site s’ouvre dans un nouvel onglet.',
+    'Faites la tâche comme vous le feriez normalement. Revenez ensuite à cet onglet pour nous dire comment ça s’est passé.'],
+  utTaskOf: (a, b) => `Tâche ${a} sur ${b}`, utStart: 'Commencer la tâche', utStartHint: 'Le site s’ouvre dans un nouvel onglet. Revenez à cet onglet quand vous avez terminé.',
+  utWorking: 'Quand vous avez terminé, revenez ici pour nous dire comment ça s’est passé.', utDone: 'J’ai réussi', utGaveUp: 'Je n’ai pas réussi', utReopen: 'Ouvrir le site de nouveau',
+  utBegin: 'Commencer la tâche', utAnswer: 'Votre réponse',
+  seqT: 'Dans l’ensemble, cette tâche était-elle facile ou difficile?', seqLo: 'Très difficile', seqHi: 'Très facile',
+  utCommentT: 'Voulez-vous nous dire quelque chose sur cette tâche?', utOptional: '(facultatif)', utNext: 'Suivant',
+  utSusT: 'Le site Web dans son ensemble', utSusP: 'Pour chaque énoncé, indiquez votre degré d’accord.', utAllRows: 'Veuillez répondre à chaque énoncé.',
+  utQT: 'Quelques dernières questions', utQP: 'Merci d’avoir participé. Veuillez répondre à ces questions sur le site Web que vous venez d’utiliser. Cela prend environ deux minutes.',
+  utDoneTask: (a, b) => `Tâche ${a} sur ${b}.`
+});
+
+/* ---------- shared helpers ---------- */
+const safeUrl = u => { u = String(u || '').trim(); return /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : ''; };   // only real web addresses become links
+const utUrl = (st, task, lang) => safeUrl(L(task && task.url, lang)) || safeUrl(L(st.site, lang));
+const susItems = (st, lang) => SUS_ITEMS[lang].map(txt => txt.replace('{s}', L(st.sysName, lang) || (lang === 'fr' ? 'ce site Web' : 'this website')));
+const normAns = v => String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9$%.,]+/g, ' ').replace(/(\d)[ ,](?=\d{3}\b)/g, '$1').trim();
+
+/* ---------- participant ---------- */
+PTOOLS.usability = {
+  defaults: { randomize: false, seq: true, sus: true, taskComment: false, askComment: true, maxResponses: 0 },
+  init(st) { st.tasks = st.tasks || []; st.site = st.site || {}; },
+  start() { if (!P.qLink) return false; renderUtQIntro(); return true; },   // questionnaire link from a moderated session
+  howto() { return P.t.utHow; },
+  introMeta() { const n = P.study.tasks.length; return `${P.t.utTasks(n)} · ${P.t.minutes(Math.max(5, n * 3))}`; },
+  newState() { const ids = P.study.tasks.map(t => t.id); return { utOrder: P.study.settings.randomize ? shuffle(ids) : ids, idx: 0, done: {}, cur: { phase: 'brief' }, sus: [] }; },
+  main() { if (P.qLink) return renderUtSus(); if (P.s.idx >= P.s.utOrder.length) return renderUtSus(); renderUtTask(); },
+  buildResult() {
+    const s = P.s; if (P.study.settings.sus && s.sus.some(Boolean)) s.answers.__sus = Array.from({ length: 10 }, (_, i) => s.sus[i] || null);
+    return P.qLink ? { mode: 'q', link: P.qLink } : { mode: 'unmod', tasks: s.utOrder.map(id => s.done[id]).filter(Boolean) };
+  }
+};
+function utHead(progress) {
+  const st = P.study;
+  return `${previewBar()}<header class="p-head"><div class="wrap"><div class="p-title">${esc(L(st.title, P.lang))}</div>${progress || ''}
+    <div class="right row">${P.qLink ? '' : `<button class="btn ghost sm" data-act="help">${icon('info')} ${P.t.instructions}</button>`}</div></div></header>`;
+}
+function renderUtQIntro() {
+  P.stage = 'intro'; const t = P.t;
+  P.s = newState();
+  $('#app').innerHTML = `${utHead()}<main class="narrow intro" id="main"><h1 tabindex="-1">${esc(t.utQT)}</h1><p class="lead">${esc(t.utQP)}</p>
+    <div class="row" style="margin-top:1.5rem"><button class="btn primary lg" data-act="utqgo">${esc(t.continue)}</button></div></main>`;
+  window.scrollTo(0, 0); $('h1').focus({ preventScroll: true });
+}
+function renderUtTask(focus = true) {
+  const s = P.s, t = P.t, st = P.study, total = s.utOrder.length;
+  P.stage = 'ut';
+  const task = st.tasks.find(x => x.id === s.utOrder[s.idx]);
+  if (!task) { s.idx++; return PTOOLS.usability.main(); }
+  const url = utUrl(st, task, P.lang), ph = s.cur.phase;
+  const link = (cls, label) => url ? `<a class="btn ${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-act="utopen">${label}</a>` : `<button type="button" class="btn ${cls}" data-act="utopen">${label}</button>`;
+  let body;
+  if (ph === 'brief') body = `<div class="ut-go">${link('primary lg', `${icon('ext')} ${esc(t.utStart)}`)}</div><p class="hint" style="margin-top:.6rem">${esc(t.utStartHint)}</p>`;
+  else if (ph === 'working') body = `<div class="ut-wait"><p style="margin:0 0 1rem;font-weight:600">${esc(t.utWorking)}</p>
+      <div class="row" style="justify-content:center"><button type="button" class="btn primary lg" data-act="utdone">${icon('check')} ${esc(t.utDone)}</button><button type="button" class="btn lg" data-act="utgaveup">${esc(t.utGaveUp)}</button></div>
+      ${url ? `<p class="small" style="margin:1rem 0 0"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(t.utReopen)}</a></p>` : ''}</div>`;
+  else body = utCheckHTML(task);
+  $('#app').innerHTML = `${utHead(`<div class="progress"><span class="bar" aria-hidden="true"><i style="width:${s.idx / total * 100}%"></i></span><span>${t.utTaskOf(s.idx + 1, total)}</span></div>`)}
+  <main class="ut-wrap" id="main">
+    <section class="tt-task" aria-labelledby="ut-h"><div class="lbl" id="ut-h">${esc(t.utTaskOf(s.idx + 1, total))}</div><p tabindex="-1" id="ut-text" style="white-space:pre-wrap">${esc(L(task.text, P.lang))}</p></section>
+    ${body}</main>`;
+  window.scrollTo(0, 0);
+  if (focus) { const h = ph === 'check' ? $('#utform input, #utform textarea') : ph === 'working' ? $('[data-act="utdone"]') : $('#ut-text'); h && h.focus({ preventScroll: true }); }
+}
+function utCheckHTML(task) {
+  const t = P.t, st = P.study, c = P.s.cur, asks = utAsks(task);
+  const q = asks.question ? (task.answerType !== 'text'
+    ? `<fieldset class="panel" data-q="ans" style="margin:0 0 1rem"><legend>${esc(L(task.question, P.lang))}</legend><div class="stack" style="margin-top:.4rem">
+        ${(task.options || []).map(o => `<label class="check"><input type="radio" name="utans" value="${esc(o.id)}" ${c.answer === o.id ? 'checked' : ''}> <span>${esc(L(o.label, P.lang))}</span></label>`).join('')}</div>
+        <p class="qerr small" style="color:var(--danger);margin:.5rem 0 0" hidden>${esc(t.pleaseAnswer)}</p></fieldset>`
+    : `<div class="panel" data-q="ans" style="margin:0 0 1rem"><label class="f" for="utans">${esc(L(task.question, P.lang))}</label><input type="text" id="utans" maxlength="1000" value="${esc(c.answer || '')}" placeholder="${esc(t.utAnswer)}">
+        <p class="qerr small" style="color:var(--danger);margin:.5rem 0 0" hidden>${esc(t.pleaseAnswer)}</p></div>`) : '';
+  const seq = asks.seq ? `<fieldset class="panel" data-q="seq" style="margin:0 0 1rem"><legend>${esc(t.seqT)}</legend>
+      <div class="seq">${[1, 2, 3, 4, 5, 6, 7].map(v => `<label><input type="radio" name="utseq" value="${v}" ${c.seq === v ? 'checked' : ''} aria-label="${v}${v === 1 ? ' – ' + t.seqLo : v === 7 ? ' – ' + t.seqHi : ''}"><span aria-hidden="true">${v}</span></label>`).join('')}</div>
+      <div class="seq-ends" aria-hidden="true"><span>1 · ${esc(t.seqLo)}</span><span>7 · ${esc(t.seqHi)}</span></div>
+      <p class="qerr small" style="color:var(--danger);margin:.5rem 0 0" hidden>${esc(t.pleaseAnswer)}</p></fieldset>` : '';
+  const com = asks.comment ? `<div class="panel" style="margin:0 0 1rem"><label class="f" for="utcom">${esc(t.utCommentT)} <span class="hint">${esc(t.utOptional)}</span></label><textarea id="utcom" rows="3" maxlength="3000">${esc(c.comment || '')}</textarea></div>` : '';
+  return `<form id="utform" novalidate>${q}${seq}${com}<div class="row" style="margin-top:1rem"><button type="submit" class="btn primary lg">${esc(t.utNext)}</button></div></form>`;
+}
+function utAsks(task) {
+  const st = P.study, c = P.s.cur;
+  return { question: task.check === 'question' && c.done === 'done' && !!L(task.question, P.lang), seq: !!st.settings.seq, comment: !!st.settings.taskComment };
+}
+function utFinishTask(done) {
+  const s = P.s, c = s.cur, task = P.study.tasks.find(x => x.id === s.utOrder[s.idx]);
+  c.done = done; c.t1 = Date.now();
+  const asks = utAsks(task);
+  if (!asks.question && !asks.seq && !asks.comment) return utCommit();
+  c.phase = 'check'; pSave(); renderUtTask();
+}
+function utCommit() {
+  const s = P.s, c = s.cur, id = s.utOrder[s.idx];
+  s.done[id] = { taskId: id, done: c.done || 'done', answer: c.answer == null ? '' : c.answer, timeMs: Math.max(0, (c.t1 || Date.now()) - (c.t0 || c.t1 || Date.now())), seq: c.seq || null, comment: c.comment || '' };
+  s.idx++; s.cur = { phase: 'brief' }; pSave();
+  if (s.idx < s.utOrder.length) { announce(P.t.utDoneTask(s.idx + 1, s.utOrder.length)); renderUtTask(); }
+  else renderUtSus();
+}
+function renderUtSus() {
+  const st = P.study, t = P.t, s = P.s;
+  if (!st.settings.sus) return goPost();
+  P.stage = 'utsus';
+  const rows = susItems(st, P.lang);
+  const colName = p => p === 1 ? `1 – ${t.susLo}` : p === 5 ? `5 – ${t.susHi}` : String(p);
+  $('#app').innerHTML = `${utHead()}<main class="ut-wrap" id="main"><h1 tabindex="-1">${esc(t.utSusT)}</h1><p class="lead">${esc(t.utSusP)}</p>
+    <form id="utsusform" novalidate><fieldset class="panel sv-q" data-q="sus" style="margin:0"><legend class="sr-only">${esc(t.utSusT)}</legend>
+    <table class="sv-matrix"><thead><tr><th></th>${[1, 2, 3, 4, 5].map(p => `<th scope="col">${esc(colName(p))}</th>`).join('')}</tr></thead><tbody>
+    ${rows.map((txt, ri) => `<tr><td id="sus_r${ri}">${esc(txt)}</td>${[1, 2, 3, 4, 5].map(p => `<td data-p="${esc(colName(p))}"><input type="radio" name="sus_${ri}" value="${p}" data-susrow="${ri}" aria-labelledby="sus_r${ri}" aria-label="${esc(colName(p))}" ${s.sus[ri] === p ? 'checked' : ''}></td>`).join('')}</tr>`).join('')}
+    </tbody></table><p class="qerr small" style="color:var(--danger);margin:.5rem 0 0" hidden>${esc(t.utAllRows)}</p></fieldset>
+    <div class="row" style="margin-top:1.5rem"><button type="submit" class="btn primary lg">${esc(t.continue)}</button></div></form></main>`;
+  window.scrollTo(0, 0); $('h1').focus({ preventScroll: true });
+}
+document.addEventListener('click', e => {
+  if (P.stage !== 'ut' && P.stage !== 'intro') return;
+  const a = e.target.closest('[data-act]'); if (!a || !P.s && a.dataset.act !== 'utqgo') return;
+  const act = a.dataset.act;
+  if (act === 'utqgo') { const pre = (P.study.questions || []).filter(q => q.when === 'pre'); pre.length ? renderQuestions('pre') : renderUtSus(); return; }
+  if (P.stage !== 'ut') return;
+  const c = P.s.cur;
+  if (act === 'utopen') {   // the link itself opens the site; we only start the clock
+    if (c.phase === 'brief') { c.phase = 'working'; c.t0 = Date.now(); pSave(); setTimeout(() => renderUtTask(), 0); }
+  }
+  else if (act === 'utdone') utFinishTask('done');
+  else if (act === 'utgaveup') utFinishTask('gaveup');
+});
+document.addEventListener('change', e => {
+  if (P.stage === 'utsus' && e.target.dataset.susrow != null) { P.s.sus[+e.target.dataset.susrow] = +e.target.value; pSave(); const q = $('[data-q="sus"] .qerr'); if (q && P.s.sus.filter(Boolean).length === 10) q.hidden = true; }
+  if (P.stage === 'ut' && e.target.name === 'utseq') { P.s.cur.seq = +e.target.value; pSave(); }
+  if (P.stage === 'ut' && e.target.name === 'utans') { P.s.cur.answer = e.target.value; pSave(); }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id === 'utform' && P.stage === 'ut') {
+    e.preventDefault();
+    const c = P.s.cur, task = P.study.tasks.find(x => x.id === P.s.utOrder[P.s.idx]), asks = utAsks(task); let bad = null;
+    const need = (sel, ok) => { const box = $(sel); if (!box) return; $('.qerr', box).hidden = ok; if (!ok && !bad) bad = box; };
+    if (asks.question) { c.answer = task.answerType !== 'text' ? (($('input[name="utans"]:checked') || {}).value || '') : $('#utans').value.trim(); need('[data-q="ans"]', !!c.answer); }
+    if (asks.seq) { const v = $('input[name="utseq"]:checked'); c.seq = v ? +v.value : null; need('[data-q="seq"]', !!c.seq); }
+    if (asks.comment) c.comment = $('#utcom').value.trim();
+    pSave();
+    if (bad) { const f = $('input,textarea', bad); f && f.focus(); announce(P.t.pleaseAnswer); return; }
+    utCommit();
+  } else if (e.target.id === 'utsusform' && P.stage === 'utsus') {
+    e.preventDefault();
+    if (P.s.sus.filter(Boolean).length < 10) { $('[data-q="sus"] .qerr').hidden = false; const first = $$('[data-susrow]').find(x => !P.s.sus[+x.dataset.susrow]); first && first.focus(); announce(P.t.utAllRows); return; }
+    goPost();
+  }
+});
+
+/* ---------- editor ---------- */
+const UT_TAGS = { en: ['Navigation', 'Labels and wording', 'Content', 'Layout', 'Forms', 'Search', 'Trust', 'Bug'], fr: ['Navigation', 'Libellés et formulation', 'Contenu', 'Mise en page', 'Formulaires', 'Recherche', 'Confiance', 'Bogue'] };
+function utOptsText(task, langs) { return (task.options || []).map(o => ((task.correct || []).includes(o.id) ? '* ' : '') + langs.map(l => (o.label || {})[l] || '').join(langs.length > 1 ? ' | ' : '')).join('\n'); }
+function utParseOpts(text, langs, old) {
+  const pl = langs[0], byName = {}; (old || []).forEach(o => { byName[normName(L(o.label, pl))] = o.id; });
+  const correct = [], used = new Set();
+  const options = text.split(/\r?\n/).map(x => x.trim()).filter(Boolean).map(line => {
+    const raw = line.split('|').map(x => x.trim()), star = raw.some(x => /^\*/.test(x));   // a * in front of any language marks it right
+    const parts = raw.map(x => x.replace(/^\*\s*/, '')), label = {}; langs.forEach((l, i) => { label[l] = parts[i] || (langs.length > 1 ? '' : parts[0]); });
+    let id = byName[normName(label[pl])]; if (!id || used.has(id)) id = uid('o'); used.add(id);
+    if (star) correct.push(id); return { id, label };
+  });
+  return { options, correct };
+}
+function utTaskHTML(s, t, i) {
+  const langs = s.langs || [], n = s.tasks.length;
+  const chk = t.check === 'question', choice = t.answerType !== 'text';
+  return `<div class="panel" style="padding:1rem;margin-bottom:.75rem;background:var(--surface-2)">
+    <div class="row" style="margin-bottom:.6rem"><b>Task ${i + 1}</b><span class="right row" style="gap:.25rem">
+      <button class="btn sm ghost" data-act="utmove" data-i="${i}" data-d="-1" ${i ? '' : 'disabled'} title="Move up">↑</button><button class="btn sm ghost" data-act="utmove" data-i="${i}" data-d="1" ${i < n - 1 ? '' : 'disabled'} title="Move down">↓</button>
+      <button class="btn sm ghost danger" data-act="utrmtask" data-i="${i}">${icon('trash')} Remove</button></span></div>
+    ${langInputs(s, `tasks.${i}.text`, 'Scenario', 3, 'e.g. Your bank charged you a fee you don’t recognize. Find out how to complain about it.')}
+    <details style="margin-top:.6rem" ${langs.some(l => L(t.url, l) && (t.url || {})[l]) ? 'open' : ''}><summary class="small" style="cursor:pointer;font-weight:600">Start this task at a different address</summary>
+      <div style="margin-top:.5rem">${langInputs(s, `tasks.${i}.url`, 'Start address for this task', false, 'https://…')}</div></details>
+    <div style="margin-top:.8rem"><label class="f" for="utchk${i}">When participants are on their own, how is success judged?</label>
+      <select id="utchk${i}" data-path="tasks.${i}.check" data-rerender style="width:auto;max-width:100%">
+        <option value="self" ${chk ? '' : 'selected'}>They say whether they managed it</option>
+        <option value="question" ${chk ? 'selected' : ''}>They answer a question only someone who succeeded could answer</option></select>
+      <p class="hint" style="margin:.3rem 0 0">${chk ? 'Stronger evidence than self-report: people often think they succeeded when they didn’t.' : 'Quick, but people often think they succeeded when they didn’t. A check question gives stronger evidence.'}</p></div>
+    ${chk ? `<div class="stack" style="margin-top:.6rem;padding-left:.8rem;border-left:3px solid var(--line)">
+      ${langInputs(s, `tasks.${i}.question`, 'Check question', false, 'e.g. How many days do you have to complain to your bank?')}
+      <div><label class="f" for="utat${i}">Answer format</label><select id="utat${i}" data-path="tasks.${i}.answerType" data-rerender style="width:auto">
+        <option value="choice" ${choice ? 'selected' : ''}>Multiple choice</option><option value="text" ${choice ? '' : 'selected'}>Short text answer</option></select></div>
+      ${choice ? `<div><label class="f" for="utopts${i}">Choices <span class="hint">one per line${langs.length > 1 ? `, as <code>${langs.map(l => l.toUpperCase()).join(' | ')}</code>` : ''}. Start the right answer(s) with <code>*</code></span></label>
+        <textarea id="utopts${i}" data-utopts="${i}" rows="4" placeholder="${langs.length > 1 ? '30 days | 30 jours&#10;* 60 days | * 60 jours&#10;90 days | 90 jours&#10;I don’t know | Je ne sais pas' : '30 days&#10;* 60 days&#10;90 days'}">${esc(utOptsText(t, langs))}</textarea>
+        <p class="hint" style="margin:.3rem 0 0" id="utoptsum${i}">${utOptsSummary(t)}</p></div>`
+      : `<div><label class="f" for="utacc${i}">Accepted answers <span class="hint">one per line, any language. An answer counts as right if it contains one of these (case and accents ignored). Others wait for your review.</span></label>
+        <textarea id="utacc${i}" data-path="tasks.${i}.accept" rows="3" placeholder="60 days&#10;60 jours&#10;two months">${esc(t.accept || '')}</textarea></div>`}</div>` : ''}
+    <div style="margin-top:.8rem"><label class="f" for="utfac${i}">Notes for you during moderated sessions <span class="hint">never shown to participants</span></label>
+      <textarea id="utfac${i}" data-path="tasks.${i}.notes" rows="2" placeholder="What success looks like, follow-up questions to ask…">${esc(t.notes || '')}</textarea></div></div>`;
+}
+function utOptsSummary(t) { const n = (t.options || []).length, c = (t.correct || []).length; return `${n} choice${n === 1 ? '' : 's'}, ${c} marked right.${n && !c ? ' Mark the right answer with *.' : ''}`; }
+ATOOLS.usability = {
+  blank: () => ({ site: {}, sysName: { en: 'this website', fr: 'ce site Web' }, tasks: [], tags: UT_TAGS[typeof ALANG !== 'undefined' && ALANG === 'fr' ? 'fr' : 'en'].slice() }),
+  usesQuestions: true,
+  titleHint: 'e.g. Complaints section: usability test',
+  introHint: 'Explain the purpose in a sentence or two. Instructions for doing the tasks are added automatically.',
+  editWarning: 'Fixing typos is safe. Changing a task’s check question or its right answers re-scores existing responses.',
+  prepare(s) { s.site = s.site || {}; s.tasks = s.tasks || []; s.tags = Array.isArray(s.tags) ? s.tags : []; s.sysName = s.sysName || { en: 'this website', fr: 'ce site Web' }; },
+  problems(s, p, w, langs) {
+    if (!(s.tasks || []).length) p.push('Add at least one task.');
+    langs.forEach(l => {
+      if (L(s.site, l) && (s.site || {})[l] && !safeUrl(s.site[l])) p.push(`The ${LANG_NAMES[l]} start address must be a full web address starting with https://`);
+      if (!safeUrl((s.site || {})[l]) && (s.tasks || []).some(t => !safeUrl((t.url || {})[l]))) p.push(`Add the ${LANG_NAMES[l]} address participants should open (under Website or prototype), or one for each task.`);
+    });
+    (s.tasks || []).forEach((t, i) => {
+      langs.forEach(l => {
+        if (!(t.text && (t.text[l] || '').trim())) p.push(`Task ${i + 1} is missing its ${LANG_NAMES[l]} scenario.`);
+        if ((t.url || {})[l] && !safeUrl(t.url[l])) p.push(`Task ${i + 1}: the ${LANG_NAMES[l]} address must start with https://`);
+        if (t.check === 'question' && !((t.question || {})[l] || '').trim()) p.push(`Task ${i + 1} is missing its ${LANG_NAMES[l]} check question.`);
+      });
+      if (t.check === 'question' && t.answerType !== 'text') {
+        if ((t.options || []).length < 2) p.push(`Task ${i + 1}: add at least two choices to the check question.`);
+        else if (!(t.correct || []).length) p.push(`Task ${i + 1}: mark the right answer of the check question with *.`);
+        langs.forEach(l => { if ((t.options || []).some(o => !((o.label || {})[l] || '').trim())) p.push(`Task ${i + 1}: a choice is missing its ${LANG_NAMES[l]} text.`); });
+      }
+      if (t.check === 'question' && t.answerType === 'text' && !(t.accept || '').trim()) w.push(`Task ${i + 1}: no accepted answers yet, so you’ll review every answer by hand.`);
+    });
+    if ((s.tasks || []).length > 8) w.push(`${s.tasks.length} tasks is a lot for one session. Five to eight keeps people fresh, around 45 minutes moderated or 20 minutes on their own.`);
+  },
+  sections(s) {
+    const langs = s.langs || [];
+    return `<section class="panel"><h2>Website or prototype</h2>
+      <p class="hint">On their own, participants open this address in a new tab for each task, unless a task has its own. A live page, a test site or a prototype link (Figma, for example) all work, as long as participants can open it without signing in.</p>
+      ${langInputs(s, 'site', 'Start address', false, 'https://…')}</section>
+    <section class="panel"><h2>Tasks <span class="badge">${s.tasks.length}</span></h2>
+      <p class="hint">Write realistic scenarios with a clear end point, in your participants’ words. Give the motivation, not the steps, and avoid the exact words used on the site’s menus and buttons.</p>
+      <div id="uttasks">${s.tasks.map((t, i) => utTaskHTML(s, t, i)).join('')}</div>
+      <div class="row"><button class="btn" data-act="utaddtask">${icon('plus')} Add a task</button></div>
+      <details style="margin-top:1rem"><summary style="cursor:pointer;font-weight:600">Add tasks in bulk</summary>
+        <p class="hint" style="margin:.5rem 0">One scenario per line${langs.length > 1 ? `, as <code>${langs.map(l => l.toUpperCase()).join(' | ')}</code>` : ''}.</p>
+        <textarea id="bulk-ut" rows="4"></textarea><button class="btn" style="margin-top:.5rem" data-act="utbulk">${icon('plus')} Add these tasks</button></details></section>
+    <section class="panel"><h2>Moderated sessions</h2>
+      <p class="hint">Run the session on Teams (or in person) and take notes here: task outcomes, timings, ease ratings and timestamped observations. The session clock lets you find each moment in your recording later.</p>
+      <label class="f" for="uttags">Note tags <span class="hint">separated by commas. Use them to sort observations by theme.</span></label>
+      <input type="text" id="uttags" data-uttags value="${esc((s.tags || []).join(', '))}">
+      <div class="row" style="margin-top:1rem">${s.id ? `<a class="btn primary" href="#/session/${esc(s.id)}/new">${icon('plus')} Run a session</a><span class="hint">Works while the study is a draft, so you can run a pilot.</span>` : '<span class="hint">Save the study to start running sessions.</span>'}</div></section>`;
+  },
+  options: s => [check('settings.seq', s.settings.seq, 'After each task, ask how easy it was', '(Single Ease Question, 1–7: quick and well benchmarked)'),
+    check('settings.sus', s.settings.sus, 'After the last task, ask the System Usability Scale (SUS)', '(10 standard statements, a score out of 100)'),
+    s.settings.sus ? `<div style="padding-left:1.8rem">${langInputs(s, 'sysName', 'What is being rated, as it fits in the sentences', false, 'this website')}</div>` : '',
+    check('settings.taskComment', s.settings.taskComment, 'Let participants add a comment after each task', '(on their own)'),
+    check('settings.randomize', s.settings.randomize, 'Shuffle task order for each participant', '(leave off when tasks build on each other)')].join(''),
+  onInput(el) {
+    const s = A.study;
+    if (el.dataset.utopts != null) {
+      const t = s.tasks[+el.dataset.utopts], r = utParseOpts(el.value, s.langs, t.options);
+      t.options = r.options; t.correct = r.correct; markDirty();
+      const sum = $('#utoptsum' + el.dataset.utopts); if (sum) sum.textContent = utOptsSummary(t);
+    } else if (el.dataset.uttags != null) { s.tags = el.value.split(',').map(x => x.trim()).filter(Boolean).slice(0, 30); markDirty(); }
+  },
+  editorClick(e, a, act) {
+    const s = A.study;
+    if (act === 'utaddtask') { s.tasks.push({ id: uid('t'), text: {}, check: 'self' }); markDirty(); renderEditor(s, A.responses); const ins = $$(`[data-path="tasks.${s.tasks.length - 1}.text.${s.langs[0]}"]`); ins[0] && ins[0].focus(); return true; }
+    if (act === 'utrmtask') { s.tasks.splice(+a.dataset.i, 1); markDirty(); renderEditor(s, A.responses); return true; }
+    if (act === 'utmove') { const i = +a.dataset.i, j = i + +a.dataset.d; if (j < 0 || j >= s.tasks.length) return true; [s.tasks[i], s.tasks[j]] = [s.tasks[j], s.tasks[i]]; markDirty(); renderEditor(s, A.responses); return true; }
+    if (act === 'utbulk') {
+      const lines = $('#bulk-ut').value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+      lines.forEach(line => { const parts = line.split('|').map(x => x.trim()); const text = {}; s.langs.forEach((l, i) => { text[l] = parts[i] || ''; }); s.tasks.push({ id: uid('t'), text, check: 'self' }); });
+      if (lines.length) { markDirty(); renderEditor(s, A.responses); toast(`Added ${lines.length}`); } return true;
+    }
+    return false;
+  }
+};
+
+/* ---------- moderated session (admin) ---------- */
+const UT_OUTCOMES = [['success', 'Success', '#127a3b'], ['help', 'Succeeded with help', '#7cc68f'], ['fail', 'Failed', '#c2410c'], ['review', 'Needs your review', '#8f7bc8'], ['skip', 'Not attempted', '#c9c6bd']];
+const UT_KINDS = [['obs', 'Observation'], ['issue', 'Issue'], ['quote', 'Quote'], ['pos', 'Positive']];
+const utOutColor = o => (UT_OUTCOMES.find(x => x[0] === o) || [0, 0, '#dedbd2'])[2];
+const mmss = sec => { sec = Math.max(0, Math.round(sec || 0)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
+const parseMmss = v => { const p = String(v || '').trim().split(':').map(Number); if (p.some(isNaN) || !p.length || p.length > 3) return null; return p.reduce((a, b) => a * 60 + b, 0); };
+let US = null;
+function usNow() { return US.clock.run ? US.clock.base + (Date.now() - US.clock.since) / 1000 : US.clock.base; }
+function usTr(taskId) { let tr = US.r.tasks.find(x => x.taskId === taskId); if (!tr) { tr = { taskId, outcome: null, timeMs: 0, seq: null, comment: '', startS: null, endS: null }; US.r.tasks.push(tr); } return tr; }
+function usTask() { return US.study.tasks[US.cur] || null; }
+
+async function renderSession(sid, rid) {
+  const my = A.nav;
+  $('#app').innerHTML = adminShell('<p class="muted">Opening the session…</p>');
+  const c = CACHE.study[sid];
+  const [js, jr] = await Promise.all([c ? null : api('getStudy', { id: sid }, { admin: true }), api('results', { id: sid }, { admin: true })]);
+  if (my !== A.nav) return;
+  if (js) CACHE.study[sid] = { study: clone(js.study), responses: js.responses };
+  const study = clone(CACHE.study[sid].study); ATOOLS.usability.prepare(study);
+  study.settings = Object.assign({}, PTOOLS.usability.defaults, study.settings || {});
+  if (toolOf(study) !== 'usability') { location.hash = '#/results/' + sid; return; }
+  const results = jr.results || [], isNew = !rid || rid === 'new';
+  const key = 'ux_sess_' + sid + '_' + (isNew ? 'new' : rid), local = store.get(key);
+  let r = isNew ? null : results.find(x => x.id === rid);
+  if (!isNew && !r && !(local && local.r)) { $('#app').innerHTML = adminShell(`<div class="notice err">This session wasn’t found. It may have been deleted.</div><p><a href="#/results/${esc(sid)}/participants">Back to results</a></p>`); return; }
+  if (local && local.r && (local.dirty || !r)) r = local.r;            // unsaved changes made in this browser come first
+  if (!r) {
+    const n = results.filter(x => x.mode === 'mod').length + 1;
+    r = { mode: 'mod', label: 'P' + n, lang: primaryLang(study), tasks: [], notes: [], answers: {}, comment: '', device: 'desktop', startedAt: new Date().toISOString() };
+  }
+  r.tasks = r.tasks || []; r.notes = r.notes || [];
+  A.study = study; A.dirty = false;
+  US = { sid, study, r, key, cur: 0, kind: 'obs', tag: '', dirty: !!(local && local.dirty), saving: false, again: false, err: '',
+    clock: (local && local.clock) || { run: false, base: r.sessionS || 0, since: 0 }, taskRun: (local && local.taskRun) || null };
+  const firstOpen = study.tasks.findIndex(t => !(r.tasks.find(x => x.taskId === t.id) || {}).outcome); US.cur = firstOpen < 0 ? 0 : firstOpen;
+  drawSession();
+  if (US.dirty) usSave();
+}
+function usLocal() { store.set(US.key, { r: US.r, clock: US.clock, taskRun: US.taskRun, dirty: US.dirty }); }
+function usChanged(redraw) { US.dirty = true; usLocal(); clearTimeout(US.t); US.t = setTimeout(usSave, 2500); usStatus(); if (redraw) drawSession(); }
+async function usSave() {
+  if (!US) return;
+  clearTimeout(US.t);
+  if (US.saving) { US.again = true; return; }
+  US.saving = true; US.again = false; usStatus();
+  const sec = Math.round(usNow()), r = Object.assign({}, US.r, { sessionS: sec, durationSec: sec });
+  const mine = US;
+  try {
+    const j = await api('saveResult', { studyId: mine.sid, result: r }, { admin: true, retries: 1 });
+    if (!mine.r.id) {
+      mine.r.id = j.id; store.del(mine.key); mine.key = 'ux_sess_' + mine.sid + '_' + j.id;
+      if (US === mine && /\/new$/.test(location.hash)) history.replaceState(null, '', `#/session/${mine.sid}/${j.id}`);
+    }
+    mine.r.submitted = j.submitted; mine.err = '';
+    if (!mine.again) mine.dirty = false;
+    delete CACHE.res[mine.sid]; CACHE.list = null;
+  } catch (e) { mine.err = e.message || 'error'; clearTimeout(mine.t); mine.t = setTimeout(usSave, 10000); }
+  finally {
+    mine.saving = false;
+    store.set(mine.key, { r: mine.r, clock: mine.clock, taskRun: mine.taskRun, dirty: mine.dirty });
+    if (US === mine) usStatus();
+    if (mine.again) { mine.again = false; usSave(); }
+  }
+}
+function usStatus() {
+  const el = $('#usstate'); if (!el || !US) return;
+  el.textContent = US.err ? 'Not saved yet: retrying (your notes are kept in this browser)' : US.saving ? 'Saving…' : US.dirty ? 'Unsaved changes' : US.r.id ? 'Saved' : 'Not saved yet';
+  el.style.color = US.err ? 'var(--danger)' : '';
+}
+function drawSession() {
+  const s = US.study, r = US.r, task = usTask(), lang = s.langs.includes(r.lang) ? r.lang : primaryLang(s);
+  const tr = task ? (r.tasks.find(x => x.taskId === task.id) || {}) : {};
+  const running = task && US.taskRun === task.id, url = task ? utUrl(s, task, lang) : '';
+  const taskTime = running ? usNow() - (tr.startS || 0) : (tr.endS != null && tr.startS != null ? tr.endS - tr.startS : null);
+  const y = scrollY, noteDraft = $('#usnote') ? $('#usnote').value : '';
+  $('#app').innerHTML = adminShell(`
+    <div class="us-bar"><div class="row" style="gap:.8rem">
+      <label class="small row" style="gap:.35rem;flex-wrap:nowrap">Participant <input type="text" data-us="label" value="${esc(r.label || '')}" maxlength="60" style="width:7rem"></label>
+      ${s.langs.length > 1 ? `<label class="small row" style="gap:.35rem;flex-wrap:nowrap">Language <select data-us="lang" style="width:auto">${s.langs.map(l => `<option value="${l}" ${l === lang ? 'selected' : ''}>${LANG_NAMES[l]}</option>`).join('')}</select></label>` : ''}
+      <span class="row" style="gap:.4rem;flex-wrap:nowrap"><button class="btn sm ${US.clock.run ? '' : 'primary'}" data-act="usclock">${US.clock.run ? 'Pause clock' : US.clock.base ? 'Resume clock' : 'Start session clock'}</button>
+        <button class="us-clock btn ghost sm" id="usclock" data-act="usclockset" title="Set the clock (to match a recording)">${mmss(usNow())}</button></span>
+      <span class="tiny grow" id="usstate" role="status"></span>
+      <button class="btn sm" data-act="usqlink" title="A link for this participant: SUS and your questions, saved with this session">${icon('copy')} Questionnaire link</button>
+      <button class="btn sm primary" data-act="usfinish">${icon('check')} Finish</button></div>
+      <p class="tiny muted" style="margin:.35rem 0 0">Start the clock when you start recording: every note is stamped with the clock time, so you can find the moment in the recording.</p></div>
+    <div class="us-grid">
+      <section class="panel" aria-label="Task">
+        <div class="us-tasks" role="tablist">${s.tasks.map((t, i) => { const o = (r.tasks.find(x => x.taskId === t.id) || {}).outcome; return `<button role="tab" data-act="ustask" data-i="${i}" aria-current="${i === US.cur}" aria-selected="${i === US.cur}" title="${esc(L(t.text, lang).slice(0, 120))}"><i style="${o ? `background:${utOutColor(o)}` : ''}"></i>Task ${i + 1}</button>`; }).join('')}</div>
+        ${task ? `<div class="row" style="align-items:flex-start"><p class="us-scn grow" id="usscn">${esc(L(task.text, lang)) || '<i class="muted">(no scenario in this language)</i>'}</p>
+            <button class="btn sm" data-act="uscopy" data-what="scn" title="Copy, to paste in the Teams chat">${icon('copy')} Copy</button></div>
+          ${url ? `<p class="small" style="margin:0 0 .6rem">${icon('ext')} <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a> <button class="btn sm ghost" data-act="uscopy" data-what="url">${icon('copy')} Copy</button></p>` : ''}
+          ${task.notes ? `<div class="us-fac">${esc(task.notes)}</div>` : ''}
+          ${task.check === 'question' ? `<p class="small muted" style="margin:.5rem 0 0">Check question for unmoderated participants: ${esc(L(task.question, lang))}</p>` : ''}
+          <div class="row" style="margin-top:1rem;gap:.6rem"><button class="btn ${running || tr.startS != null ? '' : 'primary'}" data-act="ustaskgo">${running ? 'Stop task timer' : tr.startS != null ? 'Restart task timer' : 'Start task timer'}</button>
+            <span class="us-clock" style="font-size:1.1rem" id="ustasktime">${taskTime != null ? mmss(taskTime) : '–:––'}</span></div>
+          <div style="margin-top:1rem"><span class="f">Outcome</span><div class="seg" role="group" aria-label="Outcome">${UT_OUTCOMES.filter(o => o[0] !== 'review').map(([k, l, col]) => `<button data-act="usout" data-v="${k}" aria-pressed="${tr.outcome === k}" style="${tr.outcome === k ? `background:${col};border-color:${col}${k === 'help' || k === 'skip' ? ';color:#1b2230' : ''}` : ''}">${l}</button>`).join('')}</div></div>
+          ${s.settings.seq ? `<div style="margin-top:1rem"><span class="f">Ease rating <span class="hint">“Overall, how easy or difficult was this task?” 1 very difficult – 7 very easy</span></span>
+            <div class="seg seq7" role="group" aria-label="Ease rating">${[1, 2, 3, 4, 5, 6, 7].map(v => `<button data-act="usseq" data-v="${v}" aria-pressed="${tr.seq === v}">${v}</button>`).join('')}</div></div>` : ''}
+          <div class="row" style="margin-top:1.2rem"><button class="btn" data-act="usnext" ${US.cur >= s.tasks.length - 1 ? 'disabled' : ''}>Next task →</button></div>`
+        : '<p class="muted">This study has no tasks yet. Add them in the editor.</p>'}
+        <div style="margin-top:1.4rem"><label class="f" for="uscom">Overall notes about this session</label><textarea id="uscom" data-us="comment" rows="3" placeholder="Context, overall impressions, technical problems…">${esc(r.comment || '')}</textarea></div>
+      </section>
+      <section class="panel" aria-label="Notes">
+        <h2 style="margin-bottom:.4rem">Notes</h2>
+        <div class="kinds" role="group" aria-label="Kind of note">${UT_KINDS.map(([k, l]) => `<button data-act="uskind" data-k="${k}" aria-pressed="${US.kind === k}">${l}</button>`).join('')}
+          ${(s.tags || []).length ? `<select data-us="tag" style="width:auto;font-size:.85rem;padding:.2rem .4rem" aria-label="Tag"><option value="">No tag</option>${s.tags.map(g => `<option ${US.tag === g ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>` : ''}</div>
+        <textarea id="usnote" rows="2" style="margin-top:.5rem" placeholder="Type, then Enter. Start with ! for an issue, &quot; for a quote, + for a positive.">${esc(noteDraft)}</textarea>
+        <div class="row" style="margin:.4rem 0 .8rem"><button class="btn sm primary" data-act="usadd">${icon('plus')} Add note</button><span class="tiny muted">Linked to Task ${US.cur + 1} at the current clock time.</span></div>
+        <div class="us-notes" id="usnotes">${usNotesHTML()}</div>
+      </section></div>`,
+    `<a href="#/">Studies</a> <span class="muted">/</span> <a href="#/results/${esc(US.sid)}/participants" translate="no">${esc(stTitle(s))}</a> <span class="muted">/</span> <span class="muted">Session</span>`);
+  scrollTo(0, y); usStatus();
+  const nl = $('#usnotes'); if (nl) nl.scrollTop = nl.scrollHeight;
+}
+function usNotesHTML() {
+  const s = US.study, notes = US.r.notes.slice().sort((a, b) => a.t - b.t), cur = usTask();
+  if (!notes.length) return '<p class="muted small" style="margin:0">No notes yet.</p>';
+  return notes.map(n => { const ti = s.tasks.findIndex(t => t.id === n.taskId);
+    return `<div class="us-note ${cur && n.taskId === cur.id ? 'cur' : ''}"><time>${mmss(n.t)}</time><div class="tx"><span class="kb ${esc(n.kind)}">${esc((UT_KINDS.find(k => k[0] === n.kind) || UT_KINDS[0])[1])}</span>${ti >= 0 ? `<span class="tiny muted">T${ti + 1}</span> ` : ''}${n.tag ? `<span class="chip" style="font-size:.72rem;padding:.05em .45em">${esc(n.tag)}</span> ` : ''}${esc(n.text)}</div>
+      <span class="acts"><button class="btn sm ghost" data-act="usnedit" data-id="${esc(n.id)}" title="Edit">${icon('edit', 'Edit')}</button><button class="btn sm ghost danger" data-act="usndel" data-id="${esc(n.id)}" title="Delete">${icon('trash', 'Delete')}</button></span></div>`; }).join('');
+}
+function usAddNote() {
+  const ta = $('#usnote'); let text = ta.value.trim(); if (!text) return;
+  let kind = US.kind;
+  if (/^!/.test(text)) { kind = 'issue'; text = text.replace(/^!\s*/, ''); }
+  else if (/^\+/.test(text)) { kind = 'pos'; text = text.replace(/^\+\s*/, ''); }
+  else if (/^["“«]/.test(text)) { kind = 'quote'; text = text.replace(/^["“«]\s*/, '').replace(/\s*["”»]$/, ''); }
+  if (!text) return;
+  if (!US.clock.run && !US.clock.base) usClock(true);
+  const task = usTask();
+  US.r.notes.push({ id: uid('n'), t: Math.round(usNow()), taskId: task ? task.id : null, kind, text: text.slice(0, 2000), tag: US.tag });
+  ta.value = ''; US.kind = 'obs'; US.tag = '';
+  usChanged(true); const t2 = $('#usnote'); t2 && t2.focus();
+}
+function usClock(on) {
+  const c = US.clock;
+  if (on && !c.run) { c.run = true; c.since = Date.now(); }
+  else if (!on && c.run) { c.base = usNow(); c.run = false; }
+}
+function usStopTask() { if (!US.taskRun) return; const tr = usTr(US.taskRun); tr.endS = Math.round(usNow()); tr.timeMs = Math.max(0, (tr.endS - (tr.startS || 0)) * 1000); US.taskRun = null; }
+setInterval(() => {
+  if (!US || !$('#usclock')) return;
+  $('#usclock').textContent = mmss(usNow());
+  const task = usTask(), el = $('#ustasktime');
+  if (el && task && US.taskRun === task.id) el.textContent = mmss(usNow() - (usTr(task.id).startS || 0));
+}, 1000);
+window.addEventListener('beforeunload', e => { if (US && $('#usclock') && (US.dirty || US.saving)) { usLocal(); e.preventDefault(); e.returnValue = ''; } });
+function usClick(e, a, act) {
+  const task = usTask();
+  if (act === 'usclock') { usClock(!US.clock.run); usChanged(true); }
+  else if (act === 'usclockset') modal({ title: 'Set the session clock', body: `<p class="small">Use this to line the clock up with your recording, for example when reviewing it afterwards.</p><label class="f" for="usset">Clock time (minutes:seconds)</label><input type="text" id="usset" value="${mmss(usNow())}">`,
+    actions: [{ label: 'Cancel' }, { label: 'Set', cls: 'primary', onClick: el => { const v = parseMmss($('#usset', el).value); if (v == null) return false; US.clock.base = v; if (US.clock.run) US.clock.since = Date.now(); usChanged(true); } }] });
+  else if (act === 'ustask') { US.cur = +a.dataset.i; drawSession(); }
+  else if (act === 'usnext') { if (US.cur < US.study.tasks.length - 1) { US.cur++; drawSession(); } }
+  else if (act === 'ustaskgo' && task) {
+    if (US.taskRun === task.id) usStopTask();
+    else { usStopTask(); if (!US.clock.run) usClock(true); const tr = usTr(task.id); tr.startS = Math.round(usNow()); tr.endS = null; tr.timeMs = 0; US.taskRun = task.id; }
+    usChanged(true);
+  }
+  else if (act === 'usout' && task) { const tr = usTr(task.id); if (US.taskRun === task.id) usStopTask(); tr.outcome = tr.outcome === a.dataset.v ? null : a.dataset.v; usChanged(true); }
+  else if (act === 'usseq' && task) { const tr = usTr(task.id); tr.seq = tr.seq === +a.dataset.v ? null : +a.dataset.v; usChanged(true); }
+  else if (act === 'uskind') { US.kind = a.dataset.k; $$('.kinds button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === US.kind)); $('#usnote').focus(); }
+  else if (act === 'usadd') usAddNote();
+  else if (act === 'usndel') { US.r.notes = US.r.notes.filter(n => n.id !== a.dataset.id); usChanged(true); }
+  else if (act === 'usnedit') {
+    const n = US.r.notes.find(x => x.id === a.dataset.id); if (!n) return;
+    modal({ title: 'Edit note', body: `<div class="stack"><div><label class="f" for="ne-t">Text</label><textarea id="ne-t" rows="4">${esc(n.text)}</textarea></div>
+      <div class="row" style="gap:1rem"><label class="small row" style="gap:.35rem">Kind <select id="ne-k" style="width:auto">${UT_KINDS.map(([k, l]) => `<option value="${k}" ${n.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="small row" style="gap:.35rem">Task <select id="ne-task" style="width:auto"><option value="">None</option>${US.study.tasks.map((t, i) => `<option value="${esc(t.id)}" ${n.taskId === t.id ? 'selected' : ''}>Task ${i + 1}</option>`).join('')}</select></label>
+      <label class="small row" style="gap:.35rem">Tag <select id="ne-g" style="width:auto"><option value="">No tag</option>${(US.study.tags || []).concat(n.tag && !(US.study.tags || []).includes(n.tag) ? [n.tag] : []).map(g => `<option ${n.tag === g ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select></label>
+      <label class="small row" style="gap:.35rem">Time <input type="text" id="ne-time" value="${mmss(n.t)}" style="width:6rem"></label></div></div>`,
+      actions: [{ label: 'Cancel' }, { label: 'Save', cls: 'primary', onClick: el => { const tx = $('#ne-t', el).value.trim(), tm = parseMmss($('#ne-time', el).value); if (!tx || tm == null) return false;
+        Object.assign(n, { text: tx.slice(0, 2000), kind: $('#ne-k', el).value, taskId: $('#ne-task', el).value || null, tag: $('#ne-g', el).value, t: tm }); usChanged(true); } }] });
+  }
+  else if (act === 'uscopy' && task) { const lang = US.r.lang; copyText(a.dataset.what === 'url' ? utUrl(US.study, task, lang) : L(task.text, lang)); }
+  else if (act === 'usqlink') {
+    const go = () => copyText(studyLink(US.sid, US.r.lang) + '&session=' + encodeURIComponent(US.r.id));
+    if (US.r.id && !US.dirty) go(); else { usSave().then(() => { if (US.r.id) go(); else toast('Couldn’t save the session yet. Try again in a moment.', 4000); }); }
+  }
+  else if (act === 'usfinish') { usStopTask(); usClock(false); US.dirty = true; usLocal(); const sid = US.sid; usSave().then(() => { if (!US.err) { toast('Session saved'); location.hash = `#/results/${sid}/participants`; } else toast('Not saved yet. Your notes are kept in this browser; try again in a moment.', 5000); }); }
+  else return false;
+  return true;
+}
+document.addEventListener('input', e => {
+  if (!US || !$('#usclock')) return; const el = e.target.closest('[data-us]'); if (!el) return;
+  const k = el.dataset.us;
+  if (k === 'label') { US.r.label = el.value.slice(0, 60); usChanged(); }
+  else if (k === 'comment') { US.r.comment = el.value; usChanged(); }
+});
+document.addEventListener('change', e => {
+  if (!US || !$('#usclock')) return; const el = e.target.closest('[data-us]'); if (!el) return;
+  if (el.dataset.us === 'lang') { US.r.lang = el.value; usChanged(true); }
+  else if (el.dataset.us === 'tag') US.tag = el.value;
+});
+document.addEventListener('keydown', e => {
+  if (e.target && e.target.id === 'usnote' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); usAddNote(); }
+});
+
+/* ---------- analysis ---------- */
+const SUS_GRADES = [[84.1, 'A+'], [80.8, 'A'], [78.9, 'A−'], [77.2, 'B+'], [74.1, 'B'], [72.6, 'B−'], [71.1, 'C+'], [65, 'C'], [62.7, 'C−'], [51.7, 'D'], [0, 'F']];
+const susGrade = m => (SUS_GRADES.find(g => m >= g[0]) || SUS_GRADES[SUS_GRADES.length - 1])[1];
+const SEVS = [[1, 'Cosmetic'], [2, 'Minor'], [3, 'Major'], [4, 'Critical']];
+function meanCI(vals) { const st = statLine(vals); const h = st.n > 1 ? tCrit(st.n) * st.sd / Math.sqrt(st.n) : 0; return { n: st.n, mean: st.mean, lo: st.mean - h, hi: st.mean + h }; }
+function geoMean(secs) { const v = secs.filter(x => x > 0); if (!v.length) return null; const logs = v.map(Math.log), m = meanCI(logs); return { n: v.length, mean: Math.exp(m.mean), lo: Math.exp(m.lo), hi: Math.exp(m.hi) }; }
+/** Unmoderated outcome, from what the participant reported and answered (your review wins). */
+function utOutcomeUnmod(task, tr, override) {
+  if (override === 'success' || override === 'fail') return override;
+  if (tr.done === 'gaveup') return 'fail';
+  if (tr.done === 'skip' || !tr.done) return 'skip';
+  if (task.check !== 'question') return 'success';
+  if (task.answerType === 'text') {
+    const a = normAns(tr.answer), acc = String(task.accept || '').split(/\r?\n/).map(normAns).filter(Boolean);
+    return a && acc.some(x => a.includes(x)) ? 'success' : 'review';
+  }
+  return (task.correct || []).includes(tr.answer) ? 'success' : 'fail';
+}
+function analyzeUsability(study, results, segment) {
+  const pl = primaryLang(study), tasks = study.tasks || [], an0 = study.analysis || {};
+  const excluded = new Set(an0.excluded || []), over = Object.assign(Object.create(null), an0.utOverride || {});
+  const qByLink = {}; results.filter(r => r.mode === 'q' && r.link).forEach(r => { (qByLink[r.link] = qByLink[r.link] || []).push(r); });
+  const sessions = results.filter(r => r.mode !== 'q');
+  const orphans = results.filter(r => r.mode === 'q' && !sessions.some(x => x.id === r.link)).length;
+  const segOk = p => !segment || (segment.qid === '__mode' ? p.mode === segment.value : String((p.r.answers || {})[segment.qid] ?? '') === String(segment.value));
+  let nMod = 0, nUn = 0;
+  const people = sessions.map(r0 => {
+    const q = (qByLink[r0.id] || []).sort((a, b) => String(a.submitted).localeCompare(String(b.submitted)));
+    const r = Object.assign({}, r0, { answers: Object.assign({}, r0.answers, ...q.map(x => x.answers || {})), comment: [r0.comment, ...q.map(x => x.comment)].filter(Boolean).join('\n\n') });
+    const mode = r0.mode === 'mod' ? 'mod' : 'unmod';
+    const name = mode === 'mod' ? (r0.label || `Session ${++nMod}`) : `Online ${++nUn}`;
+    const list = (r.tasks || []).filter(tr => tasks.some(t => t.id === tr.taskId));
+    const outs = list.map(tr => { const t = tasks.find(x => x.id === tr.taskId); return mode === 'mod' ? (tr.outcome || null) : utOutcomeUnmod(t, tr, over[r0.id + ':' + tr.taskId]); });
+    const p = { r, mode, name, list, outs, hasQ: q.length > 0, included: !excluded.has(r0.id), notes: mode === 'mod' ? (r0.notes || []) : [] };
+    p.inSegment = segOk(p);
+    p.sus = susScore((r.answers || {}).__sus);
+    const att = outs.filter(o => o && o !== 'skip');
+    p.nOk = outs.filter(o => o === 'success').length; p.nHelp = outs.filter(o => o === 'help').length; p.nAtt = att.length;
+    p.time = mode === 'mod' ? (r0.durationSec || 0) : list.reduce((a, tr) => a + (tr.timeMs || 0), 0) / 1000;   // session clock, or time spent on the tasks
+    const seqs = list.map(tr => tr.seq).filter(Boolean); p.seq = seqs.length ? seqs.reduce((a, b) => a + b, 0) / seqs.length : null;
+    p.flags = [];
+    if (mode === 'unmod') {
+      const tms = list.filter(tr => tr.done === 'done').map(tr => tr.timeMs / 1000);
+      if (tms.length && median(tms) < 8) p.flags.push('Very fast');
+      if (list.length && list.filter(tr => tr.done === 'gaveup').length > list.length / 2) p.flags.push('Gave up on most');
+    }
+    const su = (r.answers || {}).__sus; if (Array.isArray(su) && su.every(v => v) && new Set(su).size === 1) p.flags.push('Same SUS answer throughout');
+    return p;
+  });
+  const inc = people.filter(p => p.included && p.inSegment);
+  const T_ = tasks.map(t => ({ task: t, n: 0, out: { success: 0, help: 0, fail: 0, review: 0, skip: 0 }, okTimes: [], seqs: [], answers: [], comments: [], notes: [] }));
+  const byTask = Object.fromEntries(T_.map(x => [x.task.id, x]));
+  inc.forEach(p => p.list.forEach((tr, k) => {
+    const x = byTask[tr.taskId], o = p.outs[k]; if (!o) return;
+    x.out[o]++; if (o !== 'skip') x.n++;
+    if ((o === 'success' || o === 'help') && tr.timeMs > 0) x.okTimes.push(tr.timeMs / 1000);
+    if (tr.seq) x.seqs.push(tr.seq);
+    if (p.mode === 'unmod' && x.task.check === 'question' && tr.done === 'done') x.answers.push({ p, tr, o, auto: utOutcomeUnmod(x.task, tr) });
+    if (tr.comment) x.comments.push({ p, text: tr.comment });
+  }));
+  inc.forEach(p => p.notes.forEach(nt => { if (nt.taskId && byTask[nt.taskId]) byTask[nt.taskId].notes.push({ p, n: nt }); }));
+  T_.forEach(x => {
+    x.success = x.n ? x.out.success / x.n : 0; x.ci = waldCI(x.out.success, x.n);
+    x.successAny = x.n ? (x.out.success + x.out.help) / x.n : 0;
+    x.seq = meanCI(x.seqs); x.time = geoMean(x.okTimes);
+  });
+  const sus = inc.map(p => p.sus).filter(v => v != null);
+  const seqAll = inc.map(p => p.seq).filter(v => v != null);
+  const review = T_.reduce((a, x) => a + x.out.review, 0);
+  // findings: issues grouped by you, with who ran into them
+  const modInc = inc.filter(p => p.mode === 'mod');
+  const noteIndex = Object.create(null); people.forEach(p => p.notes.forEach(nt => { noteIndex[p.r.id + ':' + nt.id] = { p, n: nt }; }));
+  const findings = (Array.isArray(an0.findings) ? an0.findings : []).filter(f => f && typeof f === 'object').map(f => {
+    f.sev = [1, 2, 3, 4].includes(+f.sev) ? +f.sev : 2; f.title = String(f.title || ''); f.rec = String(f.rec || ''); f.id = String(f.id || uid('f'));   // your own data, but typed before use all the same
+    f.notes = (Array.isArray(f.notes) ? f.notes : []).filter(k => typeof k === 'string');
+    const refs = f.notes.map(k => noteIndex[k]).filter(Boolean).filter(x => x.p.included && x.p.inSegment);
+    const who = new Set(refs.map(x => x.p.r.id));
+    const taskIds = [...new Set(refs.map(x => x.n.taskId).filter(Boolean))];
+    return { f, refs, who, taskIds, nWho: who.size };
+  }).sort((a, b) => b.nWho - a.nWho || (b.f.sev || 0) - (a.f.sev || 0));
+  const inFinding = new Set(findings.flatMap(x => x.f.notes));
+  return { study, plang: pl, tasks: T_, people, incPeople: inc, N: inc.length, total: sessions.length, orphans, modInc,
+    nMod: inc.filter(p => p.mode === 'mod').length, nUnmod: inc.filter(p => p.mode === 'unmod').length,
+    sus: meanCI(sus), susVals: sus, seq: meanCI(seqAll), review, findings, inFinding, noteIndex };
+}
+
+/* ---------- results tabs ---------- */
+function utBar(out, n) {
+  const parts = UT_OUTCOMES.filter(([k]) => out[k]), tot = parts.reduce((a, [k]) => a + out[k], 0) || 1;
+  return `<div class="obar" role="img" aria-label="${parts.map(([k, l]) => `${l} ${out[k]}`).join(', ')}">${parts.map(([k, l, c]) => `<i style="width:${out[k] / tot * 100}%;background:${c}" data-tip="<b>${l}</b>: ${out[k]}"></i>`).join('')}</div>`;
+}
+const utLegend = () => `<div class="olegend">${UT_OUTCOMES.map(([, l, c]) => `<span><i style="background:${c}"></i>${l}</span>`).join('')}</div>`;
+const modeBadge = m => m === 'mod' ? '<span class="badge type">Moderated</span>' : '<span class="badge">On their own</span>';
+function utOverview() {
+  const an = A.an, s = A.study;
+  if (!an.total) return `<div class="panel" style="text-align:center;padding:3rem"><h2>No sessions or responses yet</h2><p class="muted">Run a moderated session, or share the participant link so people can do the tasks on their own.</p>
+    <div class="row" style="justify-content:center"><a class="btn primary" href="#/session/${esc(s.id)}/new">${icon('plus')} Run a session</a><button class="btn" data-act="copylink" data-id="${esc(s.id)}">${icon('copy')} Copy participant link</button></div></div>`;
+  const avg = an.tasks.filter(x => x.n).reduce((a, x, _, arr) => a + x.success / arr.length, 0);
+  const anySeq = an.tasks.some(x => x.seq.n), anyTime = an.tasks.some(x => x.time);
+  return `<div class="stack">
+    ${an.review ? `<div class="notice warn"><b>${an.review} answer${an.review === 1 ? '' : 's'} need${an.review === 1 ? 's' : ''} your review.</b> They didn’t match an accepted answer, so they count as failures until you mark them. <a href="#" data-act="uttask" data-i="${an.tasks.findIndex(x => x.out.review)}">Review them</a></div>` : ''}
+    <div class="kpi"><div class="k"><b>${an.N}</b><span>participants${an.nMod && an.nUnmod ? ` (${an.nMod} moderated, ${an.nUnmod} on their own)` : an.nMod ? ' (moderated)' : ' (on their own)'}</span></div>
+      <div class="k"><b>${pct(avg)}</b><span>average task success</span></div>
+      <div class="k"><b>${an.seq.n ? an.seq.mean.toFixed(1) : '–'}</b><span>average ease rating (out of 7)</span></div>
+      <div class="k"><b>${an.sus.n ? `${an.sus.mean.toFixed(0)} <small style="font-size:1rem">${susGrade(an.sus.mean)}</small>` : '–'}</b><span>SUS score${an.sus.n ? ` (${an.sus.n} answered)` : ''}</span></div>
+      <div class="k"><b>${an.findings.length}</b><span>findings</span></div></div>
+    <div class="panel"><div class="row" style="margin-bottom:.8rem"><h3 class="grow" style="margin:0">Results by task</h3>${utLegend()}</div>
+    <div class="tablewrap" style="border:0"><table class="t"><thead><tr><th>Task</th><th style="min-width:180px">Outcomes</th><th class="num">Success</th><th style="min-width:130px">Range (95%)</th><th class="num" title="Including success with help">With help</th>${anySeq ? '<th class="num">Ease (1–7)</th>' : ''}${anyTime ? '<th class="num" title="Geometric mean of successful attempts">Typical time</th>' : ''}<th class="num">Issues noted</th></tr></thead><tbody>
+    ${an.tasks.map((x, i) => `<tr><td style="min-width:220px;max-width:360px"><a href="#" data-act="uttask" data-i="${i}">${i + 1}. ${esc(L(x.task.text, an.plang).slice(0, 140))}</a></td>
+      <td>${x.n + x.out.skip ? utBar(x.out, x.n) : '<span class="muted small">no data</span>'}</td><td class="num"><b>${x.n ? pct(x.success) : '–'}</b></td>
+      <td>${x.n ? ciHTML(x) + `<span class="tiny muted">${pct(x.ci[0])}–${pct(x.ci[1])}</span>` : ''}</td><td class="num">${x.n ? pct(x.successAny) : '–'}</td>
+      ${anySeq ? `<td class="num">${x.seq.n ? `<span style="${x.seq.mean < 5 ? 'color:var(--danger);font-weight:700' : ''}">${x.seq.mean.toFixed(1)}</span>` : '–'}</td>` : ''}
+      ${anyTime ? `<td class="num">${x.time ? fmtDur(x.time.mean) : '–'}</td>` : ''}<td class="num">${x.notes.filter(z => z.n.kind === 'issue').length || '–'}</td></tr>`).join('')}</tbody></table></div>
+    <p class="tiny muted" style="margin:.6rem 0 0"><b>Success</b>: completed without help, among those who attempted the task. <b>Range</b>: where the true rate likely lies with this many participants (adjusted Wald, 95%); with 5 to 8 people it’s wide, so read it as a direction. <b>Ease</b>: Single Ease Question; around 5.5 is typical, under 5 points to a hard task. <b>Typical time</b>: geometric mean of successful attempts, which resists the odd very slow one.</p></div>
+    ${an.sus.n ? utSusPanel() : ''}
+    ${commentsHTML()}</div>`;
+}
+function utSusPanel() {
+  const an = A.an, m = an.sus, adj = x => x >= 85 ? 'Excellent' : x >= 72 ? 'Good' : x >= 52 ? 'OK' : x >= 38 ? 'Poor' : 'Awful';
+  const bands = [[0, 50, 'Under 50'], [50, 68, '50–67'], [68, 80, '68–79'], [80, 101, '80 and up']].map(([a, b, l]) => [l, an.susVals.filter(x => x >= a && x < b).length]);
+  return `<div class="panel"><h3>System Usability Scale</h3><div class="kpi" style="margin-bottom:.8rem"><div class="k"><b>${m.mean.toFixed(1)}</b><span>mean SUS score (0–100)</span></div>
+    <div class="k"><b>${m.n > 1 ? `${Math.max(0, m.lo).toFixed(0)}–${Math.min(100, m.hi).toFixed(0)}` : '–'}</b><span>likely range (95%)</span></div><div class="k"><b>${susGrade(m.mean)}</b><span>grade (Sauro–Lewis curve)</span></div><div class="k"><b>${adj(m.mean)}</b><span>adjective rating</span></div></div>
+    ${hbars(bands, an.susVals.length)}<p class="tiny muted" style="margin:.4rem 0 0">68 is the average across hundreds of studies (grade C). Moderated participants answer it through their questionnaire link.</p></div>`;
+}
+function utTaskTab() {
+  const an = A.an, i = Math.min(A.utTask || 0, an.tasks.length - 1), x = an.tasks[i], pl = an.plang;
+  if (!x) return '<p class="muted">No tasks.</p>';
+  if (!an.total) return noResponsesHTML();
+  const t = x.task, seqHist = [1, 2, 3, 4, 5, 6, 7].map(v => [String(v), x.seqs.filter(s => s === v).length]);
+  const optLabel = id => L(((t.options || []).find(o => o.id === id) || {}).label, pl) || '(removed choice)';
+  return `<div class="stack">
+    <div class="row noprint"><label class="small row" style="gap:.4rem">Task <select data-act="utselect" style="width:auto;max-width:600px">${an.tasks.map((y, k) => `<option value="${k}" ${k === i ? 'selected' : ''}>${k + 1}. ${esc(L(y.task.text, pl).slice(0, 90))}</option>`).join('')}</select></label></div>
+    <div class="panel"><h2 style="margin-bottom:.3rem;white-space:pre-wrap">${esc(L(t.text, pl))}</h2>
+      ${t.notes ? `<p class="small muted" style="white-space:pre-wrap">Your notes: ${esc(t.notes)}</p>` : ''}
+      ${x.n + x.out.skip ? `<div style="max-width:640px">${utBar(x.out, x.n)}</div><div style="margin-top:.5rem">${utLegend()}</div>
+      <p class="small" style="margin:.8rem 0 0">Success <b>${pct(x.success)}</b> (likely ${pct(x.ci[0])}–${pct(x.ci[1])}) · ${pct(x.successAny)} including with help · ${x.n} attempted${x.time ? ` · typical time ${fmtDur(x.time.mean)}` : ''}${x.seq.n ? ` · ease ${x.seq.mean.toFixed(1)}/7` : ''}</p>` : '<p class="muted">No data for this task.</p>'}</div>
+    ${x.seqs.length ? `<div class="panel"><h3>Ease ratings <span class="hint">1 very difficult · 7 very easy</span></h3>${hbars(seqHist, x.seqs.length)}</div>` : ''}
+    ${x.answers.length ? `<div class="panel"><h3>Answers to the check question <span class="hint">${esc(L(t.question, pl))}</span></h3>
+      <p class="hint" style="margin-top:-.3rem">Mark an answer right or wrong to override the automatic scoring. Your decisions are saved with the study.</p>
+      <div class="tablewrap" style="border:0"><table class="t"><thead><tr><th>Participant</th><th>Answer</th><th>Scored</th><th></th></tr></thead><tbody>
+      ${x.answers.sort((a, b) => (a.o === 'review' ? -1 : 0) - (b.o === 'review' ? -1 : 0)).map(z => `<tr><td class="small">${esc(z.p.name)}</td><td>${esc(t.answerType === 'text' ? z.tr.answer : optLabel(z.tr.answer)) || '<span class="muted">(empty)</span>'}</td>
+        <td><span class="olegend"><span><i style="background:${utOutColor(z.o)}"></i>${(UT_OUTCOMES.find(o => o[0] === z.o) || [])[1]}</span></span>${z.o !== z.auto ? ' <span class="tiny muted">(your review)</span>' : ''}</td>
+        <td class="num"><button class="btn sm" data-act="utover" data-k="${esc(z.p.r.id + ':' + t.id)}" data-v="success" title="Count as right">✓</button> <button class="btn sm" data-act="utover" data-k="${esc(z.p.r.id + ':' + t.id)}" data-v="fail" title="Count as wrong">✗</button>${z.o !== z.auto ? ` <button class="btn sm ghost" data-act="utover" data-k="${esc(z.p.r.id + ':' + t.id)}" data-v="" title="Back to automatic">Reset</button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
+    ${x.notes.length ? `<div class="panel"><h3>Session notes on this task <span class="hint">${x.notes.length}</span></h3>${utNotesTable(x.notes)}</div>` : ''}
+    ${x.comments.length ? `<div class="panel"><h3>Participants’ comments <span class="hint">${x.comments.length}</span></h3><ul class="small" style="margin:0;padding-left:1.1em">${x.comments.map(c => `<li style="margin-bottom:.35rem">${esc(c.text)} <span class="tiny muted">(${esc(c.p.name)})</span></li>`).join('')}</ul></div>` : ''}
+    <div class="panel"><h3>Each participant</h3><div class="tablewrap" style="border:0"><table class="t"><thead><tr><th>Participant</th><th>Outcome</th><th class="num">Time</th><th class="num">Ease</th></tr></thead><tbody>
+      ${an.incPeople.map(p => { const k = p.list.findIndex(tr => tr.taskId === t.id); if (k < 0) return ''; const tr = p.list[k], o = p.outs[k];
+        return `<tr><td class="small">${esc(p.name)} ${modeBadge(p.mode)}</td><td>${o ? `<span class="olegend"><span><i style="background:${utOutColor(o)}"></i>${UT_OUTCOMES.find(z => z[0] === o)[1]}</span></span>` : '<span class="muted small">not recorded</span>'}${tr.done === 'gaveup' ? ' <span class="tiny muted">(gave up)</span>' : ''}</td><td class="num">${tr.timeMs ? fmtDur(tr.timeMs / 1000) : '–'}</td><td class="num">${tr.seq || '–'}</td></tr>`; }).join('')}</tbody></table></div></div></div>`;
+}
+function utNotesTable(list, opts = {}) {
+  const s = A.study, pl = A.an.plang;
+  return `<div class="tablewrap" style="border:0"><table class="t"><thead><tr>${opts.select ? '<th></th>' : ''}<th>Who</th><th class="num">Time</th>${opts.task !== false ? '<th>Task</th>' : ''}<th>Note</th></tr></thead><tbody>
+    ${list.map(({ p, n }) => { const ti = s.tasks.findIndex(t => t.id === n.taskId), key = p.r.id + ':' + n.id;
+      return `<tr>${opts.select ? `<td><input type="checkbox" data-act="utnsel" data-k="${esc(key)}" ${A.utSel.has(key) ? 'checked' : ''} aria-label="Select note"></td>` : ''}<td class="small" style="white-space:nowrap">${esc(p.name)}</td><td class="num small">${mmss(n.t)}</td>${opts.task !== false ? `<td class="small">${ti >= 0 ? 'T' + (ti + 1) : '–'}</td>` : ''}
+        <td><span class="kb ${esc(n.kind)}">${esc((UT_KINDS.find(k => k[0] === n.kind) || UT_KINDS[0])[1])}</span>${n.tag ? `<span class="chip" style="font-size:.72rem;padding:.05em .45em">${esc(n.tag)}</span> ` : ''}${esc(n.text)}${opts.select && A.an.inFinding.has(key) ? ' <span class="tiny muted">· in a finding</span>' : ''}</td></tr>`; }).join('')}</tbody></table></div>`;
+}
+function utAllNotes() { return A.an.incPeople.flatMap(p => p.notes.map(n => ({ p, n }))).sort((a, b) => a.p.name.localeCompare(b.p.name, undefined, { numeric: true }) || a.n.t - b.n.t); }
+function utFindingsTab() {
+  const an = A.an, s = A.study, f0 = A.utFilter;
+  const all = utAllNotes();
+  if (!an.modInc.length && !an.findings.length) return `<div class="panel" style="text-align:center;padding:2.5rem"><h2>No session notes yet</h2><p class="muted">Findings come from the notes you take during moderated sessions. You can also add a finding by hand, for example from what you saw in online responses.</p>
+    <div class="row" style="justify-content:center"><a class="btn primary" href="#/session/${esc(s.id)}/new">${icon('plus')} Run a session</a><button class="btn" data-act="utfnew">${icon('plus')} Add a finding</button></div></div>`;
+  const shown = all.filter(({ p, n }) => (f0.kind === 'all' || n.kind === f0.kind || (f0.kind === 'issue+' && (n.kind === 'issue' || n.kind === 'obs'))) && (!f0.task || n.taskId === f0.task) && (f0.sorted || !an.inFinding.has(p.r.id + ':' + n.id)));
+  const nm = an.modInc.length;
+  return `<div class="stack">
+    <div class="panel"><div class="row" style="margin-bottom:.6rem"><h3 class="grow" style="margin:0">Findings <span class="hint">${an.findings.length}</span></h3><button class="btn sm" data-act="utfnew">${icon('plus')} Add a finding</button></div>
+      ${an.findings.length ? `<div class="tablewrap" style="border:0"><table class="t fnd"><thead><tr><th>Severity</th><th>Finding</th><th class="num">Participants</th><th title="One square per moderated participant; filled when they ran into it">Who</th><th>Tasks</th><th></th></tr></thead><tbody>
+      ${an.findings.map(x => `<tr><td><span class="sev sev${x.f.sev || 2}">${(SEVS.find(v => v[0] === (x.f.sev || 2)) || SEVS[1])[1]}</span></td>
+        <td><b>${esc(x.f.title)}</b>${x.f.rec ? `<div class="small muted" style="white-space:pre-wrap">→ ${esc(x.f.rec)}</div>` : ''}${x.refs.length ? `<details class="small" style="margin-top:.3rem"><summary style="cursor:pointer">${x.refs.length} note${x.refs.length === 1 ? '' : 's'}</summary><ul style="margin:.3rem 0 0;padding-left:1.1em">${x.refs.map(z => `<li>${esc(z.n.text)} <span class="tiny muted">(${esc(z.p.name)}, ${mmss(z.n.t)})</span> <button class="btn sm ghost" data-act="utfunlink" data-f="${esc(x.f.id)}" data-k="${esc(z.p.r.id + ':' + z.n.id)}" title="Remove from this finding">${icon('x', 'Remove')}</button></li>`).join('')}</ul></details>` : ''}</td>
+        <td class="num">${nm ? `<b>${x.nWho}</b> of ${nm}` : '–'}</td><td><div class="rainbow">${an.modInc.map(p => `<i class="${x.who.has(p.r.id) ? 'on' : ''}" data-tip="${esc(p.name)}"></i>`).join('')}</div></td>
+        <td class="small">${x.taskIds.map(id => 'T' + (s.tasks.findIndex(t => t.id === id) + 1)).join(', ') || '–'}</td>
+        <td class="num" style="white-space:nowrap"><button class="btn sm ghost" data-act="utfedit" data-f="${esc(x.f.id)}">${icon('edit', 'Edit')}</button><button class="btn sm ghost danger" data-act="utfdel" data-f="${esc(x.f.id)}">${icon('trash', 'Delete')}</button></td></tr>`).join('')}</tbody></table></div>
+      <p class="tiny muted" style="margin:.5rem 0 0">Sorted by how many participants ran into each finding, then severity. Severity: <b>Critical</b> stops people completing a task, <b>Major</b> causes serious delay or errors, <b>Minor</b> slows or annoys, <b>Cosmetic</b> is noticed but harmless.</p>`
+      : '<p class="muted small" style="margin:0">No findings yet. Select notes below that describe the same problem, then group them into a finding.</p>'}</div>
+    <div class="panel"><h3>Notes to sort</h3>
+      <div class="row small" style="gap:.8rem;margin-bottom:.6rem">
+        <label class="row" style="gap:.35rem">Show <select data-act="utfkind" style="width:auto">${[['issue', 'Issues'], ['issue+', 'Issues and observations'], ['quote', 'Quotes'], ['pos', 'Positives'], ['all', 'All notes']].map(([v, l]) => `<option value="${v}" ${f0.kind === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label class="row" style="gap:.35rem">Task <select data-act="utftask" style="width:auto"><option value="">All</option>${s.tasks.map((t, i) => `<option value="${esc(t.id)}" ${f0.task === t.id ? 'selected' : ''}>Task ${i + 1}</option>`).join('')}</select></label>
+        <label class="check"><input type="checkbox" data-act="utfsorted" ${f0.sorted ? 'checked' : ''}><span>Include notes already in a finding</span></label></div>
+      <div class="row" style="margin-bottom:.6rem;gap:.4rem" id="utselbar">${utSelBar()}</div>
+      ${shown.length ? utNotesTable(shown, { select: true }) : '<p class="muted small" style="margin:0">Nothing to sort here.</p>'}</div></div>`;
+}
+function utSelBar() {
+  const n = A.utSel.size, an = A.an;
+  return `<span class="small muted">${n ? `${n} selected` : 'Select notes that describe the same problem.'}</span>
+    <button class="btn sm primary" data-act="utfgroup" ${n ? '' : 'disabled'}>${icon('plus')} New finding from selected</button>
+    ${an.findings.length ? `<select data-act="utfadd" style="width:auto" ${n ? '' : 'disabled'}><option value="">Add to a finding…</option>${an.findings.map(x => `<option value="${esc(x.f.id)}">${esc(x.f.title.slice(0, 70))}</option>`).join('')}</select>` : ''}
+    ${n ? '<button class="btn sm ghost" data-act="utfclear">Clear</button>' : ''}`;
+}
+function utFindingDialog(f, keys) {
+  const isNew = !f, src = keys ? keys.map(k => A.an.noteIndex[k]).filter(Boolean) : [];
+  f = f || { id: uid('f'), title: src.length === 1 ? src[0].n.text.slice(0, 120) : '', sev: 2, rec: '', notes: [] };
+  modal({ title: isNew ? 'New finding' : 'Edit finding', wide: true, body: `<div class="stack">${src.length ? `<ul class="small muted" style="margin:0;padding-left:1.1em;max-height:9rem;overflow:auto">${src.map(z => `<li>${esc(z.n.text)} (${esc(z.p.name)})</li>`).join('')}</ul>` : ''}
+    <div><label class="f" for="uf-t">Finding <span class="hint">the problem, in a sentence</span></label><input type="text" id="uf-t" value="${esc(f.title)}" maxlength="300" placeholder="e.g. People don’t see the “Complaints” link in the footer"></div>
+    <div><span class="f">Severity</span><div class="row">${SEVS.map(([v, l]) => `<label class="check"><input type="radio" name="uf-sev" value="${v}" ${+f.sev === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div></div>
+    <div><label class="f" for="uf-r">Recommendation <span class="hint">optional</span></label><textarea id="uf-r" rows="2" maxlength="2000">${esc(f.rec || '')}</textarea></div></div>`,
+    actions: [{ label: 'Cancel' }, { label: isNew ? 'Create' : 'Save', cls: 'primary', onClick: el => {
+      const title = $('#uf-t', el).value.trim(); if (!title) { $('#uf-t', el).focus(); return false; }
+      f.title = title; f.sev = +(($('input[name="uf-sev"]:checked', el) || {}).value || 2); f.rec = $('#uf-r', el).value.trim();
+      if (keys) f.notes = [...new Set((f.notes || []).concat(keys))];
+      const list = A.study.analysis.findings = A.study.analysis.findings || [];
+      if (isNew) list.push(f);
+      A.utSel = new Set(); saveAnalysis(); recompute(); drawResults(); } }] });
+  setTimeout(() => { const i = $('#uf-t'); i && i.focus(); }, 30);
+}
+function utNotesTab() {
+  const an = A.an, s = A.study, f0 = A.utNF;
+  const q = (f0.q || '').toLowerCase();
+  const list = utAllNotes().filter(({ p, n }) => (!f0.kind || n.kind === f0.kind) && (!f0.task || n.taskId === f0.task) && (!f0.tag || n.tag === f0.tag) && (!f0.who || p.r.id === f0.who) && (!q || n.text.toLowerCase().includes(q)));
+  const tags = [...new Set(utAllNotes().map(z => z.n.tag).filter(Boolean))];
+  if (!an.modInc.length) return '<div class="panel"><p class="muted" style="margin:0">Notes come from moderated sessions. None yet.</p></div>';
+  return `<div class="stack"><div class="panel"><div class="row small" style="gap:.8rem">
+      <label class="row" style="gap:.35rem">Kind <select data-act="utnf" data-f="kind" style="width:auto"><option value="">All</option>${UT_KINDS.map(([k, l]) => `<option value="${k}" ${f0.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="row" style="gap:.35rem">Task <select data-act="utnf" data-f="task" style="width:auto"><option value="">All</option>${s.tasks.map((t, i) => `<option value="${esc(t.id)}" ${f0.task === t.id ? 'selected' : ''}>Task ${i + 1}</option>`).join('')}</select></label>
+      ${tags.length ? `<label class="row" style="gap:.35rem">Tag <select data-act="utnf" data-f="tag" style="width:auto"><option value="">All</option>${tags.map(g => `<option ${f0.tag === g ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select></label>` : ''}
+      <label class="row" style="gap:.35rem">Participant <select data-act="utnf" data-f="who" style="width:auto"><option value="">All</option>${an.modInc.map(p => `<option value="${esc(p.r.id)}" ${f0.who === p.r.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
+      <input type="search" data-act="utnq" placeholder="Search notes" value="${esc(f0.q || '')}" style="width:14rem" aria-label="Search notes"><span class="muted">${list.length} note${list.length === 1 ? '' : 's'}</span></div></div>
+    <div class="panel" id="utnlist">${list.length ? utNotesTable(list) : '<p class="muted small" style="margin:0">No notes match.</p>'}</div></div>`;
+}
+function utParticipants() {
+  const an = A.an, s = A.study;
+  const flagged = an.people.filter(p => p.flags.length && p.included).length;
+  const qs = (s.questions || []).filter(q => q.type === 'choice');
+  return `<div class="stack"><div class="row"><a class="btn primary" href="#/session/${esc(s.id)}/new">${icon('plus')} Run a session</a><span class="grow"></span></div>
+    ${an.total ? participantsIntro(flagged) + `<div class="tablewrap"><table class="t"><thead><tr><th></th><th>Participant</th><th>Date</th><th>Lang</th><th class="num" title="Moderated: session clock. On their own: time on the tasks">Time</th><th class="num">Success</th><th class="num">Ease</th><th class="num">SUS</th>${qs.map(q => `<th>${esc(L(q.label, an.plang))}</th>`).join('')}<th>Flags</th><th></th></tr></thead><tbody>
+    ${an.people.map((p, i) => `<tr style="${p.included ? '' : 'opacity:.5'}${p.inSegment ? '' : ';display:none'}"><td><input type="checkbox" data-act="include" data-id="${esc(p.r.id)}" ${p.included ? 'checked' : ''} aria-label="Include ${esc(p.name)}"></td>
+      <td><b class="small">${esc(p.name)}</b><br>${modeBadge(p.mode)}${p.mode === 'mod' ? ` <span class="tiny muted">${p.notes.length} note${p.notes.length === 1 ? '' : 's'}${p.hasQ ? ' · questionnaire' : ''}</span>` : ''}${p.r.pid ? `<br><span class="tiny muted">${esc(p.r.pid)}</span>` : ''}</td>
+      <td class="small">${fmtDate(p.r.submitted)}</td><td>${esc((p.r.lang || '').toUpperCase())}</td><td class="num">${fmtDur(p.time)}</td>
+      <td class="num">${p.nOk}/${p.nAtt}${p.nHelp ? ` <span class="tiny muted">+${p.nHelp} with help</span>` : ''}</td><td class="num">${p.seq != null ? p.seq.toFixed(1) : '–'}</td><td class="num">${p.sus != null ? p.sus : '–'}</td>
+      ${qs.map(q => { const v = (p.r.answers || {})[q.id]; return `<td class="small">${v !== undefined && v !== '' ? esc(L((q.options || [])[+v], an.plang)) : '–'}</td>`; }).join('')}
+      <td>${p.flags.map(f => `<span class="flag">${esc(f)}</span>`).join('')}${p.r.comment ? `<span class="flag" style="background:var(--accent-soft);color:var(--accent-2)" data-tip="${esc(p.r.comment)}">comment</span>` : ''}</td>
+      <td style="white-space:nowrap">${p.mode === 'mod' ? `<a class="btn sm" href="#/session/${esc(s.id)}/${esc(p.r.id)}">${icon('edit')} Notes</a> ` : ''}<button class="btn sm" data-act="viewresp" data-i="${i}">${icon('eye')} View</button></td></tr>`).join('')}</tbody></table></div>
+    <details><summary class="small" style="cursor:pointer">What the flags mean</summary><ul class="small muted"><li><b>Very fast</b>: typical time under 8 seconds per task, too quick to have tried.</li><li><b>Gave up on most</b>: gave up on more than half the tasks; possibly a technical problem.</li><li><b>Same SUS answer throughout</b>: likely not reading the statements, since half are worded negatively.</li></ul></details>
+    ${an.orphans ? `<p class="small muted">${an.orphans} questionnaire${an.orphans === 1 ? '' : 's'} came in for a session that no longer exists, so ${an.orphans === 1 ? 'it’s' : 'they’re'} left out.</p>` : ''}
+    ${importRow()}` : '<p class="muted">No sessions or responses yet.</p>'}</div>`;
+}
+function utViewResponse(i) {
+  const an = A.an, p = an.people[i], r = p.r, s = A.study, pl = an.plang;
+  modal({ title: `${p.name}`, wide: true, body: `<p class="small muted">${modeBadge(p.mode)} ${fmtDate(r.submitted)} · ${esc((r.lang || '').toUpperCase())} · ${fmtDur(p.time)}${p.sus != null ? ` · SUS ${p.sus}` : ''}</p>
+    ${p.flags.length ? `<p>${p.flags.map(f => `<span class="flag">${esc(f)}</span>`).join('')}</p>` : ''}${answersListHTML(r)}${r.comment ? `<div class="notice" style="margin-bottom:1rem;white-space:pre-wrap"><b>Comment:</b> ${esc(r.comment)}</div>` : ''}
+    ${p.list.map((tr, k) => { const t = s.tasks.find(x => x.id === tr.taskId), o = p.outs[k], oo = UT_OUTCOMES.find(z => z[0] === o);
+      return `<div class="panel" style="padding:.8rem 1rem;margin-bottom:.6rem"><div class="row"><b class="grow small">${s.tasks.indexOf(t) + 1}. ${esc(L(t.text, pl).slice(0, 160))}</b>${oo ? `<span class="olegend"><span><i style="background:${oo[2]}"></i>${oo[1]}</span></span>` : '<span class="tiny muted">not recorded</span>'}</div>
+      <div class="tiny muted">${tr.timeMs ? fmtDur(tr.timeMs / 1000) : ''}${tr.seq ? ` · ease ${tr.seq}/7` : ''}${tr.done === 'gaveup' ? ' · gave up' : ''}${t.check === 'question' && tr.answer ? ` · answered “${esc(t.answerType === 'text' ? tr.answer : L(((t.options || []).find(o2 => o2.id === tr.answer) || {}).label, pl))}”` : ''}</div>
+      ${tr.comment ? `<div class="small" style="margin-top:.3rem">“${esc(tr.comment)}”</div>` : ''}</div>`; }).join('')}
+    ${p.notes.length ? `<h3 style="margin-top:1rem">Notes</h3>${utNotesTable(p.notes.map(n => ({ p, n })).sort((a, b) => a.n.t - b.n.t))}` : ''}`,
+    actions: (p.mode === 'mod' ? [{ label: 'Open notes', onClick: () => { location.hash = `#/session/${s.id}/${r.id}`; } }] : []).concat(responseActions(p)) });
+}
+function utExport() {
+  return `<div class="grid2"><div class="panel"><h3>Spreadsheets (CSV)</h3><p class="small muted">Uses the current filter and exclusions.</p><div class="stack">
+      <button class="btn" data-act="exp" data-what="ut-raw">${icon('dl')} Raw data: one row per task per participant</button>
+      <button class="btn" data-act="exp" data-what="ut-tasks">${icon('dl')} Task summary</button>
+      <button class="btn" data-act="exp" data-what="ut-findings">${icon('dl')} Findings, with who ran into them</button>
+      <button class="btn" data-act="exp" data-what="ut-notes">${icon('dl')} All session notes</button>
+      <button class="btn" data-act="exp" data-what="ut-people">${icon('dl')} Participants (SUS, questions)</button></div></div>${backupPanel()}</div>`;
+}
+Object.assign(ATOOLS.usability, {
+  reset() { A.utTask = 0; A.utSel = new Set(); A.utFilter = { kind: 'issue+', task: '', sorted: false }; A.utNF = {}; A.study.analysis.findings = A.study.analysis.findings || []; A.study.analysis.utOverride = A.study.analysis.utOverride || {}; },
+  analyze: analyzeUsability,
+  tabs: () => [['overview', 'Overview', utOverview], ['task', 'Task details', utTaskTab], ['findings', 'Findings', utFindingsTab], ['notes', 'Notes', utNotesTab], ['participants', 'Participants', utParticipants], ['export', 'Export', utExport]],
+  segments: s => [{ id: '__mode', label: { en: 'How they took part', fr: 'Mode de participation' }, options: [{ value: 'mod', label: { en: 'Moderated sessions', fr: 'Séances animées' } }, { value: 'unmod', label: { en: 'On their own', fr: 'Seuls' } }] }].concat(preQuestionSegments(s)),
+  unitText: s => TOOL_INFO.usability.unit((s.tasks || []).length),
+  sampleNote: 'Five moderated participants usually reveal most of the big problems. Success rates need more people to be precise, so read the ranges.',
+  viewResponse: utViewResponse,
+  headerActions: s => `<a class="btn sm primary" href="#/session/${esc(s.id)}/new">${icon('plus')} Run a session</a>`,
+  exportCSV(what) {
+    const an = A.an, pl = an.plang, s = A.study, out = o => (UT_OUTCOMES.find(z => z[0] === o) || [0, ''])[1];
+    const peeps = an.people.filter(p => p.inSegment);
+    if (what === 'ut-raw') {
+      const rows = [['participant', 'mode', 'response_id', 'submitted', 'language', 'included', 'task_number', 'task', 'outcome', 'success', 'time_sec', 'ease_1_7', 'gave_up', 'check_answer', 'task_comment']];
+      peeps.forEach(p => p.list.forEach((tr, k) => { const ti = s.tasks.findIndex(t => t.id === tr.taskId), t = s.tasks[ti];
+        rows.push([p.name, p.mode === 'mod' ? 'moderated' : 'unmoderated', p.r.id, p.r.submitted, p.r.lang, p.included ? 'yes' : 'no', ti + 1, L(t.text, pl), out(p.outs[k]), p.outs[k] === 'success' ? 1 : 0, tr.timeMs ? (tr.timeMs / 1000).toFixed(1) : '', tr.seq || '', tr.done === 'gaveup' ? 1 : 0,
+          t.check === 'question' ? (t.answerType === 'text' ? tr.answer || '' : L(((t.options || []).find(o => o.id === tr.answer) || {}).label, pl)) : '', tr.comment || '']); }));
+      return rows;
+    }
+    if (what === 'ut-tasks') return [['task_number', 'task', 'attempted', 'success', 'success_low_95', 'success_high_95', 'success_incl_help', 'succeeded', 'with_help', 'failed', 'needs_review', 'not_attempted', 'ease_mean', 'ease_n', 'typical_time_sec', 'issues_noted']]
+      .concat(an.tasks.map((x, i) => [i + 1, L(x.task.text, pl), x.n, x.success.toFixed(3), x.ci[0].toFixed(3), x.ci[1].toFixed(3), x.successAny.toFixed(3), x.out.success, x.out.help, x.out.fail, x.out.review, x.out.skip, x.seq.n ? x.seq.mean.toFixed(2) : '', x.seq.n, x.time ? x.time.mean.toFixed(1) : '', x.notes.filter(z => z.n.kind === 'issue').length]));
+    if (what === 'ut-findings') return [['finding', 'severity', 'recommendation', 'participants_affected', 'of_moderated', 'tasks', ...an.modInc.map(p => p.name), 'notes']]
+      .concat(an.findings.map(x => [x.f.title, (SEVS.find(v => v[0] === (x.f.sev || 2)) || SEVS[1])[1], x.f.rec || '', x.nWho, an.modInc.length, x.taskIds.map(id => 'T' + (s.tasks.findIndex(t => t.id === id) + 1)).join(' '), ...an.modInc.map(p => x.who.has(p.r.id) ? 'x' : ''), x.refs.map(z => `${z.p.name} ${mmss(z.n.t)}: ${z.n.text}`).join(' | ')]));
+    if (what === 'ut-notes') return [['participant', 'time', 'task_number', 'kind', 'tag', 'note', 'in_finding']]
+      .concat(utAllNotes().map(({ p, n }) => [p.name, mmss(n.t), n.taskId ? s.tasks.findIndex(t => t.id === n.taskId) + 1 : '', (UT_KINDS.find(k => k[0] === n.kind) || UT_KINDS[0])[1], n.tag || '', n.text, an.inFinding.has(p.r.id + ':' + n.id) ? 'yes' : '']));
+    if (what === 'ut-people') {
+      const qs = s.questions || [];
+      return [['participant', 'mode', 'response_id', 'submitted', 'language', 'included', 'time_sec', 'tasks_succeeded', 'tasks_attempted', 'ease_mean', 'sus', ...qs.map(q => L(q.label, pl)), 'comment', 'flags']]
+        .concat(peeps.map(p => [p.name, p.mode === 'mod' ? 'moderated' : 'unmoderated', p.r.id, p.r.submitted, p.r.lang, p.included ? 'yes' : 'no', Math.round(p.time), p.nOk, p.nAtt, p.seq != null ? p.seq.toFixed(2) : '', p.sus != null ? p.sus : '',
+          ...qs.map(q => { const v = (p.r.answers || {})[q.id]; return v == null || v === '' ? '' : q.type === 'choice' ? L((q.options || [])[+v], pl) : v; }), p.r.comment || '', p.flags.join('; ')]));
+    }
+  },
+  onClick(e, a, act) {
+    if ($('#usclock')) return usClick(e, a, act);
+    if ($('[data-act="save"]')) return this.editorClick(e, a, act);
+    const an0 = A.study.analysis;
+    if (act === 'uttask') { e.preventDefault(); A.utTask = Math.max(0, +a.dataset.i); A.tab = 'task'; history.replaceState(null, '', `#/results/${A.study.id}/task`); drawResults(); return true; }
+    if (act === 'utover') { const k = a.dataset.k; if (a.dataset.v) an0.utOverride[k] = a.dataset.v; else delete an0.utOverride[k]; saveAnalysis(); recompute(); const y = scrollY; drawResults(); scrollTo(0, y); return true; }
+    if (act === 'utfnew') { utFindingDialog(null, null); return true; }
+    if (act === 'utfgroup') { utFindingDialog(null, [...A.utSel]); return true; }
+    if (act === 'utfclear') { A.utSel = new Set(); const y = scrollY; drawResults(); scrollTo(0, y); return true; }
+    if (act === 'utfedit') { const f = an0.findings.find(x => x.id === a.dataset.f); if (f) utFindingDialog(f, null); return true; }
+    if (act === 'utfdel') { confirmBox('Delete this finding?', 'Its notes stay; they just go back to the notes to sort.', 'Delete', true).then(ok => { if (!ok) return; an0.findings = an0.findings.filter(x => x.id !== a.dataset.f); saveAnalysis(); recompute(); drawResults(); }); return true; }
+    if (act === 'utfunlink') { const f = an0.findings.find(x => x.id === a.dataset.f); if (f) { f.notes = f.notes.filter(k => k !== a.dataset.k); saveAnalysis(); recompute(); const y = scrollY; drawResults(); scrollTo(0, y); } return true; }
+    return false;
+  },
+  onResultsChange(el, act) {
+    const y = scrollY, redraw = () => { drawResults(); scrollTo(0, y); };
+    if (act === 'utselect') { A.utTask = +el.value; drawResults(); }
+    else if (act === 'utnsel') { el.checked ? A.utSel.add(el.dataset.k) : A.utSel.delete(el.dataset.k); $('#utselbar').innerHTML = utSelBar(); }
+    else if (act === 'utfadd' && el.value) { const f = A.study.analysis.findings.find(x => x.id === el.value); if (f) { f.notes = [...new Set(f.notes.concat([...A.utSel]))]; A.utSel = new Set(); saveAnalysis(); recompute(); redraw(); toast('Added to the finding'); } }
+    else if (act === 'utfkind') { A.utFilter.kind = el.value; redraw(); }
+    else if (act === 'utftask') { A.utFilter.task = el.value; redraw(); }
+    else if (act === 'utfsorted') { A.utFilter.sorted = el.checked; redraw(); }
+    else if (act === 'utnf') { A.utNF[el.dataset.f] = el.value; redraw(); }
+  },
+  onResultsInput(el, act) {
+    if (act !== 'utnq') return false;
+    clearTimeout(this._q); this._q = setTimeout(() => { A.utNF.q = el.value; const box = $('#utnlist'); if (!box) return; const pos = el.selectionStart; drawResults(); const i = $('[data-act="utnq"]'); if (i) { i.focus(); i.setSelectionRange(pos, pos); } }, 250);
+    return true;
+  }
+});
 
 /* =====================================================================
    SECURITY HARDENING
@@ -3582,6 +4508,25 @@ function normalizeResult(study, r) {
     }).filter(Boolean);
   } else if (tool === 'fivesec') {
     o.__viewMs = nInt(a.__viewMs, 0, 1e9) || 0;
+  } else if (tool === 'usability') {
+    out.mode = r.mode === 'mod' ? 'mod' : r.mode === 'q' ? 'q' : 'unmod';
+    if (Array.isArray(a.__sus)) o.__sus = Array.from({ length: 10 }, (_, i) => nInt(a.__sus[i], 1, 5));
+    if (out.mode === 'q') out.link = nStr(r.link, 40);
+    else {
+      const tasks = new Map((study.tasks || []).filter(t => t && t.id != null).map(t => [String(t.id), t])), done = new Set();
+      out.tasks = (Array.isArray(r.tasks) ? r.tasks : []).filter(t => isObj(t) && typeof t.taskId === 'string' && tasks.has(t.taskId) && !done.has(t.taskId) && done.add(t.taskId)).map(t => {
+        const task = tasks.get(t.taskId), x = { taskId: t.taskId, timeMs: nInt(t.timeMs, 0, 1e9) || 0, seq: nInt(t.seq, 1, 7), comment: nStr(t.comment, 3000) };
+        if (out.mode === 'mod') Object.assign(x, { outcome: ['success', 'help', 'fail', 'skip'].includes(t.outcome) ? t.outcome : null, startS: nNum(t.startS, 0, 1e6), endS: nNum(t.endS, 0, 1e6) });
+        else Object.assign(x, { done: ['done', 'gaveup', 'skip'].includes(t.done) ? t.done : null,
+          answer: task.answerType === 'text' ? nStr(t.answer, 1000) : (typeof t.answer === 'string' && idSet(task.options).has(t.answer) ? t.answer : null) });
+        return x;
+      });
+      if (out.mode === 'mod') {
+        out.label = nStr(r.label, 60); out.sessionS = nNum(r.sessionS, 0, 1e6) || 0;
+        out.notes = (Array.isArray(r.notes) ? r.notes : []).slice(0, 2000).filter(isObj).map(n => ({ id: nStr(n.id, 20), t: nNum(n.t, 0, 1e6) || 0, taskId: typeof n.taskId === 'string' && tasks.has(n.taskId) ? n.taskId : null,
+          kind: ['obs', 'issue', 'quote', 'pos'].includes(n.kind) ? n.kind : 'obs', text: nStr(n.text, 2000), tag: nStr(n.tag, 40) })).filter(n => n.id && n.text);
+      }
+    }
   } else if (tool === 'preference') {
     const opts = idSet(study.options);
     o.__pick = typeof a.__pick === 'string' && opts.has(a.__pick) ? a.__pick : null;
@@ -3630,7 +4575,7 @@ function framed() { try { return window.top !== window.self; } catch (e) { retur
 
 /* Image previews in the editor: show "not found" without inline event handlers. */
 document.addEventListener('load', e => { const t = e.target; if (t && t.classList && t.classList.contains('imgprev') && t.nextElementSibling) t.nextElementSibling.hidden = true; }, true);
-document.addEventListener('error', e => { const t = e.target; if (t && t.classList && t.classList.contains('imgprev') && t.nextElementSibling) t.nextElementSibling.hidden = false; }, true);
+document.addEventListener('error', e => { const t = e.target; if (t && t.classList && t.classList.contains('imgprev') && t.getAttribute('src') && t.nextElementSibling) t.nextElementSibling.hidden = false; }, true);
 /* =====================================================================
    ADMIN LANGUAGE (EN / FR)
    The admin pages are written in English. In French mode, every text the
@@ -4044,6 +4989,119 @@ Object.assign(FR, {
   'With fewer than about 20 responses, only large preferences are clear; read the reasons too.': 'Avec moins d’une vingtaine de réponses, seules les préférences marquées sont claires; lisez aussi les raisons.',
   'First-click results become dependable at around 20 to 30 participants; with fewer, read the success ranges.': 'Les résultats d’un test du premier clic deviennent fiables vers 20 à 30 participants; avec moins, lisez les intervalles de réussite.',
   'this website': 'this website', 'this website / ce site Web': 'this website / ce site Web', '{0} designs': '{0} conceptions', '{0} design': '{0} conception'
+});
+
+/* ----- usability test ----- */
+Object.assign(FR, {
+  'Usability test': 'Test d’utilisabilité', 'New usability test': 'Nouveau test d’utilisabilité', 'Edit usability test': 'Modifier le test d’utilisabilité',
+  'Watch people try real tasks on your site or prototype: moderated on Teams with note-taking, or on their own.': 'Observez des personnes faire de vraies tâches sur votre site ou prototype : en séance animée sur Teams avec prise de notes, ou seules.',
+  'Usability tests need the new': 'Les tests d’utilisabilité exigent le nouveau', '(version {0}). Paste it in Apps Script and deploy a new version first.': '(version {0}). Collez-le dans Apps Script et déployez d’abord une nouvelle version.',
+  'e.g. {s}': 'p. ex. {s}', 'Website or prototype': 'Site Web ou prototype', 'Start address': 'Adresse de départ', 'Start address for this task': 'Adresse de départ de cette tâche',
+  'On their own, participants open this address in a new tab for each task, unless a task has its own. A live page, a test site or a prototype link (Figma, for example) all work, as long as participants can open it without signing in.': 'Seuls, les participants ouvrent cette adresse dans un nouvel onglet pour chaque tâche, sauf si une tâche a la sienne. Une page en ligne, un site d’essai ou un lien de prototype (Figma, par exemple) conviennent, pourvu que les participants puissent l’ouvrir sans se connecter.',
+  'Write realistic scenarios with a clear end point, in your participants’ words. Give the motivation, not the steps, and avoid the exact words used on the site’s menus and buttons.': 'Rédigez des scénarios réalistes avec un point d’arrivée clair, dans les mots de vos participants. Donnez la motivation, pas les étapes, et évitez les mots exacts des menus et boutons du site.',
+  'Scenario': 'Scénario', 'Start this task at a different address': 'Commencer cette tâche à une autre adresse', 'Move up': 'Monter', 'Move down': 'Descendre',
+  'When participants are on their own, how is success judged?': 'Quand les participants sont seuls, comment juge-t-on la réussite?',
+  'They say whether they managed it': 'Ils disent s’ils ont réussi', 'They answer a question only someone who succeeded could answer': 'Ils répondent à une question à laquelle seule une personne qui a réussi peut répondre',
+  'Quick, but people often think they succeeded when they didn’t. A check question gives stronger evidence.': 'Rapide, mais les gens croient souvent avoir réussi alors que non. Une question de vérification donne une preuve plus solide.',
+  'Stronger evidence than self-report: people often think they succeeded when they didn’t.': 'Plus solide que l’auto-évaluation : les gens croient souvent avoir réussi alors que non.',
+  'Check question': 'Question de vérification', 'Answer format': 'Format de réponse', 'Multiple choice': 'Choix multiple', 'Short text answer': 'Réponse courte',
+  'Choices': 'Choix', 'one per line': 'un par ligne', 'one per line, as': 'un par ligne, sous la forme', '. Start the right answer(s) with': '. Commencez la ou les bonnes réponses par',
+  '{0} choices, {1} marked right.': '{0} choix, {1} marqué(s) comme bon(s).', '{0} choice, {1} marked right.': '{0} choix, {1} marqué(s) comme bon(s).',
+  '{0} choices, {1} marked right. Mark the right answer with *.': '{0} choix, {1} marqué(s) comme bon(s). Marquez la bonne réponse avec *.',
+  'Accepted answers': 'Réponses acceptées', 'one per line, any language. An answer counts as right if it contains one of these (case and accents ignored). Others wait for your review.': 'une par ligne, dans n’importe quelle langue. Une réponse est bonne si elle contient l’une d’elles (sans tenir compte des majuscules ni des accents). Les autres attendent votre révision.',
+  'Notes for you during moderated sessions': 'Notes pour vous pendant les séances animées', 'never shown to participants': 'jamais montrées aux participants',
+  'What success looks like, follow-up questions to ask…': 'À quoi ressemble la réussite, questions de suivi à poser…',
+  'Add tasks in bulk': 'Ajouter des tâches en lot', 'One scenario per line': 'Un scénario par ligne', 'One scenario per line, as': 'Un scénario par ligne, sous la forme', 'Add these tasks': 'Ajouter ces tâches',
+  'Moderated sessions': 'Séances animées', 'Run the session on Teams (or in person) and take notes here: task outcomes, timings, ease ratings and timestamped observations. The session clock lets you find each moment in your recording later.': 'Animez la séance sur Teams (ou en personne) et prenez vos notes ici : résultats des tâches, durées, cotes de facilité et observations horodatées. L’horloge de la séance vous permet de retrouver chaque moment dans votre enregistrement.',
+  'Note tags': 'Étiquettes de notes', 'separated by commas. Use them to sort observations by theme.': 'séparées par des virgules. Elles servent à classer les observations par thème.',
+  'Run a session': 'Animer une séance', 'Session': 'Séance', 'Works while the study is a draft, so you can run a pilot.': 'Fonctionne même si l’étude est une ébauche : vous pouvez faire un essai pilote.',
+  'Save the study to start running sessions.': 'Enregistrez l’étude pour commencer à animer des séances.', 'Take notes during a moderated session': 'Prendre des notes pendant une séance animée',
+  'After each task, ask how easy it was': 'Après chaque tâche, demander si elle était facile', '(Single Ease Question, {0}–{1}: quick and well benchmarked)': '(question unique de facilité, de {0} à {1} : rapide et bien étalonnée)',
+  'After the last task, ask the System Usability Scale (SUS)': 'Après la dernière tâche, poser l’échelle d’utilisabilité du système (SUS)', '({0} standard statements, a score out of {1})': '({0} énoncés standard, un score sur {1})',
+  'Let participants add a comment after each task': 'Permettre aux participants d’ajouter un commentaire après chaque tâche', '(on their own)': '(seuls)',
+  '(leave off when tasks build on each other)': '(à laisser décoché quand les tâches s’enchaînent)',
+  'Fixing typos is safe. Changing a task’s check question or its right answers re-scores existing responses.': 'Corriger des coquilles est sans risque. Changer la question de vérification d’une tâche ou ses bonnes réponses recalcule les réponses existantes.',
+  'Add the {s} address participants should open (under Website or prototype), or one for each task.': 'Ajoutez l’adresse ({s}) que les participants doivent ouvrir (sous Site Web ou prototype), ou une pour chaque tâche.',
+  'The {s} start address must be a full web address starting with https://': 'L’adresse de départ ({s}) doit être une adresse Web complète commençant par https://',
+  'Task {0} is missing its {s} scenario.': 'Il manque le scénario ({s}) de la tâche {0}.', 'Task {0}: the {s} address must start with https://': 'Tâche {0} : l’adresse ({s}) doit commencer par https://',
+  'Task {0} is missing its {s} check question.': 'Il manque la question de vérification ({s}) de la tâche {0}.', 'Task {0}: add at least two choices to the check question.': 'Tâche {0} : ajoutez au moins deux choix à la question de vérification.',
+  'Task {0}: mark the right answer of the check question with *.': 'Tâche {0} : marquez la bonne réponse de la question de vérification avec *.', 'Task {0}: a choice is missing its {s} text.': 'Tâche {0} : il manque le texte ({s}) d’un choix.',
+  'Task {0}: no accepted answers yet, so you’ll review every answer by hand.': 'Tâche {0} : aucune réponse acceptée pour l’instant, vous réviserez donc chaque réponse à la main.',
+  '{0} tasks is a lot for one session. Five to eight keeps people fresh, around {1} minutes moderated or {2} minutes on their own.': '{0} tâches, c’est beaucoup pour une séance. De cinq à huit gardent les gens alertes : environ {1} minutes en séance animée ou {2} minutes seuls.',
+  'e.g. How many days do you have to complain to your bank?': 'p. ex. Combien de jours avez-vous pour vous plaindre à votre banque?',
+  'What is being rated, as it fits in the sentences': 'Ce qui est évalué, tel qu’il s’insère dans les phrases',
+  // session screen
+  'Participant': 'Participant', 'Language': 'Langue', 'Start session clock': 'Démarrer l’horloge de la séance', 'Pause clock': 'Mettre l’horloge en pause', 'Resume clock': 'Reprendre l’horloge',
+  'Set the clock (to match a recording)': 'Régler l’horloge (pour l’aligner sur un enregistrement)', 'Questionnaire link': 'Lien du questionnaire',
+  'A link for this participant: SUS and your questions, saved with this session': 'Un lien pour ce participant : le SUS et vos questions, enregistrés avec cette séance', 'Finish': 'Terminer',
+  'Start the clock when you start recording: every note is stamped with the clock time, so you can find the moment in the recording.': 'Démarrez l’horloge en même temps que l’enregistrement : chaque note porte l’heure de l’horloge, ce qui permet de retrouver le moment dans l’enregistrement.',
+  'Saved': 'Enregistré', 'Saving…': 'Enregistrement…', 'Unsaved changes': 'Modifications non enregistrées', 'Not saved yet': 'Pas encore enregistré',
+  'Not saved yet: retrying (your notes are kept in this browser)': 'Pas encore enregistré : nouvel essai en cours (vos notes sont conservées dans ce navigateur)',
+  'Copy, to paste in the Teams chat': 'Copier, pour coller dans la conversation Teams', 'Check question for unmoderated participants: {s}': 'Question de vérification pour les participants seuls : {s}',
+  'Start task timer': 'Démarrer le chronomètre', 'Stop task timer': 'Arrêter le chronomètre', 'Restart task timer': 'Redémarrer le chronomètre',
+  'Outcome': 'Résultat', 'Success': 'Réussite', 'Succeeded with help': 'Réussite avec aide', 'Failed': 'Échec', 'Not attempted': 'Non tentée', 'Needs your review': 'À réviser',
+  'Ease rating': 'Cote de facilité', '“Overall, how easy or difficult was this task?” {0} very difficult – {1} very easy': '« Dans l’ensemble, cette tâche était-elle facile ou difficile? » {0} très difficile – {1} très facile',
+  'Next task →': 'Tâche suivante →', 'Overall notes about this session': 'Notes générales sur la séance', 'Context, overall impressions, technical problems…': 'Contexte, impressions générales, problèmes techniques…',
+  'Notes': 'Notes', 'Kind of note': 'Type de note', 'Observation': 'Observation', 'Issue': 'Problème', 'Quote': 'Citation', 'Positive': 'Point positif', 'No tag': 'Aucune étiquette', 'Tag': 'Étiquette',
+  'Type, then Enter. Start with ! for an issue, " for a quote, + for a positive.': 'Tapez, puis Entrée. Commencez par ! pour un problème, " pour une citation, + pour un point positif.',
+  'Add note': 'Ajouter la note', 'Linked to Task {0} at the current clock time.': 'Liée à la tâche {0}, à l’heure actuelle de l’horloge.', 'No notes yet.': 'Aucune note pour l’instant.',
+  'Edit note': 'Modifier la note', 'Text': 'Texte', 'Kind': 'Type', 'Task': 'Tâche', 'Time': 'Temps', 'None': 'Aucune',
+  'Set the session clock': 'Régler l’horloge de la séance', 'Use this to line the clock up with your recording, for example when reviewing it afterwards.': 'Servez-vous-en pour aligner l’horloge sur votre enregistrement, par exemple en le révisant après coup.',
+  'Clock time (minutes:seconds)': 'Heure de l’horloge (minutes:secondes)', 'Set': 'Régler', 'Opening the session…': 'Ouverture de la séance…',
+  'This session wasn’t found. It may have been deleted.': 'Cette séance est introuvable. Elle a peut-être été supprimée.', 'Back to results': 'Retour aux résultats',
+  'Session saved': 'Séance enregistrée', 'Not saved yet. Your notes are kept in this browser; try again in a moment.': 'Pas encore enregistrée. Vos notes sont conservées dans ce navigateur; réessayez dans un instant.',
+  'Couldn’t save the session yet. Try again in a moment.': 'Impossible d’enregistrer la séance pour l’instant. Réessayez dans un instant.',
+  'This study has no tasks yet. Add them in the editor.': 'Cette étude n’a pas encore de tâches. Ajoutez-les dans l’éditeur.', '(no scenario in this language)': '(aucun scénario dans cette langue)',
+  'T{0}': 'T{0}', 'T{0}, T{1}': 'T{0}, T{1}',
+  // results
+  'Findings': 'Constats', 'findings': 'constats', 'Notes to sort': 'Notes à classer', 'Add a finding': 'Ajouter un constat', 'New finding': 'Nouveau constat', 'Edit finding': 'Modifier le constat',
+  'Finding': 'Constat', 'the problem, in a sentence': 'le problème, en une phrase', 'e.g. People don’t see the “Complaints” link in the footer': 'p. ex. Les gens ne voient pas le lien « Plaintes » au bas de la page',
+  'Severity': 'Gravité', 'Cosmetic': 'Esthétique', 'Minor': 'Mineur', 'Major': 'Majeur', 'Critical': 'Critique', 'Recommendation': 'Recommandation', 'optional': 'facultatif', 'Create': 'Créer',
+  'Delete this finding?': 'Supprimer ce constat?', 'Its notes stay; they just go back to the notes to sort.': 'Ses notes restent; elles retournent simplement dans les notes à classer.',
+  'Who': 'Qui', 'Tasks': 'Tâches', 'One square per moderated participant; filled when they ran into it': 'Un carré par participant en séance animée; rempli quand la personne a rencontré le problème',
+  'Sorted by how many participants ran into each finding, then severity. Severity:': 'Triés selon le nombre de participants touchés, puis la gravité. Gravité :',
+  'stops people completing a task,': 'empêche de terminer une tâche,', 'causes serious delay or errors,': 'cause des retards ou des erreurs importants,', 'slows or annoys,': 'ralentit ou agace,', 'is noticed but harmless.': 'est remarqué, sans conséquence.',
+  'No findings yet. Select notes below that describe the same problem, then group them into a finding.': 'Aucun constat pour l’instant. Sélectionnez ci-dessous les notes qui décrivent le même problème, puis regroupez-les en constat.',
+  'Show': 'Afficher', 'Issues': 'Problèmes', 'Issues and observations': 'Problèmes et observations', 'Quotes': 'Citations', 'Positives': 'Points positifs', 'All notes': 'Toutes les notes', 'All': 'Toutes',
+  'Include notes already in a finding': 'Inclure les notes déjà dans un constat', 'Select notes that describe the same problem.': 'Sélectionnez les notes qui décrivent le même problème.',
+  '{0} selected': '{0} sélectionnée(s)', 'New finding from selected': 'Nouveau constat à partir de la sélection', 'Add to a finding…': 'Ajouter à un constat…', 'Clear': 'Effacer',
+  'Added to the finding': 'Ajoutée au constat', 'Nothing to sort here.': 'Rien à classer ici.', '· in a finding': '· dans un constat', 'Select note': 'Sélectionner la note', 'Remove from this finding': 'Retirer de ce constat',
+  '{0} note': '{0} note', '{0} notes': '{0} notes', '{0} notes · questionnaire': '{0} notes · questionnaire', '{0} note · questionnaire': '{0} note · questionnaire',
+  'No session notes yet': 'Aucune note de séance pour l’instant', 'Findings come from the notes you take during moderated sessions. You can also add a finding by hand, for example from what you saw in online responses.': 'Les constats viennent des notes prises pendant les séances animées. Vous pouvez aussi ajouter un constat à la main, par exemple à partir de ce que vous avez vu dans les réponses en ligne.',
+  'Note': 'Note', 'Search notes': 'Chercher dans les notes', 'No notes match.': 'Aucune note ne correspond.', 'Notes come from moderated sessions. None yet.': 'Les notes viennent des séances animées. Aucune pour l’instant.',
+  'Moderated': 'Animée', 'On their own': 'Seuls', 'Online {0}': 'En ligne {0}', 'Include Online {0}': 'Inclure En ligne {0}', 'Include P{0}': 'Inclure P{0}', 'Include {s}': 'Inclure {s}',
+  'How they took part': 'Mode de participation', 'Moderated sessions': 'Séances animées',
+  'No sessions or responses yet': 'Aucune séance ni réponse pour l’instant', 'No sessions or responses yet.': 'Aucune séance ni réponse pour l’instant.',
+  'Run a moderated session, or share the participant link so people can do the tasks on their own.': 'Animez une séance, ou diffusez le lien des participants pour qu’ils fassent les tâches seuls.', 'Copy participant link': 'Copier le lien des participants',
+  'participants ({0} moderated, {1} on their own)': 'participants ({0} en séance animée, {1} seuls)', 'participants (moderated)': 'participants (séances animées)', 'participants (on their own)': 'participants (seuls)',
+  'average task success': 'réussite moyenne des tâches', 'average ease rating (out of {0})': 'cote de facilité moyenne (sur {0})', 'SUS score': 'score SUS', 'SUS score ({0} answered)': 'score SUS ({0} réponses)',
+  'Results by task': 'Résultats par tâche', 'Outcomes': 'Résultats', 'Range (95%)': 'Plage (95 %)', 'With help': 'Avec aide', 'Including success with help': 'Y compris les réussites avec aide',
+  'Ease ({0}–{1})': 'Facilité ({0}–{1})', 'Typical time': 'Temps typique', 'Geometric mean of successful attempts': 'Moyenne géométrique des essais réussis', 'Issues noted': 'Problèmes notés',
+  ': completed without help, among those who attempted the task.': ' : réussie sans aide, parmi ceux qui ont tenté la tâche.',
+  ': where the true rate likely lies with this many participants (adjusted Wald, {0}%); with {1} to {2} people it’s wide, so read it as a direction.': ' : où se situe probablement le vrai taux avec ce nombre de participants (Wald ajusté, {0} %); avec {1} à {2} personnes, elle est large : lisez-la comme une tendance.',
+  ': Single Ease Question; around {0} is typical, under {1} points to a hard task.': ' : question unique de facilité; environ {0} est typique, sous {1} indique une tâche difficile.',
+  ': geometric mean of successful attempts, which resists the odd very slow one.': ' : moyenne géométrique des essais réussis, peu sensible aux rares essais très lents.',
+  'Ease': 'Facilité',
+  '{0} answer needs your review.': '{0} réponse est à réviser.', '{0} answers need your review.': '{0} réponses sont à réviser.',
+  'They didn’t match an accepted answer, so they count as failures until you mark them.': 'Elles ne correspondent à aucune réponse acceptée : elles comptent comme des échecs jusqu’à ce que vous les marquiez.', 'Review them': 'Les réviser',
+  'System Usability Scale': 'Échelle d’utilisabilité du système (SUS)', 'grade (Sauro–Lewis curve)': 'note (courbe de Sauro–Lewis)',
+  '{0} is the average across hundreds of studies (grade C). Moderated participants answer it through their questionnaire link.': '{0} est la moyenne de centaines d’études (note C). Les participants des séances animées y répondent par leur lien de questionnaire.',
+  'Your notes: {s}': 'Vos notes : {s}', 'Ease ratings': 'Cotes de facilité', '{0} very difficult · {1} very easy': '{0} très difficile · {1} très facile',
+  '(likely {0}%–{1}%) · {2}% including with help · {3} attempted · typical time {4} s · ease {5}/{6}': '(probablement {0} %–{1} %) · {2} % avec les réussites aidées · {3} tentatives · temps typique {4} s · facilité {5}/{6}',
+  'Answers to the check question': 'Réponses à la question de vérification', 'Mark an answer right or wrong to override the automatic scoring. Your decisions are saved with the study.': 'Marquez une réponse comme bonne ou mauvaise pour remplacer la correction automatique. Vos décisions sont enregistrées avec l’étude.',
+  'Answer': 'Réponse', 'Scored': 'Correction', '(your review)': '(votre révision)', 'Count as right': 'Compter comme bonne', 'Count as wrong': 'Compter comme mauvaise', 'Back to automatic': 'Revenir à l’automatique', 'Reset': 'Réinitialiser',
+  '(empty)': '(vide)', 'Session notes on this task': 'Notes de séance sur cette tâche', 'Participants’ comments': 'Commentaires des participants', 'Each participant': 'Chaque participant', 'not recorded': 'non noté', '(gave up)': '(abandon)',
+  'Date': 'Date', 'Moderated: session clock. On their own: time on the tasks': 'En séance animée : horloge de la séance. Seuls : temps passé sur les tâches', '+{0} with help': '+{0} avec aide',
+  'Same SUS answer throughout': 'Même réponse à tout le SUS', 'Gave up on most': 'Abandon de la plupart des tâches',
+  ': typical time under {0} seconds per task, too quick to have tried.': ' : temps typique de moins de {0} secondes par tâche, trop court pour avoir essayé.',
+  ': gave up on more than half the tasks; possibly a technical problem.': ' : abandon de plus de la moitié des tâches; peut-être un problème technique.',
+  ': likely not reading the statements, since half are worded negatively.': ' : ne lit probablement pas les énoncés, puisque la moitié sont formulés à la négative.',
+  'Open notes': 'Ouvrir les notes', '{0} s · ease {1}/{2}': '{0} s · facilité {1}/{2}', '{0} s · ease {1}/{2} · gave up': '{0} s · facilité {1}/{2} · abandon', ' · gave up': ' · abandon',
+  'Raw data: one row per task per participant': 'Données brutes : une ligne par tâche par participant', 'Task summary': 'Sommaire par tâche', 'Findings, with who ran into them': 'Constats, avec les personnes touchées',
+  'All session notes': 'Toutes les notes de séance', 'Participants (SUS, questions)': 'Participants (SUS, questions)', 'of {0}': 'sur {0}',
+  'Five moderated participants usually reveal most of the big problems. Success rates need more people to be precise, so read the ranges.': 'Cinq participants en séance animée révèlent habituellement la plupart des gros problèmes. Les taux de réussite exigent plus de personnes pour être précis : lisez les plages.',
+  '1 new response': '1 nouvelle réponse', '{0} new responses': '{0} nouvelles réponses',
+  'Success {0}, Succeeded with help {1}, Failed {2}': 'Réussite {0}, réussite avec aide {1}, échec {2}'
 });
 
 /* =====================================================================
