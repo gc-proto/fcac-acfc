@@ -133,12 +133,6 @@ main:focus, main h1:focus { outline: none; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); background: var(--bg-2); border-radius: 999px; }
 .chip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
-.sample-card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 22px; margin-top: 18px; padding: 22px 26px; color: #fff; text-decoration: none; background: var(--blue-dd); border-radius: 16px; }
-.sample-card h3 { margin: 0 0 4px; color: #fff; font-size: 20px; }
-.sample-card p { margin: 0; color: #d9e4f2; font-size: 15px; }
-.sample-card .go { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; font-weight: 700; color: var(--blue-dd); background: #fff; border-radius: 10px; white-space: nowrap; }
-.sample-card .stack { display: flex; gap: 6px; }
-.sample-card .stack i { display: block; width: 14px; height: 46px; border-radius: 4px; }
 .notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .note { padding: 20px 22px; border-radius: var(--radius); background: var(--bg); }
 .note h3 { margin: 0 0 8px; font-size: 17px; }
@@ -241,8 +235,6 @@ main:focus, main h1:focus { outline: none; }
   .home-hero { padding: 24px; }
   .home-hero h1 { font-size: 34px; }
   .stats { grid-template-columns: 1fr 1fr 1fr; }
-  .sample-card { grid-template-columns: 1fr; }
-  .sample-card .stack { display: none; }
   .p-head h1 { font-size: 30px; }
   .toolbar { position: static; }
 }
@@ -356,7 +348,6 @@ var DATA = {"groups": [["structure", "Page structure"], ["highlight", "Highlight
       });
       h += '</ul>';
     });
-    h += '<h2>All together</h2><ul><li><a class="navlink" href="#/sample" data-route="sample"><span class="ico">' + icon('hero') + '</span>Sample page</a></li></ul>';
     h += '<p class="side-empty" hidden>No pattern matches.</p>';
     side.innerHTML = h;
     var q = side.querySelector('#q');
@@ -514,8 +505,6 @@ var DATA = {"groups": [["structure", "Page structure"], ["highlight", "Highlight
       });
       h += '</div>';
     });
-    h += '<div class="section-h"><h2>See them together</h2></div><a class="sample-card" href="#/sample"><span class="stack" aria-hidden="true"><i style="background:#2464af"></i><i style="background:#2464af;height:30px"></i><i style="background:#63b247;height:38px"></i><i style="background:#f37021;height:24px"></i></span>' +
-      '<span><h3>Sample page: Paying down credit card debt</h3><p>Nine patterns combined on one realistic Canada.ca page, so you can see how they work together.</p></span><span class="go">Open the sample page →</span></a>';
     h += '<div class="section-h"><h2>Before you publish</h2></div><div class="notes"><div class="note"><h3>Content</h3><ul><li>All figures are a worked example ($5,000 at 19.99%). Check every number and rule with the subject matter experts.</li><li>The chart pattern includes English and French fragments. Other fragments are English examples.</li><li>Replace placeholder links (#) with real URLs.</li></ul></div>' +
       '<div class="note"><h3>Technical</h3><ul><li>Enhanced pattern snippets go in the same AEM page as their fragment. Each snippet works on its own and adds its CSS only once.</li><li>Edit the master script, then regenerate the snippet. Never edit the escaped code by hand.</li><li>The D3 chart loads D3 7.9.0 from a CDN. Canada.ca\'s security policy may block it: host d3.min.js in the AEM DAM.</li><li>Previews load the live Canada.ca theme, so you need an internet connection.</li></ul></div></div>';
     main.innerHTML = h;
@@ -576,7 +565,7 @@ var DATA = {"groups": [["structure", "Page structure"], ["highlight", "Highlight
     h += '<div class="section-h"><h2>Guidance</h2></div><div class="guide">' +
       gcard('b', 'yes', 'Use it for', p.use) + gcard('o', 'no', 'Avoid it for', p.avoid) + gcard('g', 'pen', 'Writing tips', p.content) + gcard('k', 'a11y', 'Accessibility', p.a11y) + '</div>';
     h += '<nav class="pn" aria-label="Previous and next pattern">' + (prev ? '<a href="#/p/' + prev.id + '"><small>← Previous</small><b>' + esc(prev.name) + '</b></a>' : '<span></span>') +
-      (next ? '<a class="next" href="#/p/' + next.id + '"><small>Next →</small><b>' + esc(next.name) + '</b></a>' : '<a class="next" href="#/sample"><small>Next →</small><b>Sample page</b></a>') + '</nav>';
+      (next ? '<a class="next" href="#/p/' + next.id + '"><small>Next →</small><b>' + esc(next.name) + '</b></a>' : '<a class="next" href="#/"><b>Back to all patterns</b></a>') + '</nav>';
     main.innerHTML = h;
     mountFrames(frames);
     showFile(v);
@@ -650,36 +639,6 @@ var DATA = {"groups": [["structure", "Page structure"], ["highlight", "Highlight
     say('Downloaded ' + f.name);
   }
 
-  /* ---------- Sample page ---------- */
-  function sampleBody() {
-    function g(id) { var p = byId[id], s = withAssets(p, p.id === 'chart' ? p.charts[0].html : p[p.implementation].html); return id === 'hero' ? s.split('<' + '!-- Variant B')[0] : id === 'chart' ? s.split('<' + '!-- Chart gallery')[0] : id === 'proscons' ? s.split('<' + '!-- Variant C')[0] : s; }
-    var kn = g('keynumber').split('<h3>Group of key numbers</h3>')[0];
-    var intro = '<p>If you carry a balance on your credit card, interest is added every month. The longer it takes you to pay it off, the more you pay in total.</p><p>This page explains how to build a repayment plan that works with your budget, how to lower the interest you pay and where to find help.</p>';
-    var tk = g('takeaways');
-    tk = tk.replace(/<p>If you carry[\s\S]*?<\/p>\s*<p>This page explains[\s\S]*?<\/p>/, intro);
-    return g('hero') + tk +
-      '<h2 id="plan">Make a repayment plan</h2><p>Start by listing each of your debts, with its balance, interest rate and minimum payment. Then look at your budget to find out how much you can put toward your debts each month.</p><p>Paying only the minimum keeps your account in good standing, but most of that payment goes to interest. Even a small increase can make a big difference.</p>' +
-      kn + g('example') + g('chart') + g('cta') +
-      '<h2 id="interest">Lower the interest you pay</h2><p>If you have good credit, you may qualify for a card with a lower interest rate. You can also move your balance to a card with a low promotional rate.</p>' +
-      g('proscons') + '<h2>Compare ways to borrow</h2><p>If you need to borrow to pay down a high-interest card, compare the options first.</p>' + g('compare') + g('checklist') +
-      '<h2 id="help">Get help</h2><p>If you\'re having trouble making your payments, contact your financial institution right away. A non-profit credit counselling agency can also help you make a plan.</p>';
-  }
-  function renderSample() {
-    markNav('sample');
-    var ids = ['hero', 'takeaways', 'keynumber', 'example', 'chart', 'cta', 'proscons', 'compare', 'checklist'];
-    var scripts = ids.map(function (id) { return id === 'chart' ? byId[id].charts[0].script : byId[id][byId[id].implementation].script; });
-    var doc = frameDoc(sampleBody(), scripts, 'x');
-    var h = '<p class="crumbs"><a href="#/">Patterns</a><span aria-hidden="true">/</span>All together</p><div class="p-head"><div><h1 tabindex="-1">Sample page</h1><p class="lede">Nine patterns on one realistic page about paying down credit card debt. See how they work together.</p></div></div>' +
-      '<div class="toolbar">' +
-      deviceSeg() + '<span class="tb-spacer"></span><button type="button" class="btn-ghost" data-open>' + UI.ext + 'Open preview in a new tab</button></div>';
-    var f = frameHTML(doc, WIDTH[state.dev], 'Sample page preview');
-    h += '<div class="stage">' + f.html + '</div>';
-    main.innerHTML = h;
-    mountFrames([f]);
-    main.querySelectorAll('[data-dev]').forEach(function (b) { b.addEventListener('click', function () { state.dev = b.getAttribute('data-dev'); store.set('dev', state.dev); renderSample(); focusAfter('[data-dev="' + state.dev + '"]'); }); });
-    main.querySelector('[data-open]').addEventListener('click', function () { openTab(frameDoc(sampleBody(), scripts, '')); });
-  }
-
   /* ---------- Router ---------- */
   var lastRoute = '';
   function route() {
@@ -691,7 +650,6 @@ var DATA = {"groups": [["structure", "Page structure"], ["highlight", "Highlight
       if (same) { state.file = 0; keepScroll(function () { renderPattern(byId[parts[1]], parts[2]); }); if (parts[1] === 'chart') focusAfter('[data-chart][aria-current]'); return; }
       state.file = 0; renderPattern(byId[parts[1]], parts[2]);
     }
-    else if (parts[0] === 'sample') renderSample(parts[1]);
     else renderHome();
     if (!firstRoute) {
       window.scrollTo(0, 0);
