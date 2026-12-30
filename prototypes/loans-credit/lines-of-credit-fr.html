@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html class="no-js" lang="fr" dir="ltr">
+
+<head>
+	<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+	<!-- Web Experience Toolkit (WET) / Boîte à outils de l'expérience Web (BOEW) wet-boew.github.io/wet-boew/License-en.html / wet-boew.github.io/wet-boew/Licence-fr.html -->
+
+	<!--CHANGE THE TITLE-->
+
+	<title>Marges de crédit - Canada.ca</title>
+	<meta content="width=device-width, initial-scale=1" name="viewport">
+	<meta name="description" content=" " />
+	<link href="https://wet-boew.github.io/themes-dist/GCWeb/GCWeb/assets/favicon.ico" rel="icon" type="image/x-icon" />
+	<link rel="stylesheet" href="https://wet-boew.github.io/themes-dist/GCWeb/GCWeb/css/theme.min.css" />
+	<noscript>
+		<link rel="stylesheet" href="https://wet-boew.github.io/themes-dist/GCWeb/wet-boew/css/noscript.min.css" />
+	</noscript>
+	<link rel="stylesheet" href="https://test.canada.ca/covid-19-guidance/proto/css/alpha-beta-banner.css" />
+	<link rel="stylesheet" href="./css/custom.css" />
+	<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.1/css/all.css" integrity="sha384-50oBUHEmvpQ+1lW4y57PTFmhCaXp0ML5d60M1M7uH2+nqUivzIebhndOJK28anvf" crossorigin="anonymous" />
+
+<style>
+#loc-credit-cycle { padding:clamp(.75em,2.5%,1.5em); border:1px solid #aebfd1; border-radius:.6em; background:#f4f8fc; }
+#loc-credit-cycle .loc-cycle-limit { display:table; max-width:100%; margin:.6em 0 1em; padding:.4em .65em; border-radius:.35em; background:#e4eef9; }
+#loc-credit-cycle .loc-cycle-limit strong { color:#1d4f8a; }
+#loc-credit-cycle .loc-cycle-track { display:grid; grid-template-columns:minmax(0,1fr); gap:1.75em; padding:0; margin:0; list-style:none; }
+#loc-credit-cycle .loc-cycle-card { position:relative; display:flex; flex-direction:column; min-width:0; padding:.85em; border:1px solid #aebfd1; border-radius:.5em; background:#fff; }
+#loc-credit-cycle .loc-cycle-card:not(:last-child)::after { content:""; position:absolute; width:.5em; height:.5em; border:solid #2464af; border-width:0 2px 2px 0; transform:rotate(45deg); bottom:-1.22em; left:calc(50% - .25em); }
+#loc-credit-cycle .loc-cycle-step { display:inline-grid; place-items:center; flex:none; width:1.65em; height:1.65em; border-radius:50%; background:#2464af; color:#fff; font-size:.85em; }
+#loc-credit-cycle .loc-cycle-card h4 { display:flex; align-items:center; gap:.45em; margin:0 0 .45em; }
+#loc-credit-cycle .loc-cycle-action { display:block; margin:0 0 .45em; font-size:1.35em; line-height:1.2; color:#1d4f8a; }
+#loc-credit-cycle .loc-cycle-description { margin:0 0 .85em; }
+#loc-credit-cycle .loc-cycle-balance { margin-top:auto; }
+#loc-credit-cycle .loc-cycle-gauge { display:block; width:100%; height:auto; margin-bottom:.45em; }
+#loc-credit-cycle .loc-cycle-gauge-track { fill:#e0e9f2; stroke:#54708b; }
+#loc-credit-cycle .loc-cycle-gauge-used { fill:#2464af; }
+#loc-credit-cycle .loc-cycle-slot {fill:#fff;stroke:#54708b;}
+#loc-credit-cycle .loc-cycle-hatch {stroke:#6585a6;stroke-width:1;}
+#loc-credit-cycle .loc-cycle-return {color:#1d4f8a;margin:.5em 0 0;}
+@media(forced-colors:active){#loc-credit-cycle .loc-cycle-slot{fill:Canvas;stroke:CanvasText;} #loc-credit-cycle .loc-cycle-hatch{stroke:CanvasText;}}
+#loc-credit-cycle .loc-cycle-balance dl { margin:0; }
+#loc-credit-cycle .loc-cycle-balance dl div { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.15em .45em; }
+#loc-credit-cycle .loc-cycle-balance dt { font-weight:400; }
+#loc-credit-cycle .loc-cycle-balance dd { margin:0; font-weight:700; }
+@media (min-width:992px) { #loc-credit-cycle .loc-cycle-track { grid-template-columns:repeat(3,minmax(0,1fr)); } #loc-credit-cycle .loc-cycle-card:not(:last-child)::after { transform:rotate(-45deg); top:calc(50% - .25em); left:auto; right:-1.2em; } }
+@media (forced-colors:active) { #loc-credit-cycle .loc-cycle-gauge-track {fill:Canvas;stroke:CanvasText;} #loc-credit-cycle .loc-cycle-gauge-used {fill:CanvasText;} }
+</style>
+<style>
+#loc-credit-compare{padding:clamp(.75em,2.5%,1.4em);border:1px solid #aebfd1;border-radius:.6em;background:#f4f8fc;}
+#loc-credit-compare [hidden]{display:none!important;}
+#loc-credit-compare fieldset{min-width:0;}
+#loc-credit-compare input:focus-visible+label{outline:2px solid #1d4f8a;outline-offset:3px;}
+#loc-credit-compare .loc-compare-pair{display:grid;gap:.75em;margin:.75em 0 1em;}
+#loc-credit-compare .loc-compare-card{min-width:0;padding:.8em;border:1px solid #aebfd1;border-radius:.45em;background:#fff;}
+#loc-credit-compare .loc-compare-card h5{margin:0 0 .45em;}
+#loc-credit-compare .loc-compare-options{display:flex;align-items:flex-start;gap:.5em 1.2em;flex-wrap:wrap;margin:0;}
+#loc-credit-compare .loc-compare-options > .radio{margin-block:0;}
+#loc-credit-compare .loc-compare-case{margin:.55em 0 0;}
+@media screen{#loc-credit-compare fieldset:not([hidden])~[data-loc-scenario] .loc-compare-case{display:none;}}
+#loc-credit-compare .loc-compare-card dl{margin:0;}
+#loc-credit-compare .loc-compare-card dl div{display:flex;justify-content:space-between;align-items:baseline;gap:.25em .65em;flex-wrap:wrap;}
+#loc-credit-compare .loc-compare-card dt{font-weight:400;}
+#loc-credit-compare .loc-compare-card dd{margin:0;white-space:nowrap;font-weight:700;color:#1d4f8a;}
+#loc-credit-compare .loc-compare-card dd strong{font-size:1.25em;}
+#loc-credit-compare .loc-compare-insight{font-weight:700;color:#1d4f8a;}
+@media (min-width:768px){#loc-credit-compare .loc-compare-pair{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media print{#loc-credit-compare [data-loc-choices]{display:none!important;} #loc-credit-compare [data-loc-scenario][hidden]{display:block!important;}}
+</style>
+</head>
+
+<body vocab="http://schema.org/" typeof="WebPage">
+	<nav>
+		<ul id="wb-tphp">
+			<li class="wb-slc"><a class="wb-sl" href="#wb-cont">Passer au contenu principal</a></li>
+			<li class="wb-slc visible-sm visible-md visible-lg"><a class="wb-sl" href="#wb-info">Passer à «&#160;À propos de ce site&#160;»</a></li>
+		</ul>
+	</nav>
+
+	<header>
+		<div id="wb-bnr" class="container">
+			<div class="row">
+				<section id="wb-lng" class="col-xs-3 col-sm-12 pull-right text-right">
+					<h2 class="wb-inv">Sélection de la langue</h2>
+					<ul class="list-inline mrgn-bttm-0">
+						<li>
+							<a lang="en" hreflang="en" href="./lines-of-credit-en.html">
+								<span class="hidden-xs">English</span>
+								<abbr title="English" class="visible-xs h3 mrgn-tp-sm mrgn-bttm-0 text-uppercase">en</abbr>
+							</a>
+						</li>
+					</ul>
+				</section>
+
+				<div class="brand col-xs-9 col-sm-5 col-md-4" property="publisher" typeof="GovernmentOrganization">
+					<a href="#" property="url">
+						<img src="https://wet-boew.github.io/themes-dist/GCWeb/GCWeb/assets/sig-blk-fr.svg" alt="Gouvernement du Canada" property="logo" /><span class="wb-inv"> / <span lang="en">Government of Canada</span></span>
+					</a>
+					<meta property="name" content="Gouvernement du Canada">
+					<meta property="areaServed" typeof="Country" content="Canada" />
+					<link property="logo" href="https://wet-boew.github.io/themes-dist/GCWeb/GCWeb/assets/wmms-blk.svg" />
+				</div>
+
+
+				<section id="wb-srch" class="col-lg-offset-4 col-md-offset-4 col-sm-offset-2 col-xs-12 col-sm-5 col-md-4">
+					<h2>Recherche</h2>
+					<form action="#" method="post" name="cse-search-box" role="search">
+						<div class="form-group wb-srch-qry">
+							<label for="wb-srch-q" class="wb-inv">Rechercher dans Canada.ca</label>
+							<input id="wb-srch-q" list="wb-srch-q-ac" class="wb-srch-q form-control" name="q" type="search" value="" size="34" maxlength="170" placeholder="Rechercher dans Canada.ca" />
+							<datalist id="wb-srch-q-ac"></datalist>
+						</div>
+						<div class="form-group submit">
+							<button type="submit" id="wb-srch-sub" class="btn btn-primary btn-small" name="wb-srch-sub">
+								<span class="glyphicon-search glyphicon"></span>
+								<span class="wb-inv">Recherche</span>
+							</button>
+						</div>
+					</form>
+				</section>
+
+			</div>
+		</div>
+		<nav class="gcweb-menu" typeof="SiteNavigationElement">
+			<div class="container">
+				<h2 class="wb-inv">Menu</h2>
+				<button type="button" aria-haspopup="true" aria-expanded="false">Menu<span class="wb-inv"> principal</span> <span class="expicon glyphicon glyphicon-chevron-down"></span></button>
+				<ul role="menu" aria-orientation="vertical" data-ajax-replace="https://www.canada.ca/content/dam/canada/sitemenu/sitemenu-v2-fr.html">
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/emplois.html">Emplois et milieu de travail</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/immigration-citoyennete.html">Immigration et citoyenneté</a></li>
+					<li role="presentation"><a role="menuitem" href="https://voyage.gc.ca/">Voyage et tourisme</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/entreprises.html">Entreprises et industrie</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/prestations.html">Prestations</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/sante.html">Santé</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/impots.html">Impôts</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/environnement.html">Environnement et ressources naturelles</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/defense.html">Sécurité nationale et défense</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/culture.html">Culture, histoire et sport</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/police.html">Services de police, justice et urgences</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/transport.html">Transport et infrastructure</a></li>
+					<li role="presentation"><a role="menuitem" href="https://international.gc.ca/world-monde/index.aspx?lang=fra">Canada et le monde</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/finance.html">Argent et finances</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/science.html">Science et innovation</a></li>
+				</ul>
+			</div>
+		</nav>
+
+		<!--UPDATE THE BREADCRUMB-->
+
+
+		<nav id="wb-bc" property="breadcrumb">
+			<h2>Vous êtes ici :</h2>
+			<div class="container">
+				<ol class="breadcrumb">
+  <li><a href="https://www.canada.ca/fr.html">Canada.ca</a></li>
+  <li><a href="https://www.canada.ca/fr/services/finance.html">Argent et finances</a></li>
+</ol>
+			</div>
+		</nav>
+
+	</header>
+	<!--CONTENT STARTS HERE-->
+	<main property="mainContentOfPage" resource="#wb-main" typeof="WebPageElement" class="container">
+
+
+		<!--CHANGE THE H1-->
+
+		<h1 property="name" id="wb-cont" dir="ltr">Marges de crédit</h1>
+
+		<!-- IF YOU PORT THIS TO AEM, START COPYING FROM HERE-->
+<p>Apprenez comment fonctionnent les marges de crédit, y compris les limites, les frais d’intérêt et comment rembourser et réutiliser votre crédit.</p>
+<aside aria-labelledby="loc-takeaways" class="col-xs-12 col-md-4 pull-right">
+<section class="panel panel-primary">
+<header class="panel-heading">
+<h2 class="panel-title" id="loc-takeaways"><span aria-hidden="true" class="fas fa-clipboard-list"></span> Points à retenir</h2>
+</header>
+<div class="panel-body">
+<ul class="fa-ul mrgn-bttm-0" role="list">
+<li class="mrgn-bttm-sm"><span class="fa-li"><span aria-hidden="true" class="fas fa-check-circle text-success"></span></span><strong>Empruntez, remboursez et réempruntez</strong> jusqu’à votre limite de crédit.</li>
+<li class="mrgn-bttm-sm"><span class="fa-li"><span aria-hidden="true" class="fas fa-check-circle text-success"></span></span><strong>Payez des intérêts</strong> seulement sur le montant emprunté.</li>
+<li class="mrgn-bttm-sm"><span class="fa-li"><span aria-hidden="true" class="fas fa-check-circle text-success"></span></span><strong>Payez plus que les intérêts</strong> pour réduire votre dette.</li>
+
+</ul>
+</div>
+<footer class="panel-footer small">
+<span aria-hidden="true" class="fas fa-arrow-down text-primary"></span> Aller à : <a href="#interest">Intérêts et remboursements</a> · <a href="#applying">Demander une marge de crédit</a>
+</footer>
+</section>
+</aside>
+<nav aria-labelledby="loc-nav"><h2 class="h3" id="loc-nav">Sur cette page</h2><ul><li><a href="#understanding">Comprendre les marges de crédit</a></li><li><a href="#choosing">Choisir une marge de crédit</a></li><li><a href="#applying">Demander une marge de crédit</a></li><li><a href="#using">Utiliser votre marge de crédit</a></li></ul></nav>
+<p>Comprenez ce que les prêteurs examinent avant de faire une demande.</p>
+<h2 id="understanding">Comprendre les marges de crédit</h2>
+<p>Une marge de crédit est un prêt qui vous donne un accès continu à des fonds jusqu’à une limite déterminée.</p>
+<p>Il s’agit d’un crédit renouvelable.</p>
+<p>Avec un crédit renouvelable, vous pouvez emprunter, rembourser et réemprunter jusqu’à une limite déterminée.</p>
+<div class="clearfix"></div>
+<p>Vous n’avez pas à utiliser une marge de crédit pour un usage précis.</p>
+<p>Vous pouvez emprunter n’importe quel montant jusqu’à votre limite de crédit.</p>
+<p>Vous pouvez rembourser ce que vous devez en tout temps.</p>
+<p>Certaines marges de crédit comportent des frais.</p>
+<p>Par exemple, vous pourriez devoir payer :</p>
+<ul><li>des frais d’inscription ou d’administration</li><li>des frais de transaction ou de transfert</li><li>des frais d’accès ou de guichet automatique (GAB)</li><li>des frais liés au découvert</li><li>des primes d’assurance facultative</li></ul>
+<p>Renseignez-vous sur les frais auprès de votre institution financière avant d’emprunter.</p>
+<section id="loc-credit-cycle" class="mrgn-tp-md mrgn-bttm-md" aria-labelledby="loc-cycle"><h3 class="mrgn-tp-0" id="loc-cycle">Comment fonctionne le crédit renouvelable</h3><p>Exemple : voyez combien de crédit il vous reste chaque fois que vous empruntez ou remboursez.</p><p class="loc-cycle-limit">Limite de crédit : <strong>1 000 $</strong></p><p class="small loc-cycle-key">Chaque bloc représente 100 $ de la même limite de 1 000 $. La partie pleine représente le crédit utilisé. La partie rayée représente ce que vous pouvez encore emprunter.</p><ol class="loc-cycle-track" role="list"><li class="loc-cycle-card"><h4><span class="loc-cycle-step" aria-hidden="true">1</span>Emprunter</h4><p class="loc-cycle-action"><strong>Empruntez 400 $</strong></p><p class="loc-cycle-description">Utilisez seulement ce dont vous avez besoin, jusqu’à votre limite.</p><div class="loc-cycle-balance"><svg class="loc-cycle-gauge" viewBox="0 0 200 20" aria-hidden="true" focusable="false"><defs><pattern id="loc-available-1" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 6L6 0M5 7L7 5" class="loc-cycle-hatch"/></pattern></defs><rect x="1" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="1" y="2" width="17" height="16" fill="url(#loc-available-1)"/><rect x="1" y="2" width="17.00" height="16" class="loc-cycle-gauge-used"/><rect x="21" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="21" y="2" width="17" height="16" fill="url(#loc-available-1)"/><rect x="21" y="2" width="17.00" height="16" class="loc-cycle-gauge-used"/><rect x="41" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="41" y="2" width="17" height="16" fill="url(#loc-available-1)"/><rect x="41" y="2" width="17.00" height="16" class="loc-cycle-gauge-used"/><rect x="61" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="61" y="2" width="17" height="16" fill="url(#loc-available-1)"/><rect x="61" y="2" width="17.00" height="16" class="loc-cycle-gauge-used"/><rect x="81" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="81" y="2" width="17" height="16" fill="url(#loc-available-1)"/><rect x="101" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="101" y="2" width="17" height="16" fill="url(#loc-available-1)"/><rect x="121" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="121" y="2" width="17" height="16" fill="url(#loc-available-1)"/><rect x="141" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="141" y="2" width="17" height="16" fill="url(#loc-available-1)"/><rect x="161" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="161" y="2" width="17" height="16" fill="url(#loc-available-1)"/><rect x="181" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="181" y="2" width="17" height="16" fill="url(#loc-available-1)"/></svg><dl class="small"><div><dt>Crédit utilisé</dt><dd>400 $</dd></div><div><dt>Crédit disponible</dt><dd>600 $</dd></div></dl></div></li><li class="loc-cycle-card"><h4><span class="loc-cycle-step" aria-hidden="true">2</span>Rembourser</h4><p class="loc-cycle-action"><strong>Remboursez 150 $</strong></p><p class="loc-cycle-description">Remboursez ce que vous devez. Effectuez au moins le paiement minimal chaque mois.</p><div class="loc-cycle-balance"><svg class="loc-cycle-gauge" viewBox="0 0 200 20" aria-hidden="true" focusable="false"><defs><pattern id="loc-available-2" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 6L6 0M5 7L7 5" class="loc-cycle-hatch"/></pattern></defs><rect x="1" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="1" y="2" width="17" height="16" fill="url(#loc-available-2)"/><rect x="1" y="2" width="17.00" height="16" class="loc-cycle-gauge-used"/><rect x="21" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="21" y="2" width="17" height="16" fill="url(#loc-available-2)"/><rect x="21" y="2" width="17.00" height="16" class="loc-cycle-gauge-used"/><rect x="41" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="41" y="2" width="17" height="16" fill="url(#loc-available-2)"/><rect x="41" y="2" width="8.50" height="16" class="loc-cycle-gauge-used"/><rect x="61" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="61" y="2" width="17" height="16" fill="url(#loc-available-2)"/><rect x="81" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="81" y="2" width="17" height="16" fill="url(#loc-available-2)"/><rect x="101" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="101" y="2" width="17" height="16" fill="url(#loc-available-2)"/><rect x="121" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="121" y="2" width="17" height="16" fill="url(#loc-available-2)"/><rect x="141" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="141" y="2" width="17" height="16" fill="url(#loc-available-2)"/><rect x="161" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="161" y="2" width="17" height="16" fill="url(#loc-available-2)"/><rect x="181" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="181" y="2" width="17" height="16" fill="url(#loc-available-2)"/></svg><dl class="small"><div><dt>Crédit utilisé</dt><dd>250 $</dd></div><div><dt>Crédit disponible</dt><dd>750 $</dd></div></dl><p class="loc-cycle-return small"><strong>150 $ de nouveau disponibles</strong></p></div></li><li class="loc-cycle-card"><h4><span class="loc-cycle-step" aria-hidden="true">3</span>Réemprunter</h4><p class="loc-cycle-action"><strong>Empruntez 200 $</strong></p><p class="loc-cycle-description">À mesure que vous remboursez le montant emprunté, vous pouvez réutiliser ce crédit.</p><div class="loc-cycle-balance"><svg class="loc-cycle-gauge" viewBox="0 0 200 20" aria-hidden="true" focusable="false"><defs><pattern id="loc-available-3" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 6L6 0M5 7L7 5" class="loc-cycle-hatch"/></pattern></defs><rect x="1" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="1" y="2" width="17" height="16" fill="url(#loc-available-3)"/><rect x="1" y="2" width="17.00" height="16" class="loc-cycle-gauge-used"/><rect x="21" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="21" y="2" width="17" height="16" fill="url(#loc-available-3)"/><rect x="21" y="2" width="17.00" height="16" class="loc-cycle-gauge-used"/><rect x="41" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="41" y="2" width="17" height="16" fill="url(#loc-available-3)"/><rect x="41" y="2" width="17.00" height="16" class="loc-cycle-gauge-used"/><rect x="61" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="61" y="2" width="17" height="16" fill="url(#loc-available-3)"/><rect x="61" y="2" width="17.00" height="16" class="loc-cycle-gauge-used"/><rect x="81" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="81" y="2" width="17" height="16" fill="url(#loc-available-3)"/><rect x="81" y="2" width="8.50" height="16" class="loc-cycle-gauge-used"/><rect x="101" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="101" y="2" width="17" height="16" fill="url(#loc-available-3)"/><rect x="121" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="121" y="2" width="17" height="16" fill="url(#loc-available-3)"/><rect x="141" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="141" y="2" width="17" height="16" fill="url(#loc-available-3)"/><rect x="161" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="161" y="2" width="17" height="16" fill="url(#loc-available-3)"/><rect x="181" y="2" width="17" height="16" class="loc-cycle-slot"/><rect x="181" y="2" width="17" height="16" fill="url(#loc-available-3)"/></svg><dl class="small"><div><dt>Crédit utilisé</dt><dd>450 $</dd></div><div><dt>Crédit disponible</dt><dd>550 $</dd></div></dl></div></li></ol><p class="small mrgn-tp-md mrgn-bttm-0">Cet exemple montre seulement les changements au montant emprunté. Il ne comprend ni les intérêts ni les frais.</p></section>
+<h3 id="interest">Intérêts et remboursements</h3>
+<p>La plupart des marges de crédit ordinaires ont un taux d’intérêt variable.</p>
+<p>Cela signifie que le taux peut augmenter ou diminuer au fil du temps.</p>
+<p>Vous payez des intérêts :</p>
+<ul><li>seulement sur le montant que vous empruntez</li><li>habituellement à partir du jour où vous retirez de l’argent</li><li>jusqu’à ce que vous remboursiez le solde en entier</li></ul>
+<p>Certains prêteurs offrent des marges de crédit à taux d’intérêt fixe.</p>
+<p>Certaines marges de crédit sont entièrement à taux fixe.</p>
+<p>D’autres permettent de fixer une partie ou la totalité de votre solde à un taux fixe.</p>
+<p>Vos antécédents de crédit peuvent avoir une influence sur votre taux d’intérêt.</p>
+<p>Il aide les prêteurs à évaluer votre niveau de risque.</p>
+<p>De bons antécédents de crédit signifient habituellement un taux d’intérêt plus bas.</p>
+<p><a href="https://www.canada.ca/en/financial-consumer-agency/services/credit-reports-score/credit-report-score-basics.html" hreflang="en">Principes de base des dossiers et des cotes de crédit (en anglais)</a></p>
+<p>Avec une marge de crédit, vous devez effectuer des paiements réguliers sur votre solde.</p>
+<p>Si vous avez un solde, vous recevrez un relevé mensuel.</p>
+<p>Le relevé indique le montant que vous devez et le paiement minimal exigé.</p>
+<p>Vous devez effectuer au moins le paiement minimal chaque mois.</p>
+<div class="well media">
+<div aria-hidden="true" class="media-left">
+<span class="fas fa-info-circle fa-2x mrgn-rght-sm"></span>
+</div>
+<div class="media-body">
+<h4 class="h4 mrgn-tp-0 mrgn-bttm-sm">Les paiements d’intérêts seulement ne réduisent pas le montant emprunté</h4>
+
+<p>Certaines marges de crédit permettent des paiements minimaux composés uniquement d’intérêts.</p><p class="mrgn-bttm-0">Si vous ne payez que les intérêts, vous pourriez ne jamais rembourser entièrement votre dette.</p></div>
+</div>
+<p>Pour réduire le montant emprunté, payez plus que les intérêts et les frais.</p>
+<p><a href="https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/dettes/rembourser-dettes.html">Rembourser vos dettes</a></p>
+<h4 id="rate-changes">Si votre taux d’intérêt augmente</h4>
+<p>Si votre taux augmente, vérifiez le taux et la façon dont il est fixé dans votre convention. Par exemple, si votre taux est lié au taux préférentiel de votre prêteur, il peut changer lorsque ce taux change. Demandez au prêteur ce qui a changé, à quelle date et comment il vous en avisera. Vérifiez vos droits avant de supposer que des règles de préavis précises s’appliquent à votre produit.</p>
+<div class="panel panel-default">
+<div class="panel-body">
+<!-- Replace # with the URL of the matching rights page -->
+<p class="mrgn-bttm-sm"><strong><span aria-hidden="true" class="far fa-file-alt fa-fw text-primary mrgn-rght-sm"></span><a href="https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/droits-responsabilites/droits-credit-prets/droits-marge-credit.html">Marges de crédit : connaissez vos droits</a></strong></p>
+<p class="mrgn-bttm-0">Vos droits lorsque vous obtenez ou utilisez une marge de crédit.</p>
+</div>
+</div>
+<h2 id="choosing">Choisir une marge de crédit</h2>
+<p>Vous pouvez demander une marge de crédit garantie ou non garantie.</p>
+<p>Choisissez une marge de crédit qui répond à vos besoins.</p>
+<p>Les institutions financières sous réglementation fédérale, comme les banques, doivent vous offrir et vous vendre des produits qui conviennent à votre situation et à vos besoins financiers.</p>
+<p>Elles doivent aussi vous informer si un produit ou un service ne vous convient pas.</p>
+<p>Décrivez clairement votre situation financière.</p>
+<p>Posez des questions jusqu’à ce que vous compreniez la marge de crédit que vous avez ou souhaitez obtenir.</p>
+<h3 id="compare">Prêt personnel ou marge de crédit?</h3><div class="table-responsive"><table class="table table-bordered"><caption class="wb-inv">Prêt personnel ou marge de crédit?</caption><thead><tr><th scope="col">Quoi comparer</th><th scope="col">Prêt personnel</th><th scope="col">Marge de crédit</th></tr></thead><tbody><tr><th scope="row">Comment vous empruntez</th><td>Empruntez une seule fois, sous forme de montant forfaitaire.</td><td>Empruntez, remboursez et réempruntez jusqu’à votre limite.</td></tr><tr><th scope="row">Comment vous remboursez</th><td>Faites des versements réguliers pendant une période déterminée.</td><td>Faites au moins le paiement minimal chaque mois. Ne payer que les intérêts ne réduit pas le montant emprunté.</td></tr><tr><th scope="row">Taux d’intérêt</th><td>Peut être fixe ou variable.</td><td>Habituellement variable. Vous payez des intérêts seulement sur le montant emprunté.</td></tr><tr><th scope="row">Quand cette option peut être utile</th><td>Pour une dépense précise dont vous connaissez le montant.</td><td>Pour des dépenses qui surviennent à différents moments ou dont le montant varie.</td></tr></tbody></table></div><p>Comparez les intérêts et les frais selon le montant dont vous avez besoin et le temps prévu pour le rembourser.</p>
+<section id="loc-credit-compare" class="mrgn-tp-md mrgn-bttm-md" aria-labelledby="loc-credit-compare-title"><h4 class="mrgn-tp-0" id="loc-credit-compare-title">Et si vous n’avez pas besoin de tout l’argent immédiatement?</h4><fieldset class="gc-chckbxrdio" data-loc-choices hidden><legend class="wb-inv">Choisissez quand vous avez besoin de l’argent</legend><ul class="list-unstyled loc-compare-options"><li class="radio"><input type="radio" id="loc-compare-option-0" name="loc-compare-situation" aria-controls="loc-compare-panel-0"><label for="loc-compare-option-0">J’ai besoin de 1 000 $ maintenant</label></li><li class="radio"><input type="radio" id="loc-compare-option-1" name="loc-compare-situation" aria-controls="loc-compare-panel-1" checked><label for="loc-compare-option-1">J’ai besoin de 400 $ maintenant et de 600 $ plus tard</label></li></ul></fieldset><p class="wb-inv" aria-live="polite" aria-atomic="true" data-loc-live></p><div data-loc-scenario id="loc-compare-panel-0"><p class="loc-compare-case"><strong>J’ai besoin de 1 000 $ maintenant</strong></p><div class="loc-compare-pair"><div class="loc-compare-card"><h5>Prêt personnel</h5><dl><div><dt>Montant emprunté maintenant</dt><dd>1 000 $</dd></div><div><dt>Intérêts des 30 premiers jours</dt><dd><strong>9,86 $</strong></dd></div></dl></div><div class="loc-compare-card"><h5>Marge de crédit personnelle</h5><dl><div><dt>Montant emprunté maintenant</dt><dd>1 000 $</dd></div><div><dt>Intérêts des 30 premiers jours</dt><dd><strong>9,86 $</strong></dd></div></dl></div></div><p class="loc-compare-insight" data-loc-message>Si vous empruntez le montant total immédiatement avec l’un ou l’autre produit, les intérêts sont les mêmes dans cet exemple.</p></div><div data-loc-scenario id="loc-compare-panel-1"><p class="loc-compare-case"><strong>J’ai besoin de 400 $ maintenant et de 600 $ plus tard</strong></p><div class="loc-compare-pair"><div class="loc-compare-card"><h5>Prêt personnel</h5><dl><div><dt>Montant emprunté maintenant</dt><dd>1 000 $</dd></div><div><dt>Intérêts des 30 premiers jours</dt><dd><strong>9,86 $</strong></dd></div></dl></div><div class="loc-compare-card"><h5>Marge de crédit personnelle</h5><dl><div><dt>Montant emprunté maintenant</dt><dd>400 $</dd></div><div><dt>Intérêts des 30 premiers jours</dt><dd><strong>3,95 $</strong></dd></div></dl></div></div><p class="loc-compare-insight" data-loc-message>Attendre avant d’emprunter les 600 $ restants réduit les intérêts de 5,91 $ au cours des 30 premiers jours.</p></div><p class="small mrgn-bttm-0">Exemple d’intérêts seulement : les deux produits utilisent un taux annuel de 12 %, sans frais ni remboursement pendant les 30 premiers jours. Tout emprunt ultérieur est exclu de cette période. Il ne s’agit ni d’un calendrier de remboursement ni d’une estimation du coût total.</p></section>
+<h3 id="secured">Marges de crédit garanties</h3>
+<p>Une marge de crédit garantie utilise un bien comme garantie.</p>
+<p>La garantie est un bien que vous possédez, comme votre voiture ou votre maison.</p>
+<p>Le prêteur peut le saisir si vous ne remboursez pas votre dette.</p>
+<p>Une marge de crédit garantie peut avoir un taux d’intérêt inférieur à celui d’une marge de crédit non garantie.</p>
+<p>Un exemple de marge de crédit garantie est une marge de crédit hypothécaire.</p>
+<details class="mrgn-bttm-md"><summary>Marges de crédit hypothécaires</summary><p>Une marge de crédit hypothécaire (MCH) est une marge de crédit garantie qui utilise votre maison comme garantie.</p>
+<p>Elle a généralement :</p>
+<ul><li>une limite de crédit plus élevée que d’autres prêts et marges de crédit</li><li>un taux d’intérêt plus bas que d’autres prêts et marges de crédit</li></ul>
+<p><a href="https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/hypotheques/marge-credit-hypothecaire.html">Marges de crédit hypothécaires</a></p></details>
+<h3 id="unsecured">Marges de crédit non garanties</h3>
+<p>Une marge de crédit non garantie n’utilise pas de bien comme garantie.</p>
+<p>Les types de marges de crédit non garanties comprennent :</p>
+<ul><li>les marges de crédit personnelles</li><li>les marges de crédit étudiantes</li></ul>
+<details class="mrgn-bttm-md"><summary>Marges de crédit personnelles</summary><p>Vous pouvez utiliser une marge de crédit personnelle pour :</p>
+<ul><li>des dépenses imprévues</li><li>consolider des prêts assortis de taux d’intérêt plus élevés</li></ul>
+<p>Les taux d’intérêt sont généralement inférieurs à ceux des cartes de crédit et des prêts personnels.</p></details>
+<details class="mrgn-bttm-md"><summary>Marges de crédit étudiantes</summary><p>Une marge de crédit étudiante sert à couvrir les coûts des études postsecondaires.</p>
+<p>Vous pouvez l’utiliser pour aider à payer des dépenses de base, notamment :</p>
+<ul><li>les frais de scolarité</li><li>les livres</li><li>le logement</li></ul>
+<p><a href="https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/prets/marges-credit-etudiant.html">Marges de crédit étudiantes</a></p></details>
+<h3 id="benefits">Avantages et risques</h3>
+<p>Comparez les avantages et les risques avant d’obtenir une marge de crédit.</p>
+<p>Une marge de crédit peut :</p>
+<ul><li>offrir un taux d’intérêt inférieur à celui d’une carte de crédit ou d’un prêt personnel</li><li>ne comporter aucun frais d’ouverture ni frais d’administration annuels, selon le produit et l’institution financière</li><li>vous aider à éviter certains frais si vous faites affaire avec la même institution financière</li></ul>
+<p>Par exemple, vous pourriez transférer un découvert de votre compte chèques vers votre marge de crédit.</p>
+<p>Une marge de crédit peut faciliter l’emprunt de sommes supérieures à ce que vous pouvez vous permettre de rembourser.</p>
+<p>Vous pourriez avoir de la difficulté à rembourser si :</p>
+<ul><li>vous ne contrôlez pas vos dépenses</li><li>les taux d’intérêt augmentent</li></ul>
+<p><a href="https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/taux-interet-augmente.html">Gérer votre argent lorsque les taux d’intérêt augmentent</a></p>
+<h2 id="applying">Demander une marge de crédit</h2>
+<p>Lorsque vous faites une demande, l’institution financière vous demandera des renseignements personnels pour confirmer votre identité.</p>
+<p>Elle examinera votre situation financière pour s’assurer que vous pouvez rembourser votre dette.</p>
+<p>Elle tiendra compte de :</p>
+<ul><li>votre revenu</li><li>vos dettes actuelles auprès d’autres institutions financières</li><li>votre dossier et votre cote de crédit</li></ul>
+<p>Les institutions financières exigent généralement un revenu minimal du ménage pour approuver une marge de crédit.</p>
+<p>Avant de faire votre demande, demandez quels documents le prêteur accepte pour vérifier votre identité, vos revenus et vos dettes.</p>
+<h3 id="disclosure">Renseignements que les prêteurs doivent vous fournir</h3>
+<p>Les institutions financières sous réglementation fédérale doivent vous fournir certains renseignements lorsque vous obtenez une marge de crédit.</p>
+<p>Vous pouvez déposer une plainte si votre institution ne vous fournit pas tous les renseignements requis.</p>
+<p><a href="https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/bulletins/exemples-encadres-informatifs/convention-marge-credit.html">Exemple de convention de marge de crédit</a></p>
+<p><a href="https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/plaintes/deposer-plainte-institution-financiere.html">Déposer une plainte auprès de votre institution financière</a></p>
+<h3 id="insurance">Assurance facultative</h3>
+<p>Votre prêteur peut vous offrir une assurance facultative pour votre marge de crédit.</p>
+<p>Il s’agit d’un type d’assurance crédit.</p>
+<p>L’assurance pour marge de crédit est aussi appelée :</p>
+<ul><li>assurance protection de solde</li><li>assurance solde</li><li>assurance protection du crédit</li></ul>
+<div class="well media">
+<div aria-hidden="true" class="media-left">
+<span class="fas fa-info-circle fa-2x mrgn-rght-sm"></span>
+</div>
+<div class="media-body">
+<h4 class="h4 mrgn-tp-0 mrgn-bttm-sm">Vous n’avez pas à acheter une assurance</h4>
+
+<p>Vous n’avez pas besoin de cette assurance pour que votre marge de crédit soit approuvée.</p><p class="mrgn-bttm-0">Le prêteur ne peut pas vous obliger à l’acheter.</p></div>
+</div>
+<p>Vous devez donner votre consentement exprès pour obtenir ce produit.</p>
+<p>Assurez-vous que l’assurance répond à vos besoins avant de l’acheter.</p>
+<p><a href="https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/droits-responsabilites/droits-abonnement-par-defaut.html">Consentement exprès pour les produits et services facultatifs</a></p>
+<h4 id="coverage">Couverture d’assurance</h4>
+<p>L’assurance pour une marge de crédit peut aider à couvrir les paiements de votre marge de crédit en cas de :</p>
+<ul><li>maladie</li><li>accident</li><li>décès</li><li>perte d’emploi</li></ul>
+<p>La couverture est généralement limitée à un montant maximal.</p>
+<p>Certaines situations ne sont pas couvertes par l’assurance.</p>
+<p>Avant d’acheter une assurance, lisez le certificat d’assurance pour connaître :</p>
+<ul><li>ce qui est couvert</li><li>ce qui n’est pas couvert</li><li>les montants maximaux</li></ul>
+<p>Le coût peut varier selon votre âge et le montant de votre marge de crédit.</p>
+<p>Il peut aussi varier selon le prêteur.</p>
+<p><a href="https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/assurance/assurance-credit-prets.html">Assurance crédit ou prêt</a></p>
+<p>Si vous avez déjà cette assurance et souhaitez l’annuler, consultez votre certificat ou demandez à l’assureur comment l’annuler et quand la couverture et les frais prendront fin.</p>
+<h2 id="using">Utiliser votre marge de crédit</h2>
+<p>Selon votre marge de crédit, vous pouvez obtenir de l’argent en :</p>
+<ul><li>faisant un chèque sur votre marge de crédit</li><li>utilisant votre carte d’accès à votre marge de crédit ou votre carte de débit</li><li>utilisant un GAB</li><li>payant une facture par téléphone ou par services bancaires en ligne</li><li>transférant des fonds vers votre compte chèques par téléphone ou par services bancaires en ligne</li><li>vous rendant dans une succursale</li></ul>
+<p>Certaines institutions financières vous permettent d’utiliser votre marge de crédit pour couvrir des opérations de découvert.</p>
+<h3 id="credit-card">Utiliser une marge de crédit pour payer une carte de crédit</h3>
+<p>Si votre prêteur vous permet de payer des factures à partir de votre marge de crédit, vous pouvez l’utiliser pour payer votre carte de crédit. Comparez d’abord les taux et les frais. Le transfert du solde ne réduit pas votre dette. Prévoyez comment la rembourser et évitez d’accumuler un nouveau solde sur la carte.</p>
+<p>Si l’émetteur de votre carte vous permet d’utiliser une avance de fonds pour payer votre marge de crédit, vérifiez d’abord les frais et les intérêts. Une avance de fonds commence habituellement à porter intérêt immédiatement.</p>
+<h3 id="alerts">Alertes électroniques</h3>
+<p>Votre institution financière peut vous envoyer une alerte électronique lorsque votre crédit disponible descend sous un montant prédéterminé.</p>
+<p>Ces alertes peuvent vous aider à gérer vos finances au quotidien et à éviter des frais.</p>
+<p>Consultez vos alertes dès que vous les recevez.</p>
+<p><a href="https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/droits-responsabilites/droits-credit-prets/droits-marge-credit.html">Votre droit de recevoir des alertes électroniques</a></p>
+<h3 id="related">Liens connexes</h3>
+<ul><li><a href="https://www.canada.ca/en/financial-consumer-agency/services/mortgages/borrow-home-equity.html" hreflang="en">Emprunter sur la valeur nette de votre propriété (en anglais)</a></li><li><a href="https://www.canada.ca/en/financial-consumer-agency/services/credit-reports-score/credit-report-score-basics.html" hreflang="en">Principes de base des dossiers et des cotes de crédit (en anglais)</a></li><li><a href="https://www.canada.ca/en/financial-consumer-agency/services/rights-responsibilities/rights-credit-loans.html" hreflang="en">Crédit et prêts : connaissez vos droits (en anglais)</a></li></ul>
+<!-- CONTENT ENDS HERE -->
+
+		<div class="pagedetails">
+			<div class="row">
+				<div class="col-sm-6 col-md-5 col-lg-4">
+					<details class="brdr-0">
+						<summary class="btn btn-default text-center">Signaler un problème sur cette page</summary>
+						<div class="well row">
+							<div class="gc-rprt-prblm">
+								<div class="gc-rprt-prblm-frm gc-rprt-prblm-tggl">
+									<form action="#">
+										<fieldset>
+											<legend><span class="field-name">Veuillez cocher toutes les réponses pertinentes&nbsp;:</span></legend>
+											<div class="checkbox">
+												<label for="gc-rprt-prblm-f1">
+													<input type="checkbox" name="problem1" value="Oui" id="gc-rprt-prblm-f1" />Un lien, un bouton ou une vidéo ne fonctionne pas
+												</label>
+												<input name="problem1" type="hidden" value="Non" />
+											</div>
+											<div class="checkbox">
+												<label for="gc-rprt-prblm-f2">
+													<input type="checkbox" name="problem2" value="Oui" id="gc-rprt-prblm-f2" />Il y a une erreur d'orthographe ou de grammaire
+												</label>
+												<input name="problem2" type="hidden" value="Non" />
+											</div>
+											<div class="checkbox">
+												<label for="gc-rprt-prblm-f3">
+													<input type="checkbox" name="problem3" value="Oui" id="gc-rprt-prblm-f3" />Les renseignements sont incomplets
+												</label>
+												<input name="problem3" type="hidden" value="Non" />
+											</div>
+											<div class="checkbox">
+												<label for="gc-rprt-prblm-f4">
+													<input type="checkbox" name="problem4" value="Oui" id="gc-rprt-prblm-f4" />L'information n'est plus à jour ou est erronée
+												</label>
+												<input name="problem4" type="hidden" value="Non" />
+											</div>
+											<div class="checkbox">
+												<label for="gc-rprt-prblm-f5">
+													<input type="checkbox" name="problem5" value="Oui" id="gc-rprt-prblm-f5" />Je n'arrive pas à trouver ce que je cherche
+												</label>
+												<input name="problem5" type="hidden" value="Non" />
+											</div>
+											<div class="checkbox">
+												<label for="gc-rprt-prblm-f6">
+													<input type="checkbox" name="problem6" value="Oui" id="gc-rprt-prblm-f6" />Autre problème qui ne figure pas sur cette liste
+												</label>
+												<input name="problem6" type="hidden" value="Non" />
+											</div>
+										</fieldset>
+										<button type="submit" class="btn btn-primary wb-toggle" data-toggle='{"stateOff": "hide", "stateOn": "show", "selector": ".gc-rprt-prblm-tggl"}'>Soumettre</button>
+									</form>
+								</div>
+								<div class="gc-rprt-prblm-thnk gc-rprt-prblm-tggl hide">
+									<h3>Merci de votre aide!</h3>
+									<p>Vous ne recevrez pas de réponse. Pour toute question, s’il vous plaît <a href="https://www.canada.ca/fr/contact.html">contactez-nous</a>.</p>
+								</div>
+							</div>
+						</div>
+					</details>
+				</div>
+			</div>
+			<dl id="wb-dtmd">
+				<dt>Date de modification&#160;:</dt>
+				<dd><time property="dateModified">2026-12-30</time></dd>
+			</dl>
+		</div>
+
+	</main>
+
+	<div class="global-footer">
+		<footer id="wb-info">
+			<h2 class="wb-inv">À propos de ce site</h2>
+			<div class="gc-contextual">
+				<div class="container">
+					<nav>
+						<h3>Immigration et citoyenneté</h3>
+						<ul class="list-col-xs-1 list-col-sm-2 list-col-md-3">
+							<li><a href="https://ircc.canada.ca/francais/centre-aide/index-en-vedette-can.asp">Centre d&#39;aide</a></li>
+
+							<li><a href="https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/contactez-ircc.html">Contactez-nous</a></li>
+						</ul>
+					</nav>
+				</div>
+			</div>
+			<div class="gc-main-footer">
+				<div class="container">
+					<nav>
+						<h3>Gouvernement du Canada</h3>
+						<ul class="list-unstyled colcount-sm-2 colcount-md-3">
+							<li><a href="https://www.canada.ca/fr/contact.html">Toutes les coordonnées</a></li>
+							<li><a href="https://www.canada.ca/fr/gouvernement/min.html">Ministères et organismes</a></li>
+							<li><a href="https://www.canada.ca/fr/gouvernement/systeme.html">À propos du gouvernement</a></li>
+						</ul>
+						<h4><span class="wb-inv">Thèmes et sujets</span></h4>
+						<ul class="list-unstyled colcount-sm-2 colcount-md-3">
+							<li><a href="https://www.canada.ca/fr/services/emplois.html">Emplois</a></li>
+							<li><a href="https://www.canada.ca/fr/services/immigration-citoyennete.html">Immigration et citoyenneté</a></li>
+							<li><a href="https://voyage.gc.ca/">Voyage et tourisme</a></li>
+							<li><a href="https://www.canada.ca/fr/services/entreprises.html">Entreprises</a></li>
+							<li><a href="https://www.canada.ca/fr/services/prestations.html">Prestations</a></li>
+							<li><a href="https://www.canada.ca/fr/services/sante.html">Santé</a></li>
+							<li><a href="https://www.canada.ca/fr/services/impots.html">Impôts</a></li>
+							<li><a href="https://www.canada.ca/fr/services/environnement.html">Environnement et ressources naturelles</a></li>
+							<li><a href="https://www.canada.ca/fr/services/defense.html">Sécurité nationale et défense</a></li>
+							<li><a href="https://www.canada.ca/fr/services/culture.html">Culture, histoire et sport</a></li>
+							<li><a href="https://www.canada.ca/fr/services/police.html">Services de police, justice et urgences</a></li>
+							<li><a href="https://www.canada.ca/fr/services/transport.html">Transport et infrastructure</a></li>
+							<li><a href="https://www.international.gc.ca/world-monde/index.aspx?lang=fra">Le Canada et le monde</a></li>
+							<li><a href="https://www.canada.ca/fr/services/finance.html">Argent et finance</a></li>
+							<li><a href="https://www.canada.ca/fr/services/science.html">Science et innovation</a></li>
+							<li><a href="https://www.canada.ca/fr/services/autochtones.html">Autochtones</a></li>
+							<li><a href="https://www.canada.ca/fr/services/veterans.html">Vétérans et militaires</a></li>
+							<li><a href="https://www.canada.ca/fr/services/jeunesse.html">Jeunesse</a></li>
+						</ul>
+					</nav>
+				</div>
+			</div>
+			<div class="gc-sub-footer">
+				<div class="container d-flex align-items-center">
+					<nav>
+						<h3 class="wb-inv">Organisation du gouvernement du Canada</h3>
+						<ul>
+
+							<li><a href="https://www.canada.ca/fr/sociaux.html">Médias sociaux</a></li>
+							<li><a href="https://www.canada.ca/fr/mobile.html">Applications mobiles</a></li>
+							<li><a href="https://www.canada.ca/fr/gouvernement/a-propos.html">À propos de Canada.ca</a></li>
+
+							<li><a href="https://www.canada.ca/fr/transparence/avis.html">Avis</a></li>
+							<li><a href="https://www.canada.ca/fr/transparence/confidentialite.html">Confidentialité</a></li>
+						</ul>
+					</nav>
+					<div class="wtrmrk align-self-end">
+						<img src="https://www.canada.ca/etc/designs/canada/wet-boew/assets/wmms-blk.svg" alt="Symbole du gouvernement du Canada" />
+					</div>
+				</div>
+			</div>
+		</footer>
+	</div>
+		<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.4/jquery.min.js" integrity="sha384-rY/jv8mMhqDabXSo+UCggqKtdmBfd3qC2/KvyTDNQ6PcUJXaxK1tMepoQda4g5vB" crossorigin="anonymous"></script>
+		<script src="https://wet-boew.github.io/themes-dist/GCWeb/wet-boew/js/wet-boew.min.js"></script>
+		<script src="https://wet-boew.github.io/themes-dist/GCWeb/GCWeb/js/theme.min.js"></script>
+		<script src="https://test.canada.ca/covid-19-guidance/proto/js/alpha-banner-fr.js"></script>
+<script>
+(function(){
+ const root=document.getElementById('loc-credit-compare'); if(!root)return;
+ const choices=root.querySelector('[data-loc-choices]'); const radios=Array.from(choices.querySelectorAll('input')); const panels=Array.from(root.querySelectorAll('[data-loc-scenario]')); const live=root.querySelector('[data-loc-live]');
+ if(radios.length!==panels.length || panels.length!==2 || !live)return;
+ function show(announce){
+  const i=radios.findIndex(r=>r.checked); if(i<0)return;
+  panels.forEach((panel,j)=>panel.hidden=j!==i);
+  if(announce)live.textContent=panels[i].querySelector('[data-loc-message]').textContent.trim();
+ }
+ radios.forEach(r=>r.addEventListener('change',()=>show(true))); show(false); choices.hidden=false;
+})();
+</script>
+</body>
+
+</html>
