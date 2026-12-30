@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html class="no-js" lang="fr" dir="ltr">
+
+<head>
+	<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+	<!-- Web Experience Toolkit (WET) / Boîte à outils de l'expérience Web (BOEW) wet-boew.github.io/wet-boew/License-en.html / wet-boew.github.io/wet-boew/Licence-fr.html -->
+
+	<!--CHANGE THE TITLE-->
+
+	<title>Prêts sur salaire - Canada.ca</title>
+	<meta content="width=device-width, initial-scale=1" name="viewport">
+	<meta name="description" content=" " />
+	<link href="https://wet-boew.github.io/themes-dist/GCWeb/GCWeb/assets/favicon.ico" rel="icon" type="image/x-icon" />
+	<link rel="stylesheet" href="https://wet-boew.github.io/themes-dist/GCWeb/GCWeb/css/theme.min.css" />
+	<noscript>
+		<link rel="stylesheet" href="https://wet-boew.github.io/themes-dist/GCWeb/wet-boew/css/noscript.min.css" />
+	</noscript>
+	<link rel="stylesheet" href="https://test.canada.ca/covid-19-guidance/proto/css/alpha-beta-banner.css" />
+	<link rel="stylesheet" href="./css/custom.css" />
+	<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.1/css/all.css" integrity="sha384-50oBUHEmvpQ+1lW4y57PTFmhCaXp0ML5d60M1M7uH2+nqUivzIebhndOJK28anvf" crossorigin="anonymous" />
+
+<style>
+#fcac-payday-cost [hidden], #fcac-payday-scenario [hidden] {display:none !important;}
+#fcac-payday-scenario .fcac-payday-route {list-style:none;padding:0;margin:0;display:grid;gap:.5em;}
+#fcac-payday-scenario .fcac-payday-step {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:.65em;padding:.75em;border:1px solid #aebfd1;border-radius:.45em;background:#f4f8fc;}
+#fcac-payday-scenario .fcac-payday-step p {margin:0;}
+#fcac-payday-scenario .fcac-payday-number {color:#fff;background:#2464af;border-radius:50%;width:1.75em;height:1.75em;display:grid;place-items:center;font-weight:700;}
+#fcac-payday-scenario .fcac-payday-stage-value {display:block;font-size:1.4em;color:#1d4f8a;font-weight:700;}
+#fcac-payday-scenario .fcac-payday-arrow {display:block;text-align:center;color:#1d4f8a;font-size:1.4em;line-height:1.2;margin:.25em 0;}
+#fcac-payday-scenario .fcac-payday-choices {margin-inline:0;padding-inline:0;min-width:0;}
+#fcac-payday-scenario .fcac-payday-choices label {overflow-wrap:anywhere;}
+#fcac-payday-scenario .fcac-payday-choices :focus-visible + label {outline:2px solid #1d4f8a;outline-offset:3px;}
+#fcac-payday-scenario .fcac-payday-branches {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr));gap:.75em;margin:.75em 0;}
+#fcac-payday-scenario .fcac-payday-branch {display:flex;flex-direction:column;min-width:0;padding:.75em;border:2px solid #aebfd1;border-radius:.45em;background:#fff;color:#26374a;}
+#fcac-payday-scenario .fcac-payday-branch[data-selected] {border-color:#2464af;background:#eaf2fb;outline:2px solid #2464af;outline-offset:1px;}
+#fcac-payday-scenario .fcac-payday-branch h4 {margin:0 0 .4em;line-height:1.3;}
+#fcac-payday-scenario .fcac-payday-equation {margin:0 0 .6em;}
+#fcac-payday-scenario .fcac-payday-total {margin:auto 0 .4em;}
+#fcac-payday-scenario .fcac-payday-total strong {display:block;font-size:1.65em;color:#1d4f8a;line-height:1.2;}
+#fcac-payday-scenario .fcac-payday-selected {align-self:start;background:#1d4f8a;color:#fff;font-weight:700;border-radius:.25em;padding:.1em .4em;margin:0;}
+@media (forced-colors:active) {#fcac-payday-scenario .fcac-payday-branch[data-selected] {outline-color:Highlight;}}
+#fcac-payday-cost .fcac-payday-cost-story {margin-block:1em;}
+#fcac-payday-cost .fcac-payday-cost-feature {display:grid;gap:.75em 1.5em;align-items:center;padding:clamp(.75em,2.5%,1.4em);border:2px solid #1d4f8a;border-radius:.5em;background:#eaf2fb;color:#26374a;}
+#fcac-payday-cost .fcac-payday-cost-name {display:block;font-weight:700;line-height:1.3;}
+#fcac-payday-cost .fcac-payday-cost-big {display:block;color:#1d4f8a;font-size:clamp(2em,7vw,3em);line-height:1.15;}
+#fcac-payday-cost .fcac-payday-cost-feature p {margin:.35em 0 0;}
+#fcac-payday-cost .fcac-payday-cost-alt {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr));gap:.6em;padding:0;margin:.75em 0;}
+#fcac-payday-cost .fcac-payday-cost-alt li {display:flex;flex-direction:column;justify-content:space-between;gap:.4em;padding:.65em;min-width:0;border:1px solid #aebfd1;border-radius:.4em;}
+#fcac-payday-cost .fcac-payday-cost-price {display:block;font-size:1.3em;color:#1d4f8a;}
+#fcac-payday-cost .fcac-payday-cost-grid {display:block;width:100%;max-width:15em;height:auto;}
+#fcac-payday-cost .fcac-payday-cost-cell {fill:#fff;stroke:#647c95;stroke-width:1;}
+#fcac-payday-cost .fcac-payday-cost-fill {fill:#2464af;}
+#fcac-payday-cost .fcac-payday-cost-legend {margin:.75em 0;color:#34495e;}
+@media (min-width:768px) {#fcac-payday-cost .fcac-payday-cost-feature {grid-template-columns:minmax(0,1fr) minmax(0,1fr);}}
+@media (forced-colors:active) {#fcac-payday-cost .fcac-payday-cost-cell {fill:Canvas;stroke:CanvasText;} #fcac-payday-cost .fcac-payday-cost-fill {fill:CanvasText;}}
+@media print {#fcac-payday-cost [data-fcac-enhance],#fcac-payday-scenario [data-fcac-enhance] {display:none!important;} #fcac-payday-cost details:not([open]) > :not(summary),#fcac-payday-scenario details:not([open]) > :not(summary) {display:revert!important;}}
+</style>
+</head>
+
+<body vocab="http://schema.org/" typeof="WebPage">
+	<nav>
+		<ul id="wb-tphp">
+			<li class="wb-slc"><a class="wb-sl" href="#wb-cont">Passer au contenu principal</a></li>
+			<li class="wb-slc visible-sm visible-md visible-lg"><a class="wb-sl" href="#wb-info">Passer à «&#160;À propos de ce site&#160;»</a></li>
+		</ul>
+	</nav>
+
+	<header>
+		<div id="wb-bnr" class="container">
+			<div class="row">
+				<section id="wb-lng" class="col-xs-3 col-sm-12 pull-right text-right">
+					<h2 class="wb-inv">Sélection de la langue</h2>
+					<ul class="list-inline mrgn-bttm-0">
+						<li>
+							<a lang="en" hreflang="en" href="./payday-loans-en.html">
+								<span class="hidden-xs">English</span>
+								<abbr title="English" class="visible-xs h3 mrgn-tp-sm mrgn-bttm-0 text-uppercase">en</abbr>
+							</a>
+						</li>
+					</ul>
+				</section>
+
+				<div class="brand col-xs-9 col-sm-5 col-md-4" property="publisher" typeof="GovernmentOrganization">
+					<a href="#" property="url">
+						<img src="https://wet-boew.github.io/themes-dist/GCWeb/GCWeb/assets/sig-blk-fr.svg" alt="Gouvernement du Canada" property="logo" /><span class="wb-inv"> / <span lang="en">Government of Canada</span></span>
+					</a>
+					<meta property="name" content="Gouvernement du Canada">
+					<meta property="areaServed" typeof="Country" content="Canada" />
+					<link property="logo" href="https://wet-boew.github.io/themes-dist/GCWeb/GCWeb/assets/wmms-blk.svg" />
+				</div>
+
+
+				<section id="wb-srch" class="col-lg-offset-4 col-md-offset-4 col-sm-offset-2 col-xs-12 col-sm-5 col-md-4">
+					<h2>Recherche</h2>
+					<form action="#" method="post" name="cse-search-box" role="search">
+						<div class="form-group wb-srch-qry">
+							<label for="wb-srch-q" class="wb-inv">Rechercher dans Canada.ca</label>
+							<input id="wb-srch-q" list="wb-srch-q-ac" class="wb-srch-q form-control" name="q" type="search" value="" size="34" maxlength="170" placeholder="Rechercher dans Canada.ca" />
+							<datalist id="wb-srch-q-ac"></datalist>
+						</div>
+						<div class="form-group submit">
+							<button type="submit" id="wb-srch-sub" class="btn btn-primary btn-small" name="wb-srch-sub">
+								<span class="glyphicon-search glyphicon"></span>
+								<span class="wb-inv">Recherche</span>
+							</button>
+						</div>
+					</form>
+				</section>
+
+			</div>
+		</div>
+		<nav class="gcweb-menu" typeof="SiteNavigationElement">
+			<div class="container">
+				<h2 class="wb-inv">Menu</h2>
+				<button type="button" aria-haspopup="true" aria-expanded="false">Menu<span class="wb-inv"> principal</span> <span class="expicon glyphicon glyphicon-chevron-down"></span></button>
+				<ul role="menu" aria-orientation="vertical" data-ajax-replace="https://www.canada.ca/content/dam/canada/sitemenu/sitemenu-v2-fr.html">
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/emplois.html">Emplois et milieu de travail</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/immigration-citoyennete.html">Immigration et citoyenneté</a></li>
+					<li role="presentation"><a role="menuitem" href="https://voyage.gc.ca/">Voyage et tourisme</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/entreprises.html">Entreprises et industrie</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/prestations.html">Prestations</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/sante.html">Santé</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/impots.html">Impôts</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/environnement.html">Environnement et ressources naturelles</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/defense.html">Sécurité nationale et défense</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/culture.html">Culture, histoire et sport</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/police.html">Services de police, justice et urgences</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/transport.html">Transport et infrastructure</a></li>
+					<li role="presentation"><a role="menuitem" href="https://international.gc.ca/world-monde/index.aspx?lang=fra">Canada et le monde</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/finance.html">Argent et finances</a></li>
+					<li role="presentation"><a role="menuitem" href="https://www.canada.ca/fr/services/science.html">Science et innovation</a></li>
+				</ul>
+			</div>
+		</nav>
+
+		<!--UPDATE THE BREADCRUMB-->
+
+
+		<nav id="wb-bc" property="breadcrumb">
+			<h2>Vous êtes ici :</h2>
+			<div class="container">
+				<ol class="breadcrumb">
+  <li><a href="https://www.canada.ca/fr.html">Canada.ca</a></li>
+  <li><a href="https://www.canada.ca/fr/services/finance.html">Argent et finances</a></li>
+</ol>
+			</div>
+		</nav>
+
+	</header>
+	<!--CONTENT STARTS HERE-->
+	<main property="mainContentOfPage" resource="#wb-main" typeof="WebPageElement" class="container">
+
+
+		<!--CHANGE THE H1-->
+
+		<h1 property="name" id="wb-cont" dir="ltr">Prêts sur salaire</h1>
+
+		<!-- IF YOU PORT THIS TO AEM, START COPYING FROM HERE-->
+<p>Apprenez comment fonctionnent les prêts sur salaire, ce qu’ils coûtent et les risques qu’ils comportent.</p>
+<aside aria-labelledby="fcac-payday-takeaways" class="col-xs-12 col-md-4 pull-right">
+<section class="panel panel-primary">
+<header class="panel-heading">
+<h2 class="panel-title" id="fcac-payday-takeaways"><span aria-hidden="true" class="fas fa-clipboard-list"></span> Points à retenir</h2>
+</header>
+<div class="panel-body">
+<ul class="fa-ul mrgn-bttm-0" role="list">
+<li class="mrgn-bttm-sm"><span class="fa-li"><span aria-hidden="true" class="fas fa-check-circle text-success"></span></span><strong>Vérifiez que le prêteur est titulaire d’un permis.</strong></li>
+<li class="mrgn-bttm-sm"><span class="fa-li"><span aria-hidden="true" class="fas fa-check-circle text-success"></span></span><strong>Comprenez le remboursement.</strong></li>
+<li class="mrgn-bttm-sm"><span class="fa-li"><span aria-hidden="true" class="fas fa-check-circle text-success"></span></span><strong>Sachez où obtenir de l’aide</strong> si vous êtes dans un cycle d’endettement.</li>
+
+</ul>
+</div>
+<footer class="panel-footer small">
+<span aria-hidden="true" class="fas fa-arrow-down text-primary"></span> Aller à : <a href="#alternatives">Autres options</a> · <a href="#help">Obtenir de l’aide</a>
+</footer>
+</section>
+</aside>
+<nav aria-labelledby="fcac-payday-nav"><h2 class="h3" id="fcac-payday-nav">Sur cette page</h2><ul><li><a href="#alternatives">Options à envisager avant un prêt sur salaire</a></li><li><a href="#understanding">Comprendre les prêts sur salaire</a></li><li><a href="#cost">Vérifier le coût d’un prêt sur salaire</a></li><li><a href="#apply">Faire une demande de prêt sur salaire</a></li><li><a href="#repay">Rembourser un prêt sur salaire</a></li><li><a href="#help">Obtenir de l’aide si vous êtes pris dans un cycle d&#x27;endettement</a></li></ul></nav>
+<div class="clearfix"></div>
+<section class="alert alert-warning" aria-labelledby="fcac-payday-warning"><h2 id="fcac-payday-warning">Les prêts sur salaire sont coûteux</h2><p>Un prêt sur salaire est un moyen coûteux d’emprunter de l’argent.</p><p>Vous pourriez envisager un prêt sur salaire parce que vous avez besoin d’argent rapidement.</p><p>Par exemple, pour payer votre loyer, acheter de l’épicerie ou couvrir une réparation automobile avant votre prochain chèque de paie.</p><p>Un prêt sur salaire peut sembler être une solution rapide.</p><p>Avant de prendre une décision, assurez-vous de comprendre les risques, les coûts, vos droits et les autres options disponibles.</p></section>
+<h2 id="alternatives">Options à envisager avant un prêt sur salaire</h2>
+<p>Si vous avez besoin d’argent rapidement, envisagez ces options avant de prendre un prêt sur salaire :</p>
+<ul><li>demandez à votre employeur si vous pouvez obtenir une avance sur votre paie</li><li>demandez à la personne ou à l’entreprise à qui vous devez de l’argent si elle peut vous accorder plus de temps ou vous laisser payer en plusieurs versements</li><li>si vous avez déjà accès au crédit, vérifiez les coûts d’une marge de crédit, d’une protection de découvert ou d’une avance de fonds sur carte de crédit</li></ul>
+<p><a href="#cost">Comparez les coûts dans l’exemple d’un prêt de 300 $</a>.</p>
+<p><a href="https://www.canada.ca/en/financial-consumer-agency/services/banking/choosing-products.html" hreflang="en">Emprunter pour payer des dépenses ou faire face à une urgence (en anglais)</a></p>
+<p><a href="https://www.canada.ca/en/financial-consumer-agency/services/covid-19-managing-financial-health.html" hreflang="en">Gérer votre argent lors de périodes difficiles (en anglais)</a></p>
+<h2 id="understanding">Comprendre les prêts sur salaire</h2>
+<p>Un prêt sur salaire est un prêt à court terme avec des frais élevés.</p>
+<p>Ce type de prêt est également appelé prêt à coût élevé ou crédit à coût élevé.</p>
+<p>Vous pouvez emprunter jusqu&#x27;à 1 500 $ et vous pouvez avoir jusqu&#x27;à 62 jours pour le rembourser.</p>
+<p>Les prêts sur salaire sont différents des autres prêts car :</p>
+<ul><li>ils sont pour une courte période, généralement de quelques semaines</li><li>vous pourriez être admissible sans vérification du crédit</li><li>vous payez des frais fixes au lieu d&#x27;intérêts lorsque vous payez à temps</li><li>le prêteur coordonne vos paiements de prêt en fonction de votre horaire de paie</li></ul>
+<div class="well well-sm"><p class="mrgn-bttm-0"><strong>Début du remboursement :</strong> Vous devrez rembourser une partie ou la totalité du prêt lorsque vous recevrez votre prochaine paie.</p></div>
+<p>Si vous ne payez pas à temps, vous paierez plus de frais et des intérêts.</p>
+<p>Ceci augmentera votre dette.</p>
+<section id="fcac-payday-scenario" class="panel panel-info mrgn-tp-md" aria-labelledby="fcac-payday-scenario-title"><header class="panel-heading"><h3 class="panel-title" id="fcac-payday-scenario-title">Prêts sur salaire : Un moyen coûteux d&#x27;emprunter de l&#x27;argent !</h3></header><div class="panel-body"><div data-fcac-enhance hidden data-owed="Vous devez {amount}."><ol class="fcac-payday-route" role="list"><li class="fcac-payday-step"><span class="fcac-payday-number" aria-hidden="true">1</span><div><p><strong>Emprunt pour des réparations domestiques</strong> <span class="fcac-payday-stage-value">300 $</span></p><p>Vous prenez un prêt sur salaire de 2 semaines.</p></div></li><li class="fcac-payday-step"><span class="fcac-payday-number" aria-hidden="true">2</span><div><p><strong>Frais d’emprunt</strong> <span class="fcac-payday-stage-value">+42 $</span></p><p>Cela équivaut à un taux d’intérêt annuel de 365 %.</p></div></li></ol><span class="fcac-payday-arrow" aria-hidden="true">↓</span><fieldset class="gc-chckbxrdio fcac-payday-choices"><legend class="h4">Voyez ce qui se passe à la date d’échéance</legend><ul class="list-unstyled mrgn-bttm-0"><li class="radio"><input type="radio" value="0" id="fcac-payday-choice-0" name="fcac-payday-choice" checked><label for="fcac-payday-choice-0">Si vous payez à temps</label></li><li class="radio"><input type="radio" value="1" id="fcac-payday-choice-1" name="fcac-payday-choice"><label for="fcac-payday-choice-1">Si vous manquez le paiement</label></li></ul></fieldset><div class="fcac-payday-branches"><div class="fcac-payday-branch" data-payday-branch><h4>Si vous payez à temps</h4><p class="fcac-payday-equation">300 $ empruntés + 42 $ de frais</p><p class="fcac-payday-total">Total à payer <strong>342 $</strong></p><p class="fcac-payday-selected small" data-payday-selected hidden aria-hidden="true">Résultat sélectionné</p></div><div class="fcac-payday-branch" data-payday-branch><h4>Si vous manquez le paiement</h4><p class="fcac-payday-equation">342 $ déjà dus + 20 $ de pénalité</p><p class="fcac-payday-total">Total à payer <strong>362 $</strong></p><p class="fcac-payday-selected small" data-payday-selected hidden aria-hidden="true">Résultat sélectionné</p></div></div><p class="wb-inv" aria-live="polite" aria-atomic="true" data-payday-out></p><p>Avant de prendre une décision, explorez vos options.</p><p><a href="#alternatives">Options à envisager avant un prêt sur salaire</a></p><p>Cet exemple est seulement à des fins d&#x27;illustration. Les frais de 42 $ résultent d&#x27;un coût de 14 $ par 100 $ empruntés. Le maximum qu&#x27;un prêteur sur salaire peut exiger incluant les frais de pénalité varie selon les provinces.</p></div><details open><summary>Version textuelle : infographie</summary><p>L&#x27;infographie Les prêts sur salaire : un moyen coûteux d&#x27;emprunter de l&#x27;argent ! illustre un exemple de ce qui peut arriver lorsque vous obtenez un prêt sur salaire.</p><p>Vous avez besoin de 300 $ pour les réparations domestiques. Vous obtenez un prêt sur salaire de 300 $ pendant 2 semaines. Au cours de la période de 2 semaines, vous paierez 42 $ de frais. Cela équivaut à un taux d&#x27;intérêt annuel de 365 %. Vous devez <span data-payday-amount>342 $</span>.</p><p>Si vous ne faites pas votre paiement, vous payez une pénalité de 20 $. Vous devez maintenant <span data-payday-amount>362 $</span>.</p><p>Avant de prendre une décision, explorez vos options.</p><p>Cet exemple est seulement à des fins d&#x27;illustration. Les frais de 42 $ résultent d&#x27;un coût de 14 $ par 100 $ empruntés. Le maximum qu&#x27;un prêteur sur salaire peut exiger incluant les frais de pénalité varie selon les provinces.</p><p><a href="https://ised-isde.canada.ca/site/office-consumer-affairs/en/federal-provincial-and-territorial-consumer-affairs-offices" hreflang="en">Communiquez avec votre bureau provincial ou territorial de la protection du consommateur pour obtenir plus de renseignements. (en anglais)</a></p></details></div></section>
+<h2 id="cost">Vérifier le coût d’un prêt sur salaire</h2>
+<p>Les prêts sur salaire sont plus coûteux que la plupart des autres options d’emprunt.</p>
+<p>Les prêteurs sur salaire ne peuvent pas vous facturer plus de 14 $ pour chaque tranche de 100 $ empruntée.</p>
+<p>Par exemple, supposez que vous empruntez 300 $ pour 14 jours.</p>
+<figure id="fcac-payday-cost" class="mrgn-lft-0 mrgn-rght-0 mrgn-tp-md mrgn-bttm-md"><figcaption><strong>Figure 1 : Exemple du coût d&#x27;un prêt sur salaire comparativement à d&#x27;autres options (pour un prêt de 300 $ d’une durée de 14 jours)</strong></figcaption><p>Dans cet exemple, le prêt sur salaire coûte plus cher que chacune des autres options d’emprunt.</p><div class="fcac-payday-cost-story"><div class="fcac-payday-cost-feature"><div><span class="fcac-payday-cost-name">Prêt sur salaire</span><strong class="fcac-payday-cost-big">42,00 $</strong><p>Environ 5,5 à 7,1 fois le coût des autres options présentées.</p></div><svg class="fcac-payday-cost-grid" viewBox="0 0 223 47" aria-hidden="true" focusable="false"><rect class="fcac-payday-cost-cell" x="1" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="1" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="17" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="17" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="33" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="33" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="49" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="49" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="65" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="65" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="81" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="81" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="97" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="97" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="113" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="113" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="129" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="129" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="145" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="145" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="161" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="161" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="177" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="177" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="193" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="193" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="209" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="209" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="1" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="1" y="17" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="17" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="17" y="17" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="33" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="33" y="17" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="49" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="49" y="17" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="65" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="65" y="17" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="81" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="81" y="17" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="97" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="97" y="17" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="113" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="113" y="17" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="129" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="129" y="17" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="145" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="145" y="17" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="161" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="161" y="17" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="177" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="177" y="17" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="193" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="193" y="17" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="209" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="209" y="17" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="1" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="1" y="33" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="17" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="17" y="33" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="33" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="33" y="33" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="49" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="49" y="33" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="65" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="65" y="33" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="81" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="81" y="33" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="97" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="97" y="33" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="113" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="113" y="33" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="129" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="129" y="33" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="145" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="145" y="33" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="161" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="161" y="33" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="177" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="177" y="33" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="193" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="193" y="33" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="209" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="209" y="33" width="12" height="12"/></svg></div><p class="fcac-payday-cost-legend small">Chaque carré rempli représente 1 $ de frais d’emprunt. Une partie d’un carré représente des cents.</p><ul class="list-unstyled fcac-payday-cost-alt" role="list" aria-label="Autres options d’emprunt"><li><div><span class="fcac-payday-cost-name">Marge de crédit</span><strong class="fcac-payday-cost-price">5,92 $</strong></div><svg class="fcac-payday-cost-grid" viewBox="0 0 223 47" aria-hidden="true" focusable="false"><rect class="fcac-payday-cost-cell" x="1" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="1" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="17" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="17" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="33" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="33" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="49" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="49" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="65" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="65" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="81" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="81" y="1" width="11.04" height="12"/><rect class="fcac-payday-cost-cell" x="97" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="113" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="129" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="145" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="161" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="177" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="193" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="209" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="1" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="17" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="33" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="49" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="65" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="81" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="97" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="113" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="129" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="145" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="161" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="177" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="193" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="209" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="1" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="17" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="33" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="49" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="65" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="81" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="97" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="113" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="129" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="145" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="161" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="177" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="193" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="209" y="33" width="12" height="12" rx="1"/></svg></li><li><div><span class="fcac-payday-cost-name">Protection de découvert sur un compte chèques</span><strong class="fcac-payday-cost-price">7,42 $</strong></div><svg class="fcac-payday-cost-grid" viewBox="0 0 223 47" aria-hidden="true" focusable="false"><rect class="fcac-payday-cost-cell" x="1" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="1" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="17" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="17" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="33" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="33" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="49" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="49" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="65" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="65" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="81" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="81" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="97" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="97" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="113" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="113" y="1" width="5.04" height="12"/><rect class="fcac-payday-cost-cell" x="129" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="145" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="161" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="177" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="193" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="209" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="1" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="17" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="33" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="49" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="65" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="81" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="97" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="113" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="129" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="145" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="161" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="177" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="193" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="209" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="1" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="17" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="33" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="49" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="65" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="81" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="97" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="113" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="129" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="145" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="161" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="177" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="193" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="209" y="33" width="12" height="12" rx="1"/></svg></li><li><div><span class="fcac-payday-cost-name">Avance de fonds sur une carte de crédit</span><strong class="fcac-payday-cost-price">7,65 $</strong></div><svg class="fcac-payday-cost-grid" viewBox="0 0 223 47" aria-hidden="true" focusable="false"><rect class="fcac-payday-cost-cell" x="1" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="1" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="17" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="17" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="33" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="33" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="49" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="49" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="65" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="65" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="81" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="81" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="97" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="97" y="1" width="12" height="12"/><rect class="fcac-payday-cost-cell" x="113" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-fill" x="113" y="1" width="7.80" height="12"/><rect class="fcac-payday-cost-cell" x="129" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="145" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="161" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="177" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="193" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="209" y="1" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="1" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="17" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="33" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="49" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="65" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="81" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="97" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="113" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="129" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="145" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="161" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="177" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="193" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="209" y="17" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="1" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="17" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="33" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="49" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="65" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="81" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="97" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="113" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="129" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="145" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="161" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="177" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="193" y="33" width="12" height="12" rx="1"/><rect class="fcac-payday-cost-cell" x="209" y="33" width="12" height="12" rx="1"/></svg></li></ul></div><details><summary>Version textuelle : figure 1</summary><table class="table table-striped table-condensed"><caption>Figure 1 : Exemple du coût d&#x27;un prêt sur salaire comparativement à d&#x27;autres options (pour un prêt de 300 $ d’une durée de 14 jours)</caption><thead><tr><th scope="col">Type de prêt</th><th scope="col">Coût</th></tr></thead><tbody><tr><th scope="row">Marge de crédit</th><td data-value="5.92">5,92 $</td></tr><tr><th scope="row">Protection de découvert sur un compte chèques</th><td data-value="7.42">7,42 $</td></tr><tr><th scope="row">Avance de fonds sur une carte de crédit</th><td data-value="7.65">7,65 $</td></tr><tr><th scope="row">Prêt sur salaire</th><td data-value="42.00">42,00 $</td></tr></tbody></table></details></figure>
+<p>Les coûts sont seulement des exemples.</p>
+<p>Les assomptions sont les suivantes :</p>
+<ul><li>vous empruntez 300 $ pour 14 jours.</li><li>un prêt sur salaire coûte 14 $ par tranche de 100 $ empruntée. Cela représente un taux d’intérêt annuel d’approximativement 365 %.</li><li>une marge de crédit comprend des frais d’administration de 5 $ et un taux d’intérêt annuel de 8 %.</li><li>la protection de découvert comprend des frais de 5 $ et un taux d’intérêt annuel de 21 %.</li><li>une avance de fonds sur carte de crédit comprend des frais de 5 $ et un taux d’intérêt annuel de 23 %.</li></ul>
+<h2 id="apply">Faire une demande de prêt sur salaire</h2>
+<h3 id="licence">Vérifier si le prêteur sur salaire détient un permis</h3>
+<p>Des compagnies privées offrent des prêts sur salaire en magasin et en ligne.</p>
+<p>Elles doivent suivre les règles de la province ou du territoire où elles exercent leurs activités.</p>
+<p>Chaque province et territoire peut créer ses propres règles concernant les prêts sur salaire.</p>
+<p>Les prêteurs sur salaire doivent détenir un permis pour émettre des prêts sur salaire dans votre province ou territoire.</p>
+<p>Avant de faire une demande, vérifiez que le prêteur sur salaire détient un permis.</p>
+<p>Votre province ou territoire pourrait avoir des outils qui vous permettent de vérifier.</p>
+<p><a href="https://ised-isde.canada.ca/site/office-consumer-affairs/en/federal-provincial-and-territorial-consumer-affairs-offices" hreflang="en">Communiquez avec le bureau d’information aux consommateurs de votre province ou de votre territoire pour en savoir plus sur les règles encadrant les prêts sur salaire. (en anglais)</a></p>
+<div class="well well-sm"><p class="mrgn-bttm-0"><strong>Emprunter en ligne :</strong> Méfiez-vous des prêteurs sur salaire en ligne situés à l'extérieur du Canada. Si vous avez des problèmes avec eux, cela peut être difficile à résoudre.</p></div>
+<p>Méfiez-vous si un prêteur garantit l’approbation ou vous demande de payer avant de vous remettre l’argent. En cas de doute, vérifiez son permis auprès de votre bureau de la consommation avant de transmettre des renseignements personnels ou d’envoyer de l’argent. Si vous soupçonnez une fraude, demandez au bureau où la signaler.</p>
+<p>Les prêteurs sur salaire demandent généralement une preuve que vous avez :</p>
+<ul><li>un revenu régulier</li><li>un compte bancaire</li><li>une adresse permanente</li></ul>
+<p>Avant de vous accorder un prêt sur salaire, le prêteur peut vous demander de :</p>
+<ul><li>remplir un formulaire de débit préautorisé, permettant au prêteur de retirer les paiements, y compris les frais, directement de votre compte bancaire, ou</li><li>fournir un chèque postdaté du montant total du prêt, y compris les frais</li></ul>
+<p><a href="https://www.canada.ca/en/financial-consumer-agency/services/banking/preauthorized-debit.html" hreflang="en">Débits préautorisés (en anglais)</a></p>
+<section class="panel panel-default">
+<header class="panel-heading">
+<h3 class="panel-title"><span aria-hidden="true" class="fas fa-tasks mrgn-rght-sm"></span>Examiner l’entente du prêt</h3>
+</header>
+<div class="panel-body">
+<p>Le prêteur sur salaire vous demandera de signer une entente.</p><p>Chaque province a des règles sur ce qui doit être dans l'entente.</p><p>Cela comprend généralement :</p><p class="small"><span aria-hidden="true" class="fas fa-info-circle text-primary"></span> Cochez chaque élément au fur et à mesure. Vos coches ne sont pas enregistrées.</p>
+<fieldset class="gc-chckbxrdio">
+<legend class="wb-inv">Liste de vérification de l’entente de prêt sur salaire</legend>
+<ul class="list-unstyled lst-spcd-2 mrgn-bttm-0">
+<li class="checkbox">
+<input id="fcac-payday-agree-1" name="fcac-payday-agree-1" type="checkbox"/>
+<label for="fcac-payday-agree-1">le montant emprunté</label>
+</li>
+<li class="checkbox">
+<input id="fcac-payday-agree-2" name="fcac-payday-agree-2" type="checkbox"/>
+<label for="fcac-payday-agree-2">les frais</label>
+</li>
+<li class="checkbox">
+<input id="fcac-payday-agree-3" name="fcac-payday-agree-3" type="checkbox"/>
+<label for="fcac-payday-agree-3">le calendrier de paiements</label>
+</li>
+<li class="checkbox">
+<input id="fcac-payday-agree-4" name="fcac-payday-agree-4" type="checkbox"/>
+<label for="fcac-payday-agree-4">la date d'échéance du prêt</label>
+</li>
+
+
+</ul>
+</fieldset>
+</div>
+</section>
+<p>Lisez attentivement votre entente avant de la signer.</p>
+<p>Demandez au prêteur sur salaire tout ce que vous ne comprenez pas.</p>
+<h3 id="get-money">Obtenir de l&#x27;argent d&#x27;un prêteur sur salaire</h3>
+<p>Dans la plupart des cas, le prêteur sur salaire :</p>
+<ul><li>déposera de l&#x27;argent dans votre compte bancaire</li><li>vous remettra de l&#x27;argent comptant.</li></ul>
+<p>Dans certains cas, le prêteur sur salaire peut vous remettre une carte prépayée, appelée aussi carte de paiement.</p>
+<p>L&#x27;activation et l&#x27;utilisation de la carte peuvent entraîner des frais supplémentaires.</p>
+<h2 id="repay">Rembourser un prêt sur salaire</h2>
+<p>Certains prêteurs sur salaire exigent que vous remboursiez votre prêt au même endroit où vous l’avez obtenu.</p>
+<p>Dans la plupart des provinces, un prêteur sur salaire ne peut pas prolonger ou renouveler votre prêt sur salaire.</p>
+<p>Cela signifie généralement qu&#x27;il ne peut pas repousser la date d&#x27;échéance et vous facturer de nouveaux frais.</p>
+<p>Si vous ne pouvez pas rembourser à temps, le prêteur pourrait vous facturer des intérêts.</p>
+<div class="well well-sm"><p class="mrgn-bttm-0"><strong>Protection de votre salaire :</strong> Les lois provinciales empêchent les prêteurs sur salaire de prendre directement votre salaire.</p></div>
+<p><a href="https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/dettes/rembourser-dettes.html">Rembourser vos dettes</a></p>
+<h3 id="late">Sachez ce qui se passe si vous ne remboursez pas à temps</h3>
+<p>Manquer des paiements de prêt sur salaire peut avoir de graves conséquences.</p>
+<p>Vous pourriez devoir payer :</p>
+<ul><li>des frais de 20 $ au prêteur sur salaire pour un chèque sans provision ou un paiement préautorisé refusé</li><li>des frais pour insuffisance de fonds à votre institution financière</li><li>des intérêts sur le montant que vous devez encore</li></ul>
+<p>Votre dette impayée pourrait aussi :</p>
+<ul><li>augmenter en raison des frais et des intérêts</li><li>être transférée à une agence de recouvrement</li><li>apparaître dans votre dossier de crédit</li><li>entraîner des poursuites judiciaires par le prêteur sur salaire ou l’agence de recouvrement</li></ul>
+<p>Les lois provinciales établissent ce que les prêteurs sur salaire peuvent faire pour recouvrer un prêt.</p>
+<p>Cela comprend :</p>
+<ul><li>le moment où ils peuvent communiquer avec vous</li><li>la fréquence à laquelle ils peuvent communiquer avec vous</li><li>les pratiques qu’ils peuvent utiliser pour vous inciter à payer</li></ul>
+<p>Communiquez avec le bureau des services aux consommateurs de votre province ou territoire pour obtenir plus d’information sur le recouvrement de dettes.</p>
+<p><a href="https://ised-isde.canada.ca/site/office-consumer-affairs/en/federal-provincial-and-territorial-consumer-affairs-offices" hreflang="en">Bureaux de la consommation fédéral, provinciaux et territoriaux (en anglais)</a></p>
+<p>Si une agence de recouvrement communique avec vous, demandez le nom du prêteur initial et le montant qu’elle dit que vous devez. Vérifiez ces renseignements dans vos dossiers. Si les pratiques de recouvrement vous préoccupent, demandez à votre bureau provincial ou territorial de la consommation où déposer une plainte.</p>
+<h2 id="help">Obtenir de l’aide si vous êtes pris dans un cycle d&#x27;endettement</h2>
+<p>Vous pourriez rencontrer des difficultés financières car vous ne pouvez pas payer vos dettes.</p>
+<p>Réfléchissez bien aux conséquences à long terme liées aux prêts sur salaire.</p>
+<p>Si vous prenez de nouveaux prêts sur salaire pour rembourser les anciens, communiquez avec votre prêteur si vous ne pouvez pas faire le prochain paiement. Un conseiller en crédit agréé peut vous aider à établir un plan pour gérer vos dettes actuelles.</p>
+<div class="panel panel-default">
+<div class="panel-body bg-info clearfix">
+<span aria-hidden="true" class="fa-stack fa-lg pull-left mrgn-rght-md"><span class="fas fa-circle fa-stack-2x text-primary"></span><span class="far fa-lightbulb fa-stack-1x fa-inverse"></span></span>
+<p class="mrgn-bttm-0"><strong>Conseil :</strong> Demandez de l’aide à des sources fiables.</p>
+</div>
+</div>
+<p>Des professionnels qualifiés peuvent vous aider à comprendre vos options.</p>
+<p>Leurs conseils sont confidentiels, sans jugement et souvent gratuits.</p>
+<p>Certaines options comprennent :</p>
+<ul><li>un conseiller financier</li><li>un conseiller en crédit agréé</li><li>un syndic autorisé en insolvabilité ou un avocat spécialisé en insolvabilité</li></ul>
+<p><a href="https://www.canada.ca/en/financial-consumer-agency/services/covid-19-managing-financial-health.html" hreflang="en">Obtenir l’aide d’un professionnel des services financiers (en anglais)</a></p>
+<h3 id="related">Liens connexes</h3>
+<ul><li><a href="https://www.canada.ca/en/financial-consumer-agency/services/loans/consider-borrow.html" hreflang="en">Ce dont il faut tenir compte avant d’emprunter (en anglais)</a></li><li><a href="https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/dettes/plan-payer-dettes.html">Comprendre les dettes</a></li><li><a href="https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/prets/prets-personnels.html">Prêts personnels</a></li><li><a href="https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/prets/prets-marges-credit.html">Marges de crédit</a></li><li><a href="https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/dettes/rembourser-dettes.html">Rembourser vos dettes</a></li></ul>
+<!-- Prototype source: Page approval – M118 – Payday loans, Draft Web Content. Journey check: L06, L07, L08, L69, L70, L73 and L83. Before publication, confirm the geographical scope of the fee maximum, late-payment example, licensing and other rules; verify link destinations and new French text. -->
+<!-- CONTENT ENDS HERE -->
+
+		<div class="pagedetails">
+			<div class="row">
+				<div class="col-sm-6 col-md-5 col-lg-4">
+					<details class="brdr-0">
+						<summary class="btn btn-default text-center">Signaler un problème sur cette page</summary>
+						<div class="well row">
+							<div class="gc-rprt-prblm">
+								<div class="gc-rprt-prblm-frm gc-rprt-prblm-tggl">
+									<form action="#">
+										<fieldset>
+											<legend><span class="field-name">Veuillez cocher toutes les réponses pertinentes&nbsp;:</span></legend>
+											<div class="checkbox">
+												<label for="gc-rprt-prblm-f1">
+													<input type="checkbox" name="problem1" value="Oui" id="gc-rprt-prblm-f1" />Un lien, un bouton ou une vidéo ne fonctionne pas
+												</label>
+												<input name="problem1" type="hidden" value="Non" />
+											</div>
+											<div class="checkbox">
+												<label for="gc-rprt-prblm-f2">
+													<input type="checkbox" name="problem2" value="Oui" id="gc-rprt-prblm-f2" />Il y a une erreur d'orthographe ou de grammaire
+												</label>
+												<input name="problem2" type="hidden" value="Non" />
+											</div>
+											<div class="checkbox">
+												<label for="gc-rprt-prblm-f3">
+													<input type="checkbox" name="problem3" value="Oui" id="gc-rprt-prblm-f3" />Les renseignements sont incomplets
+												</label>
+												<input name="problem3" type="hidden" value="Non" />
+											</div>
+											<div class="checkbox">
+												<label for="gc-rprt-prblm-f4">
+													<input type="checkbox" name="problem4" value="Oui" id="gc-rprt-prblm-f4" />L'information n'est plus à jour ou est erronée
+												</label>
+												<input name="problem4" type="hidden" value="Non" />
+											</div>
+											<div class="checkbox">
+												<label for="gc-rprt-prblm-f5">
+													<input type="checkbox" name="problem5" value="Oui" id="gc-rprt-prblm-f5" />Je n'arrive pas à trouver ce que je cherche
+												</label>
+												<input name="problem5" type="hidden" value="Non" />
+											</div>
+											<div class="checkbox">
+												<label for="gc-rprt-prblm-f6">
+													<input type="checkbox" name="problem6" value="Oui" id="gc-rprt-prblm-f6" />Autre problème qui ne figure pas sur cette liste
+												</label>
+												<input name="problem6" type="hidden" value="Non" />
+											</div>
+										</fieldset>
+										<button type="submit" class="btn btn-primary wb-toggle" data-toggle='{"stateOff": "hide", "stateOn": "show", "selector": ".gc-rprt-prblm-tggl"}'>Soumettre</button>
+									</form>
+								</div>
+								<div class="gc-rprt-prblm-thnk gc-rprt-prblm-tggl hide">
+									<h3>Merci de votre aide!</h3>
+									<p>Vous ne recevrez pas de réponse. Pour toute question, s’il vous plaît <a href="https://www.canada.ca/fr/contact.html">contactez-nous</a>.</p>
+								</div>
+							</div>
+						</div>
+					</details>
+				</div>
+			</div>
+			<dl id="wb-dtmd">
+				<dt>Date de modification&#160;:</dt>
+				<dd><time property="dateModified">2026-12-30</time></dd>
+			</dl>
+		</div>
+
+	</main>
+
+	<div class="global-footer">
+		<footer id="wb-info">
+			<h2 class="wb-inv">À propos de ce site</h2>
+			<div class="gc-contextual">
+				<div class="container">
+					<nav>
+						<h3>Immigration et citoyenneté</h3>
+						<ul class="list-col-xs-1 list-col-sm-2 list-col-md-3">
+							<li><a href="https://ircc.canada.ca/francais/centre-aide/index-en-vedette-can.asp">Centre d&#39;aide</a></li>
+
+							<li><a href="https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/contactez-ircc.html">Contactez-nous</a></li>
+						</ul>
+					</nav>
+				</div>
+			</div>
+			<div class="gc-main-footer">
+				<div class="container">
+					<nav>
+						<h3>Gouvernement du Canada</h3>
+						<ul class="list-unstyled colcount-sm-2 colcount-md-3">
+							<li><a href="https://www.canada.ca/fr/contact.html">Toutes les coordonnées</a></li>
+							<li><a href="https://www.canada.ca/fr/gouvernement/min.html">Ministères et organismes</a></li>
+							<li><a href="https://www.canada.ca/fr/gouvernement/systeme.html">À propos du gouvernement</a></li>
+						</ul>
+						<h4><span class="wb-inv">Thèmes et sujets</span></h4>
+						<ul class="list-unstyled colcount-sm-2 colcount-md-3">
+							<li><a href="https://www.canada.ca/fr/services/emplois.html">Emplois</a></li>
+							<li><a href="https://www.canada.ca/fr/services/immigration-citoyennete.html">Immigration et citoyenneté</a></li>
+							<li><a href="https://voyage.gc.ca/">Voyage et tourisme</a></li>
+							<li><a href="https://www.canada.ca/fr/services/entreprises.html">Entreprises</a></li>
+							<li><a href="https://www.canada.ca/fr/services/prestations.html">Prestations</a></li>
+							<li><a href="https://www.canada.ca/fr/services/sante.html">Santé</a></li>
+							<li><a href="https://www.canada.ca/fr/services/impots.html">Impôts</a></li>
+							<li><a href="https://www.canada.ca/fr/services/environnement.html">Environnement et ressources naturelles</a></li>
+							<li><a href="https://www.canada.ca/fr/services/defense.html">Sécurité nationale et défense</a></li>
+							<li><a href="https://www.canada.ca/fr/services/culture.html">Culture, histoire et sport</a></li>
+							<li><a href="https://www.canada.ca/fr/services/police.html">Services de police, justice et urgences</a></li>
+							<li><a href="https://www.canada.ca/fr/services/transport.html">Transport et infrastructure</a></li>
+							<li><a href="https://www.international.gc.ca/world-monde/index.aspx?lang=fra">Le Canada et le monde</a></li>
+							<li><a href="https://www.canada.ca/fr/services/finance.html">Argent et finance</a></li>
+							<li><a href="https://www.canada.ca/fr/services/science.html">Science et innovation</a></li>
+							<li><a href="https://www.canada.ca/fr/services/autochtones.html">Autochtones</a></li>
+							<li><a href="https://www.canada.ca/fr/services/veterans.html">Vétérans et militaires</a></li>
+							<li><a href="https://www.canada.ca/fr/services/jeunesse.html">Jeunesse</a></li>
+						</ul>
+					</nav>
+				</div>
+			</div>
+			<div class="gc-sub-footer">
+				<div class="container d-flex align-items-center">
+					<nav>
+						<h3 class="wb-inv">Organisation du gouvernement du Canada</h3>
+						<ul>
+
+							<li><a href="https://www.canada.ca/fr/sociaux.html">Médias sociaux</a></li>
+							<li><a href="https://www.canada.ca/fr/mobile.html">Applications mobiles</a></li>
+							<li><a href="https://www.canada.ca/fr/gouvernement/a-propos.html">À propos de Canada.ca</a></li>
+
+							<li><a href="https://www.canada.ca/fr/transparence/avis.html">Avis</a></li>
+							<li><a href="https://www.canada.ca/fr/transparence/confidentialite.html">Confidentialité</a></li>
+						</ul>
+					</nav>
+					<div class="wtrmrk align-self-end">
+						<img src="https://www.canada.ca/etc/designs/canada/wet-boew/assets/wmms-blk.svg" alt="Symbole du gouvernement du Canada" />
+					</div>
+				</div>
+			</div>
+		</footer>
+	</div>
+		<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.4/jquery.min.js" integrity="sha384-rY/jv8mMhqDabXSo+UCggqKtdmBfd3qC2/KvyTDNQ6PcUJXaxK1tMepoQda4g5vB" crossorigin="anonymous"></script>
+		<script src="https://wet-boew.github.io/themes-dist/GCWeb/wet-boew/js/wet-boew.min.js"></script>
+		<script src="https://wet-boew.github.io/themes-dist/GCWeb/GCWeb/js/theme.min.js"></script>
+		<script src="https://test.canada.ca/covid-19-guidance/proto/js/alpha-banner-fr.js"></script>
+<script>
+(function () {
+'use strict';
+const scenario=document.getElementById('fcac-payday-scenario');
+if(scenario){
+  const tool=scenario.querySelector('[data-fcac-enhance]'), radios=Array.from(tool.querySelectorAll('input')), status=tool.querySelector('[data-payday-out]');
+  const amounts=Array.from(scenario.querySelectorAll('[data-payday-amount]')).map(x=>x.textContent.trim());
+  const branches=Array.from(tool.querySelectorAll('[data-payday-branch]'));
+  const update=()=>{
+    const i=radios.findIndex(x=>x.checked);
+    if(i<0)return;
+    branches.forEach((branch,j)=>{
+      branch.toggleAttribute('data-selected',i===j);
+      branch.querySelector('[data-payday-selected]').hidden=i!==j;
+    });
+    status.textContent=radios[i].labels[0].textContent.trim()+'. '+tool.dataset.owed.replace('{amount}',amounts[i]);
+  };
+  if(amounts.length===radios.length && branches.length===radios.length && amounts.every(Boolean)){
+    radios.forEach(x=>x.addEventListener('change',update));update();tool.hidden=false;scenario.querySelector('details').open=false;
+  }
+}
+const fig=document.getElementById('fcac-payday-cost');
+const versions=[scenario,fig].filter(Boolean).map(x=>x.querySelector('details'));
+let previous;
+window.addEventListener('beforeprint',()=>{previous=versions.map(x=>x.open);versions.forEach(x=>x.open=true);});
+window.addEventListener('afterprint',()=>{if(previous)versions.forEach((x,i)=>x.open=previous[i]);});
+})();
+</script>
+</body>
+
+</html>
